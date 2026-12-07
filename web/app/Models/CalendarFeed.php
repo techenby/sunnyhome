@@ -116,6 +116,7 @@ class CalendarFeed extends Model
     protected function casts(): array
     {
         return [
+            'url' => 'encrypted',
             'color' => CalendarColor::class,
             'last_fetched_at' => 'datetime',
             'last_failed_at' => 'datetime',

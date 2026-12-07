@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[IsReadOnly]
-#[Description('List the team\'s calendar feeds, including each feed\'s ID, name, URL, color, when it was last fetched, and whether it is currently failing (with the last error message).')]
+#[Description('List the team\'s calendar feeds, including each feed\'s ID, name, color, when it was last fetched, and whether it is currently failing (with the last error message).')]
 class ListCalendarFeeds extends Tool
 {
     public function handle(Request $request): ResponseFactory
@@ -33,7 +33,6 @@ class ListCalendarFeeds extends Tool
             'feeds' => $feeds->map(fn (CalendarFeed $feed): array => [
                 'id' => $feed->id,
                 'name' => $feed->name,
-                'url' => $feed->url,
                 'color' => $feed->color->value,
                 'color_name' => $feed->color->name,
                 'last_fetched_at' => $feed->last_fetched_at?->toIso8601String(),
@@ -56,7 +55,6 @@ class ListCalendarFeeds extends Tool
             'feeds' => $schema->array()->items($schema->object([
                 'id' => $schema->integer()->required(),
                 'name' => $schema->string()->required(),
-                'url' => $schema->string()->required(),
                 'color' => $schema->string()->enum(CalendarColor::class)->required(),
                 'color_name' => $schema->string()->required(),
                 'last_fetched_at' => $schema->string()->nullable()->required()

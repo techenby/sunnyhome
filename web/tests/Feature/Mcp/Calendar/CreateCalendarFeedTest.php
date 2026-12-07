@@ -25,11 +25,11 @@ test('it creates a calendar feed for the current team', function () {
     $this->assertDatabaseHas('calendar_feeds', [
         'team_id' => $user->currentTeam->id,
         'name' => 'Crew Calendar',
-        'url' => 'https://example.com/crew.ics',
         'color' => CalendarColor::Green->value,
     ]);
 
     $feed = $user->currentTeam->calendarFeeds()->sole();
+    expect($feed->url)->toBe('https://example.com/crew.ics');
 
     Storage::assertExists($feed->icsPath());
     expect($feed->isFailing())->toBeFalse();
