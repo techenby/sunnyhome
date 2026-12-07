@@ -86,8 +86,13 @@ variables you add take priority over the ones it sets.
 
 If the environment doesn't already have an `APP_KEY`, create one by running
 `php artisan key:generate --show` in a local copy of SunnyHome and add the
-result as `APP_KEY`. Keep it the same from then on: changing it signs everyone
-out and breaks two-factor authentication.
+result as `APP_KEY`. Keep it the same from then on: SunnyHome uses it to
+encrypt two-factor secrets and calendar feed addresses, so a new key on its own
+can't read them.
+
+If you do need a new key, move the old one into `APP_PREVIOUS_KEYS` (a
+comma-separated list) when you set the new `APP_KEY`. SunnyHome can then still
+read everything saved with the old key.
 
 `LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK` keeps a photo in the bucket between
 choosing it and saving the form, so it isn't lost if Cloud replaces the

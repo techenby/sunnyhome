@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\CalendarFeed;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 test('deleting a feed drops its stored copy', function () {
@@ -13,4 +15,14 @@ test('deleting a feed drops its stored copy', function () {
 
     Storage::assertMissing($feed->icsPath());
     Storage::assertExists($other->icsPath());
+});
+
+test('the feed url is encrypted in the database', function () {
+    $feed = CalendarFeed::factory()->create(['url' => 'https://example.com/private-secret.ics']);
+
+    $stored = DB::table('calendar_feeds')->where('id', $feed->id)->value('url');
+
+    expect($stored)->not->toContain('private-secret')
+        ->and(Crypt::decryptString($stored))->toBe('https://example.com/private-secret.ics')
+        ->and($feed->fresh()->url)->toBe('https://example.com/private-secret.ics');
 });

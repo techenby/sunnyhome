@@ -53,9 +53,9 @@ test('can add a calendar feed', function () {
     $this->assertDatabaseHas('calendar_feeds', [
         'team_id' => $team->id,
         'name' => 'Brazilian Holidays',
-        'url' => 'https://worldpublicholiday.com/calendar-feeds/feed.ics?country=BR&year=2026',
         'color' => CalendarColor::Green->value,
     ]);
+    expect($team->calendarFeeds()->sole()->url)->toBe('https://worldpublicholiday.com/calendar-feeds/feed.ics?country=BR&year=2026');
 });
 
 test('saves a pasted webcal link as https', function () {
@@ -105,9 +105,9 @@ test('can edit a team calendar feed', function () {
         'id' => $feed->id,
         'team_id' => $team->id,
         'name' => 'American Holidays',
-        'url' => 'https://example.com/american.ics',
         'color' => CalendarColor::Indigo->value,
     ]);
+    expect($feed->fresh()->url)->toBe('https://example.com/american.ics');
 });
 
 test('can remove a team calendar feed', function () {

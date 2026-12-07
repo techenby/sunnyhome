@@ -64,8 +64,8 @@ test('store creates a calendar feed and returns it', function () {
     $this->assertDatabaseHas('calendar_feeds', [
         'team_id' => $user->current_team_id,
         'name' => 'Family',
-        'url' => 'https://example.com/family.ics',
     ]);
+    expect($user->currentTeam->calendarFeeds()->sole()->url)->toBe('https://example.com/family.ics');
 });
 
 test('store saves a webcal link as https', function (string $url) {

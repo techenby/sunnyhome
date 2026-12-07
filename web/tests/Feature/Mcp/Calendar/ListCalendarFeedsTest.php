@@ -24,7 +24,6 @@ test('it lists the feeds for the current team', function () {
                 [
                     'id' => $feed->id,
                     'name' => 'Crew Calendar',
-                    'url' => 'https://example.com/crew.ics',
                     'color' => '#2563eb',
                     'color_name' => 'Blue',
                     'last_fetched_at' => $feed->last_fetched_at->toIso8601String(),
@@ -33,6 +32,16 @@ test('it lists the feeds for the current team', function () {
                 ],
             ],
         ]);
+});
+
+test('it keeps the secret feed url away from the assistant', function () {
+    $user = User::factory()->create();
+    CalendarFeed::factory()->for($user->currentTeam)->create(['url' => 'https://example.com/private-secret.ics']);
+
+    SunnyTestServer::actingAs($user)
+        ->tool(ListCalendarFeeds::class)
+        ->assertOk()
+        ->assertDontSee('private-secret');
 });
 
 test('it shows the failing status and last error for a broken feed', function () {
