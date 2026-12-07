@@ -1,11 +1,3 @@
----
-title: Local Development
-description: Set up SunnyHome locally and run its development and quality tools.
-group: Developer Guides
-icon: wrench-screwdriver
-order: 1
----
-
 # Local Development
 
 SunnyHome is a Laravel 13 application built with PHP 8.4, Livewire 4, Flux UI 2,
@@ -30,7 +22,7 @@ keys once:
 php artisan passport:keys
 ```
 
-See [MCP Setup](/docs/developers/mcp/setup) for connecting a client.
+See [MCP Setup](mcp.md) for connecting a client.
 
 The example environment uses SQLite, so the default setup does not require a
 separate database server. Configure `DB_*` variables if you want to use the
@@ -83,8 +75,9 @@ live under `tests/`.
 
 ## Work on documentation
 
-Documentation pages live under `docs/users` and `docs/developers`. Before
-committing a documentation change, run:
+Developer guides, like this one, are plain Markdown in the repository's root
+`docs` folder. User guides live under `web/docs` and are served by Laradocs.
+Before committing a change to a user guide, run these from `web`:
 
 ```bash
 php artisan docs:lint

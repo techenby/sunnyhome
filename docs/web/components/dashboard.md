@@ -1,11 +1,3 @@
----
-title: Dashboard Components
-description: Shared Blade components that make up the dashboard cards.
-group: Developer Guides
-icon: squares-2x2
-order: 8
----
-
 # Dashboard Components
 
 The dashboard at `/{team}/dashboard` is built from five Livewire components,

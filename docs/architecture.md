@@ -1,11 +1,3 @@
----
-title: Architecture and Operations
-description: Understand SunnyHome's request surfaces, team scoping, background work, and integrations.
-group: Developer Guides
-icon: cpu-chip
-order: 2
----
-
 # Architecture and Operations
 
 SunnyHome keeps business rules in reusable actions so the Livewire interface, HTTP
@@ -82,7 +74,7 @@ for API tokens and `passport:purge --hours=24` for OAuth tokens.
   `sabre/vobject`.
 - MCP clients authenticate only with Passport OAuth; Sanctum tokens are for
   the HTTP API and the mobile app. OAuth needs `PASSPORT_PRIVATE_KEY` and `PASSPORT_PUBLIC_KEY` in production; see
-  [MCP Setup](/docs/developers/mcp/setup).
+  [MCP Setup](mcp.md).
 - Mapbox powers address autocomplete and OpenWeather powers the kiosk weather
   tile when their keys are configured.
 

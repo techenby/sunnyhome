@@ -1,11 +1,3 @@
----
-title: HTTP API
-description: Authenticate with Sanctum and work with SunnyHome's recipe, inventory, list, routine, and sync endpoints.
-group: Developer Guides
-icon: globe-alt
-order: 3
----
-
 # HTTP API
 
 SunnyHome exposes a Sanctum-protected JSON API under `/api`. It currently supports
@@ -573,4 +565,4 @@ Expect standard Laravel JSON errors:
 - `424` when a recipe import can't open the page.
 - `429` when too many token, two-factor, registration or password reset requests are made.
 
-Sanctum tokens don't work with SunnyHome's [MCP server](/docs/developers/mcp/setup), which only accepts OAuth.
+Sanctum tokens don't work with SunnyHome's [MCP server](mcp.md), which only accepts OAuth.

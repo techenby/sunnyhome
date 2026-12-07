@@ -28,11 +28,4 @@ belongings in one place—on the web, on your phone, and on a shared wall kiosk.
 
 ## Developer Guides
 
-<x-cards>
-<x-card slug="developers/local-development" title="Local Development" icon="wrench-screwdriver">Install SunnyHome locally and run its dev, test, lint, and docs tools.</x-card>
-<x-card slug="developers/architecture" title="Architecture and Operations" icon="cpu-chip">Explore request surfaces, team scoping, queues, and integrations.</x-card>
-<x-card slug="developers/http-api" title="HTTP API" icon="globe-alt">Integrate with SunnyHome using Sanctum tokens and sync endpoints.</x-card>
-<x-card slug="developers/mcp/setup" title="MCP Setup" icon="sparkles">Connect an MCP client with OAuth and develop MCP tools locally.</x-card>
-<x-card slug="developers/mobile-ota" title="Mobile OTA Updates" icon="arrow-path">Learn how Bifrost updates work and how to ship a mobile release.</x-card>
-<x-card slug="developers/database" title="Database ERD" icon="circle-stack">Review SunnyHome's database tables and entity relationships.</x-card>
-</x-cards>
+Developer guides live in the repository, in the [`docs` folder](https://github.com/techenby/sunnyhome/blob/main/docs/README.md) on GitHub.

@@ -24,7 +24,7 @@ You'll need:
   SES, so invitations and password resets reach people.
 
 If you want to run SunnyHome on your own computer to change the code, see
-[Local Development](/docs/developers/local-development) instead.
+[Local Development](https://github.com/techenby/sunnyhome/blob/main/docs/local-development.md) instead.
 
 ## Fork the repository
 

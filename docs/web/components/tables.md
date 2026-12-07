@@ -1,11 +1,3 @@
----
-title: Table Components
-description: Shared Blade components for list tables, such as Recipes and Inventory.
-group: Developer Guides
-icon: table-cells
-order: 7
----
-
 # Table Components
 
 List tables in SunnyHome are Flux tables with a small set of shared Blade

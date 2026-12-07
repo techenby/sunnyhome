@@ -1,11 +1,3 @@
----
-title: MCP Setup
-description: Connect MCP clients to SunnyHome with OAuth, and work on the MCP server locally.
-group: Developer Guides
-icon: sparkles
-order: 5
----
-
 # MCP Setup
 
 SunnyHome exposes a Laravel MCP server at `/mcp`. The server is registered in
@@ -25,7 +17,7 @@ the `api` guard. Clients such as Claude, ChatGPT, Raycast, and Claude Code
 connect by having the user log in to SunnyHome and approve access.
 
 Sanctum API tokens from **Settings → API tokens** are for the
-[HTTP API](/docs/developers/http-api) and the mobile app. `/mcp` rejects them.
+[HTTP API](http-api.md) and the mobile app. `/mcp` rejects them.
 
 ### OAuth endpoints
 

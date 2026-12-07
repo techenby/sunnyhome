@@ -1,11 +1,3 @@
----
-title: Database ERD
-description: Review SunnyHome's tables and how they relate to each other.
-group: Developer Guides
-icon: circle-stack
-order: 6
----
-
 # Database ERD
 
 Most tables belong to a team, either directly through `team_id` or through a

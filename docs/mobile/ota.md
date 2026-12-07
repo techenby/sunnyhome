@@ -1,11 +1,3 @@
----
-title: Mobile OTA Updates
-description: How the mobile app receives over-the-air updates from Bifrost, and how to ship one.
-group: Developer Guides
-icon: arrow-path
-order: 4
----
-
 # Mobile OTA Updates
 
 The mobile app (`mobile/`) has the [`nativephp/mobile-ota`](https://nativephp.com/plugins/nativephp/mobile-ota)
