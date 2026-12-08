@@ -11,6 +11,8 @@ use App\Models\ChecklistItem;
 use App\Models\Item;
 use App\Models\Recipe;
 use App\Models\Routine;
+use App\Models\RoutineOccurrence;
+use App\Models\RoutineOccurrenceStep;
 use App\Models\RoutineStep;
 use App\Models\TeamExport;
 use App\Models\User;
@@ -116,7 +118,10 @@ test('the download holds the household, its recipes, lists, routines, inventory 
     Checklist::factory()->for($crew)->create(['name' => 'Sanji’s list', 'user_id' => $sanji->id]);
 
     $routine = Routine::factory()->for($crew)->create(['name' => 'Morning watch', 'user_id' => null]);
-    RoutineStep::factory()->for($routine)->create(['name' => 'Climb the mast']);
+    $mast = RoutineStep::factory()->for($routine)->create(['name' => 'Climb the mast']);
+    $yesterday = RoutineOccurrence::factory()->for($routine)->dueOn($crew->today()->subDay())->create();
+    RoutineOccurrenceStep::factory()->for($yesterday, 'occurrence')->for($mast, 'step')->completed($sanji)->create();
+    RoutineOccurrence::factory()->for($routine)->dueOn($crew->today()->addDay())->create();
     Routine::factory()->for($crew)->create(['name' => 'Sanji’s routine', 'user_id' => $sanji->id]);
 
     $ship = Item::factory()->for($crew)->create(['name' => 'Thousand Sunny', 'type' => ItemType::Location]);
@@ -139,6 +144,10 @@ test('the download holds the household, its recipes, lists, routines, inventory 
         ->and($household['lists'][0]['items'][0]['completed_by'])->toBe('Sanji')
         ->and(collect($household['routines'])->pluck('name')->all())->toBe(['Morning watch'])
         ->and($household['routines'][0]['steps'])->toBe(['Climb the mast'])
+        ->and($household['routines'][0]['history'])->toHaveCount(1)
+        ->and($household['routines'][0]['history'][0]['date'])->toBe($crew->today()->subDay()->toDateString())
+        ->and($household['routines'][0]['history'][0]['steps'][0]['completed_by'])->toBe('Sanji')
+        ->and($files['routine-history.csv'])->toContain('"Morning watch",' . $crew->today()->subDay()->toDateString() . ',"Climb the mast",')
         ->and(collect($household['inventory'])->firstWhere('name', 'Fridge')['inside'])->toBe(['Thousand Sunny', 'Galley'])
         ->and($household['calendars'])->toBe([['name' => 'Crew', 'color' => CalendarFeed::firstWhere('name', 'Crew')->color->value]])
         ->and($files['household.json'])->not->toContain('secret.ics')

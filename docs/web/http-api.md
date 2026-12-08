@@ -187,6 +187,7 @@ user belongs to.
 | `POST` | `/api/teams` | Create a team the user owns. |
 | `PATCH` | `/api/teams/{team}` | Rename a team or change its timezone, week start or address. |
 | `POST` | `/api/teams/{team}/leave` | Leave a team. |
+| `POST` | `/api/teams/{team}/export` | Email the user a link to download a copy of the team. |
 | `PATCH` | `/api/teams/{team}/members/{user}` | Change a member's role. |
 | `DELETE` | `/api/teams/{team}/members/{user}` | Remove a member. |
 | `GET` | `/api/teams/{team}/invitations` | List the team's pending invitations. |
@@ -283,6 +284,12 @@ settings, and they need a connection: don't queue them for later.
   `zip`, `lat`, `long`). Renaming a team changes its `slug`.
 - Admins and members can leave. Owners can't leave, and nobody can leave a
   personal team.
+- Any member can ask for a download of the team. SunnyHome builds a zip in
+  the background and emails the user a link that works for 7 days after they
+  sign in on the web. The response is `202` with `data.status` (`preparing`),
+  `data.email` and `data.requested_at`. Asking again while one is being
+  prepared returns the same one. After 3 a day per team it fails with a `422`
+  on `export`.
 - Only the owner can change roles (`admin` or `member`) and remove members. The
   owner can't be changed or removed (`404`).
 - Every member can list invitations. Owners and admins can invite (`email`,

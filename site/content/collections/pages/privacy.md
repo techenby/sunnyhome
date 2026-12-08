@@ -42,7 +42,7 @@ We use cookies to keep you signed in and protect against forged requests.
 
 ## Taking your data with you
 
-Any member of a household can download a copy of it at my.sunnyhome.app under Settings → Teams, on that household's page. We email you a link when the file is ready. It contains the household's recipes (including a format other recipe apps can import), lists, routines, inventory, photos, members' names and email addresses, and calendar names. It includes your own personal lists and routines but not other members', and it leaves out calendar feed URLs. The link only works while you're signed in to the account that asked for it, and we delete the file after 7 days, or sooner if you leave the household or delete your account.
+Any member of a household can download a copy of it at my.sunnyhome.app under Settings → Teams, on that household's page, or by asking a connected AI assistant. We email you a link when the file is ready; the assistant never gets the link or the file. It contains the household's recipes (including a format other recipe apps can import), lists, routines and who completed their steps, inventory, photos, members' names and email addresses, and calendar names. It includes your own personal lists and routines but not other members', and it leaves out calendar feed URLs. The link only works while you're signed in to the account that asked for it, and we delete the file after 7 days, or sooner if you leave the household or delete your account.
 
 ## Keeping and deleting your data
 

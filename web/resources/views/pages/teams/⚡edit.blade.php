@@ -1,19 +1,19 @@
 <?php
 
+use App\Actions\Teams\RequestTeamExport;
 use App\Actions\Teams\TransferTeamOwnership;
 use App\Actions\Teams\UpdateTeam;
 use App\Actions\Teams\UpdateTeamMemberRole;
 use App\Enums\TeamRole;
-use App\Jobs\PrepareTeamExport;
 use App\Models\Team;
 use App\Rules\TeamName;
 use App\Data\TeamPermissions;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Laravel\Head\Facades\Head;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -87,26 +87,18 @@ new class extends Component
         Flux::toast(variant: 'success', text: __('Ownership transferred.'));
     }
 
-    public function requestExport(): void
+    public function requestExport(RequestTeamExport $requestTeamExport): void
     {
         Gate::authorize('view', $this->teamModel);
 
-        if ($this->exportPending) {
-            return;
-        }
-
-        $user = Auth::user();
-
-        $allowed = RateLimiter::attempt("team-export:{$user->id}:{$this->teamModel->id}", 3, function () use ($user): void {
-            dispatch(new PrepareTeamExport($this->teamModel->exports()->create(['user_id' => $user->id])));
-        }, 86_400);
-
-        unset($this->exportPending);
-
-        if (! $allowed) {
-            Flux::toast(variant: 'danger', text: __('You can download this household 3 times a day. Try again tomorrow.'));
+        try {
+            $requestTeamExport->handle($this->teamModel, Auth::user());
+        } catch (ValidationException $exception) {
+            Flux::toast(variant: 'danger', text: $exception->getMessage());
 
             return;
+        } finally {
+            unset($this->exportPending);
         }
 
         Flux::toast(variant: 'success', text: __('We’ll email you a download link when it’s ready.'));

@@ -68,10 +68,11 @@ definition:
 | Calendar events | Calendar feeds: list, create, update, delete |
 | Lists: list, get, create, add items, update an item | Lists: update, delete, remove an item, clear completed, reset |
 | Routines: list, the routine board, complete a step | Routines: get, create, update, delete, and step editing |
-| Teams: list, switch | Team name, team and kiosk settings, kiosk devices |
+| Teams: list, switch | Team name, team and kiosk settings, kiosk devices, export |
 
 `switch-team` changes the user's current team everywhere, including the web
-app.
+app. `export-team` starts the same household download as the web, and the
+link goes to the user's email, never to the assistant.
 
 The server also offers three prompts: `plan-meals`, `morning-check-in`, and
 `find-item`. The `item` argument of `find-item` autocompletes from the team's

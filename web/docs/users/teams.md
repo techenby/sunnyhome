@@ -90,9 +90,10 @@ The zip contains:
 
 | File | What's in it |
 | --- | --- |
-| `household.json` | Everything in one file: the team, its members, recipes, lists, routines, inventory, and calendar names. |
+| `household.json` | Everything in one file: the team, its members, recipes, lists, routines and their history, inventory, and calendar names. |
 | `recipes/` | One file per recipe in the [schema.org Recipe](https://schema.org/Recipe) format, which many recipe apps can import, with the recipe's photo beside it. |
 | `lists.csv` | Every list item, ready to open in a spreadsheet. |
+| `routine-history.csv` | Every past day of each routine: which steps were done, when, and by whom. |
 | `inventory.csv` | Every place, storage spot, and thing, with where it lives and its details. |
 | `inventory/photos/` | Photos of your things, named after them. |
 
@@ -101,6 +102,9 @@ Other members' personal lists and routines are left out, since they can
 download their own. Calendars are listed by name and color only: the private
 feed addresses are left out. Recently deleted recipes and things are not
 included.
+
+You can also ask a [connected AI assistant](/docs/users/ai-assistants) to
+start a download. The link still comes to your email.
 
 ## Leave a team
 

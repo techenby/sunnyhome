@@ -12,6 +12,7 @@ use App\Models\ItemPhoto;
 use App\Models\Membership;
 use App\Models\Recipe;
 use App\Models\Routine;
+use App\Models\RoutineOccurrenceStep;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\Recipes\RecipeLines;
@@ -37,6 +38,9 @@ class BuildTeamExport
 
     /** @var array<int, array<int, string>> */
     private array $inventoryRows = [];
+
+    /** @var array<int, array<int, string|null>> */
+    private array $historyRows = [];
 
     /** Returns the path of a zip file on local disk; the caller deletes it. */
     public function handle(Team $team, User $user): string
@@ -72,13 +76,15 @@ class BuildTeamExport
                 ])->all(),
                 'recipes' => $recipes,
                 'lists' => $lists,
-                'routines' => $this->routines($team, $user),
+                'routines' => $this->routines($team, $user, $members),
                 'inventory' => $inventory,
                 'calendars' => $team->calendarFeeds()->orderBy('name')->get()->map(fn (CalendarFeed $feed): array => [
                     'name' => $feed->name,
                     'color' => $feed->color->value,
                 ])->all(),
             ]);
+
+            $this->addCsv('routine-history.csv', ['Routine', 'Date', 'Step', 'Done at', 'Done by'], $this->historyRows);
 
             $this->addCsv('lists.csv', ['List', 'Type', 'Personal', 'Item', 'Link', 'Done at', 'Done by'], collect($lists)->flatMap(
                 fn (array $list): array => array_map(fn (array $item): array => [
@@ -217,9 +223,15 @@ class BuildTeamExport
             ])->values()->all();
     }
 
-    /** @return array<int, array<string, mixed>> */
-    private function routines(Team $team, User $user): array
+    /**
+     * @param  Collection<int, User>  $members
+     * @return array<int, array<string, mixed>>
+     */
+    private function routines(Team $team, User $user, Collection $members): array
     {
+        $names = $members->pluck('name', 'id');
+        $today = $team->today()->toDateString();
+
         return $team->routines()
             ->where(fn (Builder $query) => $query->whereNull('user_id')->orWhere('user_id', $user->id))
             ->with(['steps' => fn ($query) => $query->orderBy('position')])
@@ -235,7 +247,41 @@ class BuildTeamExport
                 'starts_on' => $routine->starts_on?->toDateString(),
                 'is_active' => $routine->is_active,
                 'steps' => $routine->steps->pluck('name')->all(),
+                'history' => $this->history($routine, $today, $names),
             ])->values()->all();
+    }
+
+    /**
+     * @param  Collection<int, string>  $names
+     * @return array<int, array{date: string, steps: array<int, array{step: string|null, completed_at: string|null, completed_by: string|null}>}>
+     */
+    private function history(Routine $routine, string $today, Collection $names): array
+    {
+        $history = [];
+
+        $routine->occurrences()
+            ->where('due_on', '<=', $today)
+            ->with('steps.step')
+            ->oldest('due_on')
+            ->orderBy('id')
+            ->chunk(500, function (Collection $occurrences) use (&$history, $routine, $names): void {
+                foreach ($occurrences as $occurrence) {
+                    $date = $occurrence->due_on->toDateString();
+                    $steps = $occurrence->steps->map(fn (RoutineOccurrenceStep $step): array => [
+                        'step' => $step->step?->name,
+                        'completed_at' => $step->completed_at?->toIso8601String(),
+                        'completed_by' => $names[$step->completed_by] ?? null,
+                    ])->values()->all();
+
+                    foreach ($steps as $step) {
+                        $this->historyRows[] = [$routine->name, $date, $step['step'], $step['completed_at'], $step['completed_by']];
+                    }
+
+                    $history[] = ['date' => $date, 'steps' => $steps];
+                }
+            });
+
+        return $history;
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -365,13 +411,16 @@ class BuildTeamExport
         return <<<TXT
         {$team->name}: your SunnyHome download
 
-        household.json    Everything in one file: the household, its members, recipes,
-                          lists, routines, inventory and calendar names.
-        recipes/          One file per recipe in the schema.org Recipe format, which
-                          many recipe apps can import, with its photo beside it.
-        lists.csv         Every list item, ready for a spreadsheet.
-        inventory.csv     Every place, storage spot and thing, with where it lives.
-        inventory/photos  Photos of your things, named after them.
+        household.json        Everything in one file: the household, its members,
+                              recipes, lists, routines and their history,
+                              inventory and calendar names.
+        recipes/              One file per recipe in the schema.org Recipe format,
+                              which many recipe apps can import, with its photo.
+        lists.csv             Every list item, ready for a spreadsheet.
+        routine-history.csv   Every past day of each routine: which steps were
+                              done, when and by whom.
+        inventory.csv         Every place, storage spot and thing, with where it lives.
+        inventory/photos/     Photos of your things, named after them.
 
         Lists and routines include the household's own and your personal ones.
         Other members' personal lists and routines are theirs to download.

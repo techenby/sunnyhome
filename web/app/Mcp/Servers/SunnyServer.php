@@ -50,6 +50,7 @@ use App\Mcp\Tools\Routines\RemoveRoutineStep;
 use App\Mcp\Tools\Routines\ReorderRoutineSteps;
 use App\Mcp\Tools\Routines\UpdateRoutine;
 use App\Mcp\Tools\Routines\UpdateRoutineStep;
+use App\Mcp\Tools\Teams\ExportTeam;
 use App\Mcp\Tools\Teams\ForgetKioskDevice;
 use App\Mcp\Tools\Teams\GetTeamSettings;
 use App\Mcp\Tools\Teams\ListKioskDevices;
@@ -162,6 +163,7 @@ class SunnyServer extends Server
             UpdateTeamSettings::class,
             ListKioskDevices::class,
             ForgetKioskDevice::class,
+            ExportTeam::class,
         ],
     ];
 
