@@ -371,6 +371,22 @@ class TeamSettings extends Component
         }
     }
 
+    public function exportData(): void
+    {
+        $team = $this->team();
+
+        if ($team === null || $this->offline) {
+            return;
+        }
+
+        $result = $this->callServer(fn () => app(SunnyTeams::class)->export($team));
+        $this->explainFailure($result, 'The server couldn’t start the download right now.');
+
+        if ($result->is(ServerOutcome::Ok)) {
+            Toast::success('We’ll email you a download link when it’s ready');
+        }
+    }
+
     public function openTeamPage(): void
     {
         $team = $this->team();

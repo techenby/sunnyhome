@@ -8,6 +8,7 @@ use App\Http\Integrations\Sunny\Requests\CancelTeamInvitationRequest;
 use App\Http\Integrations\Sunny\Requests\CreateTeamInvitationRequest;
 use App\Http\Integrations\Sunny\Requests\CreateTeamRequest;
 use App\Http\Integrations\Sunny\Requests\DeclineInvitationRequest;
+use App\Http\Integrations\Sunny\Requests\ExportTeamRequest;
 use App\Http\Integrations\Sunny\Requests\GetInvitationsRequest;
 use App\Http\Integrations\Sunny\Requests\GetTeamInvitationsRequest;
 use App\Http\Integrations\Sunny\Requests\LeaveTeamRequest;
@@ -47,6 +48,11 @@ class SunnyTeams
         $this->auth->authenticatedConnector()->send(new LeaveTeamRequest($team->slug));
         $this->store->forgetTeam($team);
         app(SunnySyncCoordinator::class)->dispatch();
+    }
+
+    public function export(Team $team): void
+    {
+        $this->auth->authenticatedConnector()->send(new ExportTeamRequest($team->slug));
     }
 
     public function changeRole(Team $team, int $memberId, TeamRole $role): Team

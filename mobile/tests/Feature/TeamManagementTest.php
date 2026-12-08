@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Integrations\Sunny\Requests\CreateTeamRequest;
+use App\Http\Integrations\Sunny\Requests\ExportTeamRequest;
 use App\Http\Integrations\Sunny\Requests\GetTeamInvitationsRequest;
 use App\Http\Integrations\Sunny\Requests\LeaveTeamRequest;
 use App\Http\Integrations\Sunny\Requests\RemoveTeamMemberRequest;
@@ -482,4 +483,26 @@ it('keeps the screen on the team that was picked', function (): void {
     Native::visit('/preferences/team')->assertNavTitle('Lake Cabin')->assertSee('No members downloaded yet');
 
     expect(TeamSettings::listNames(['Andy', 'Jamie', 'Sam']))->toBe('Andy, Jamie and Sam');
+});
+
+it('emails any member a download of the team', function (): void {
+    signInAs(9);
+    Saloon::fake([ExportTeamRequest::class => MockResponse::make(['data' => ['status' => 'preparing']], 202)]);
+
+    Native::visit('/preferences/team', platform: 'ios')
+        ->assertSee('Export Family’s data')
+        ->assertSee('Recipes, inventory, lists and routines. We’ll email you a link to download them that lasts 7 days.')
+        ->tap('export-team')
+        ->assertToastShown(fn (array $params): bool => $params['message'] === 'We’ll email you a download link when it’s ready');
+
+    Saloon::assertSent(fn (Request $request): bool => $request instanceof ExportTeamRequest && $request->resolveEndpoint() === '/teams/family/export');
+});
+
+it('says why a download was refused', function (): void {
+    signInAs(9);
+    Saloon::fake([ExportTeamRequest::class => MockResponse::make(['message' => 'Too many', 'errors' => ['export' => ['You can download this household 3 times a day. Try again tomorrow.']]], 422)]);
+
+    Native::visit('/preferences/team')
+        ->tap('export-team')
+        ->assertToastShown(fn (array $params): bool => $params['message'] === 'You can download this household 3 times a day. Try again tomorrow.');
 });
