@@ -42,11 +42,11 @@ composer run dev
 
 The UI uses [Flux Pro](https://fluxui.dev), so you'll need a Flux license to install the Composer dependencies.
 
-See the [web README](web/README.md) and the [developer guides](web/docs/developers/_index.md) for more commands, optional services, and the database diagram.
+See the [web README](web/README.md) and the [developer guides](docs/README.md) for more commands, optional services, and the database diagram.
 
 ## Documentation
 
-User and developer guides live in [`web/docs`](web/docs/index.md) and are published at [sunnyhome.app/docs](https://sunnyhome.app/docs).
+Developer guides live in [`docs`](docs/README.md). User guides live in [`web/docs`](web/docs/index.md) and are published at [sunnyhome.app/docs](https://sunnyhome.app/docs).
 
 Want to run your own copy instead of using sunnyhome.app? See [Host Your Own SunnyHome](web/docs/users/self-hosting.md).
 

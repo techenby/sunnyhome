@@ -2166,8 +2166,3 @@ parameters:
 			count: 1
 			path: database/seeders/StrawhatsSeeder.php
 
-		-
-			message: '#^Call to an undefined static method Laravel\\Head\\Facades\\Schema\:\:webApplication\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
-			path: routes/web.php

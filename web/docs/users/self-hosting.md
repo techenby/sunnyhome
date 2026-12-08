@@ -13,6 +13,11 @@ SunnyHome is open source, so you don't have to keep your household on
 sunnyhome.app. This guide walks through running your own copy on
 [Laravel Cloud](https://cloud.laravel.com), the same host sunnyhome.app uses.
 
+Your copy is just the app. The sunnyhome.app website, with its landing page,
+privacy policy, terms, and costs page, isn't part of it. Your site's address
+takes people to the login page, or to their dashboard once they're signed in,
+and it asks search engines not to index it.
+
 You'll need:
 
 - A GitHub account to fork the repository.
@@ -24,7 +29,7 @@ You'll need:
   SES, so invitations and password resets reach people.
 
 If you want to run SunnyHome on your own computer to change the code, see
-[Local Development](/docs/developers/local-development) instead.
+[Local Development](https://github.com/techenby/sunnyhome/blob/main/docs/local-development.md) instead.
 
 ## Fork the repository
 
@@ -178,6 +183,7 @@ without them.
 | --- | --- |
 | `OPENWEATHER_API_KEY` | The weather tile on the kiosk, from [OpenWeather](https://openweathermap.org/api). |
 | `MAPBOX_API_KEY` | Address suggestions when you set the kiosk's location, from [Mapbox](https://www.mapbox.com). |
+| `SUNNY_WEBSITE_URL` | The address of a website about your copy, if you have one. The footer links to its `/privacy`, `/terms`, `/delete-account`, and `/costs` pages, and search engines may index your copy's docs. |
 
 sunnyhome.app also uses Bento for its mailing list. Leave the `BENTO_*`
 variables unset; SunnyHome skips Bento when they're empty.
@@ -211,6 +217,3 @@ mobile app with your own server, you'd need to build it yourself from the
 When SunnyHome changes, sync your fork with the original repository on
 GitHub. If push to deploy is on, Cloud deploys the update and runs any new
 database migrations.
-
-The **What it costs** page is specific to sunnyhome.app and stays that way in
-your copy: it shows sunnyhome.app's costs, not yours.

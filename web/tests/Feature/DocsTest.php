@@ -59,3 +59,18 @@ test('resolves Flux heroicons and rejects invalid icon names', function () {
         ->and($icons->render('does-not-exist'))->toBe('')
         ->and($icons->render('../sun'))->toBe('');
 });
+
+test('sends the old developer guide addresses to the guides on GitHub', function (string $oldPath, string $guide) {
+    $this->get($oldPath)
+        ->assertRedirect('https://github.com/techenby/sunnyhome/blob/main/docs/' . $guide);
+})->with([
+    ['/docs/developers', 'README.md'],
+    ['/docs/developers/architecture', 'architecture.md'],
+    ['/docs/developers/local-development', 'local-development.md'],
+    ['/docs/developers/database', 'database.md'],
+    ['/docs/developers/http-api', 'web/http-api.md'],
+    ['/docs/developers/mcp/setup', 'web/mcp.md'],
+    ['/docs/developers/mobile-ota', 'mobile/ota.md'],
+    ['/docs/developers/components/tables', 'web/components/tables.md'],
+    ['/docs/developers/components/dashboard', 'web/components/dashboard.md'],
+]);

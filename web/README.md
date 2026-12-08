@@ -36,11 +36,12 @@
 
 ## Documentation
 
-Sunny's user and developer documentation lives in [`docs/`](docs/index.md)
-and is served by Laradocs at `/docs`.
+Sunny's user guides live in [`docs/`](docs/index.md) and are served by
+Laradocs at `/docs`. Developer guides live at the root of the repository in
+[`../docs`](../docs/README.md).
 
 - [User Guides](docs/users/_index.md)
-- [Developer Guides](docs/developers/_index.md)
+- [Developer Guides](../docs/README.md)
 
 ## Helpful Commands
 
