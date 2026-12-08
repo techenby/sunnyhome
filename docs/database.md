@@ -30,6 +30,8 @@ erDiagram
 		integer current_team_id FK ""
 		varchar remember_token  ""
 		datetime last_active_at  ""
+		datetime onboarded_at  ""
+		datetime newsletter_subscribed_at  ""
 		datetime created_at  ""
 		datetime updated_at  ""
 	}
