@@ -1,113 +1,85 @@
 <?php
 
 use App\Models\KioskDevice;
+use App\Models\Recipe;
 use App\Models\User;
 
-test('displays the landing page for guests', function () {
-    $this->get('/')
-        ->assertOk()
-        ->assertSee(asset('icon.svg'))
-        ->assertSee('Log in')
-        ->assertSee('Register')
-        ->assertSee('Get started')
-        ->assertSee('Your household, organized')
-        ->assertSeeInOrder(['id="features"', 'id="kiosk"', 'id="mobile"', 'id="assistant"', 'id="built-by"'], false)
-        ->assertDontSee('Soon')
-        ->assertSee('SunnyHome')
-        ->assertSee('Built by Andy Swick')
-        ->assertSee('https://github.com/techenby/sunnyhome')
-        ->assertSee(route('privacy'))
-        ->assertSee(route('terms'))
-        ->assertSee(route('delete-account'));
+test('sends guests to the login page', function () {
+    $this->get('/')->assertRedirect(route('login'));
 });
 
-test('includes a description and preview image for link previews', function () {
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('<title>' . config('app.name') . '</title>', false)
-        ->assertSee('<meta name="description" content="Recipes, lists, routines, calendars, and everything in storage', false)
-        ->assertSee('<meta property="og:title" content="' . config('app.name') . '">', false)
-        ->assertSee('<meta property="og:image" content="' . asset('images/og-image.png') . '">', false)
-        ->assertSee('<meta name="twitter:card" content="summary_large_image">', false);
-
-    expect(public_path('images/og-image.png'))->toBeFile();
-});
-
-test('describes the app with structured data', function () {
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('"@type":"WebSite","name":"SunnyHome"', false)
-        ->assertSee('"@type":"WebApplication","name":"SunnyHome"', false)
-        ->assertSee('"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"}', false);
-});
-
-test('lets visitors switch between kiosk preview tabs', function () {
-    $this->get('/')
-        ->assertOk()
-        ->assertSee("tab = 'calendar'", false)
-        ->assertSee("tab = 'routines'", false)
-        ->assertSee("tab = 'lists'", false)
-        ->assertSee("tab = 'meals'", false)
-        ->assertSee('Piano lesson')
-        ->assertSee('Weekend chores')
-        ->assertSee('Birthday wishlist')
-        ->assertSee('Meal plans and dinner ideas will live here.');
-});
-
-test('shows dashboard link for authenticated users', function () {
+test('sends signed-in people to their dashboard', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
         ->get('/')
-        ->assertOk()
-        ->assertSee('Dashboard')
-        ->assertSee('Open your dashboard')
-        ->assertDontSee('Get started');
+        ->assertRedirect(route('dashboard', ['current_team' => $user->currentTeam->slug]));
 });
 
-test('displays the privacy policy', function () {
-    $this->get(route('privacy'))
+test('does not serve the public website', function (string $path) {
+    $this->get($path)->assertNotFound();
+})->with(['/costs', '/alternatives/maple', '/sitemap.xml']);
+
+test('sends the legal pages to the website when it is set', function (string $path) {
+    config(['sunny.website_url' => 'https://sunnyhome.app']);
+
+    $this->get($path)->assertStatus(301)->assertRedirect('https://sunnyhome.app' . $path);
+})->with(['/privacy', '/terms', '/delete-account']);
+
+test('has no legal pages without a website', function (string $path) {
+    config(['sunny.website_url' => '']);
+
+    $this->get($path)->assertNotFound();
+})->with(['/privacy', '/terms', '/delete-account']);
+
+test('links the footer to the website when it is set', function () {
+    config(['sunny.website_url' => 'https://sunnyhome.app']);
+
+    $recipe = Recipe::factory()->shared()->create();
+
+    $this->get(route('recipes.shared', $recipe->share_token))
         ->assertOk()
-        ->assertSee('<title>Privacy Policy - ' . config('app.name') . '</title>', false)
-        ->assertSee('Privacy Policy')
-        ->assertSee('Crash reports are kept by NativeWatch for up to 90 days.')
-        ->assertSee('is not directed to children under 13')
-        ->assertDontSee('page views')
-        ->assertSee(route('delete-account'))
-        ->assertSee(route('terms'));
+        ->assertSee('https://sunnyhome.app/privacy', false)
+        ->assertSee('https://sunnyhome.app/terms', false)
+        ->assertSee('https://sunnyhome.app/delete-account', false)
+        ->assertSee('https://sunnyhome.app/costs', false)
+        ->assertSee(config('costs.sponsor_url'), false);
 });
 
-test('explains how to delete an account to guests', function () {
-    $this->get(route('delete-account'))
+test('leaves website links out of the footer without a website', function () {
+    config(['sunny.website_url' => '']);
+
+    $recipe = Recipe::factory()->shared()->create();
+
+    $this->get(route('recipes.shared', $recipe->share_token))
         ->assertOk()
-        ->assertSee('<title>Delete your account - ' . config('app.name') . '</title>', false)
-        ->assertSee('SunnyHome')
-        ->assertSee('TechEnby')
-        ->assertSeeInOrder(['Settings', 'Delete account', 'Delete my account'])
-        ->assertSee('Bento, the service that keeps our mailing list')
-        ->assertSee(route('profile.edit'))
-        ->assertSee('mailto:' . config('mail.from.address'), false)
-        ->assertSee('If you own a team other people use')
-        ->assertSee('Make owner')
-        ->assertSee('What we delete')
-        ->assertSee('What we keep')
-        ->assertSee('NativeWatch keeps them for up to 90 days')
-        ->assertSee(route('privacy'));
+        ->assertSee('https://github.com/techenby/sunnyhome', false)
+        ->assertDontSee('/privacy', false)
+        ->assertDontSee('/costs', false)
+        ->assertDontSee(config('costs.sponsor_url'), false);
 });
 
-test('displays the terms of service', function () {
-    $this->get(route('terms'))
+test('robots.txt keeps a self-hosted copy out of search', function () {
+    config(['sunny.website_url' => '']);
+
+    $this->get('/robots.txt')
         ->assertOk()
-        ->assertSee('Terms of Service')
-        ->assertSee(route('delete-account'))
-        ->assertSee(route('privacy'));
+        ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+        ->assertContent("User-agent: *\nDisallow: /\n");
+});
+
+test('robots.txt lets search engines read only the docs when the website is set', function () {
+    config(['sunny.website_url' => 'https://sunnyhome.app']);
+
+    $this->get('/robots.txt')
+        ->assertOk()
+        ->assertContent("User-agent: *\nDisallow: /\nAllow: /docs\n\nSitemap: " . route('laradocs.sitemap') . "\n");
 });
 
 test('guest pages do not load bento', function () {
     app()->detectEnvironment(fn (): string => 'production');
     config(['bentonow.site_uuid' => 'site-uuid']);
 
-    $this->get('/')->assertOk()->assertDontSee('bentonow.com', false);
     $this->get(route('login'))->assertOk()->assertDontSee('bentonow.com', false);
 });
 

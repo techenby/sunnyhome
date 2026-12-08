@@ -13,7 +13,7 @@ components on top. They live in `resources/views/components/ui/table` and are
 used as `<x-ui.table.*>`, along with the general `<x-ui.actions>` menu. The Recipes list and both Inventory tables use them.
 
 Use them when each row stands for one record that a person can open. A table of
-plain values, such as the costs page or the API tokens list, only needs
+plain values, such as the API tokens list, only needs
 `<flux:table>`.
 
 | Component | Purpose |
