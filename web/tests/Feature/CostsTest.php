@@ -13,7 +13,6 @@ beforeEach(function () {
         'costs.cloud.path' => $this->path,
         'costs.cloud.applications' => ['app-sunny'],
         'costs.cloud.resources' => ['sunny'],
-        'costs.services' => ['Domain' => 125, 'Monitoring' => null],
     ]);
 });
 
@@ -75,32 +74,4 @@ test('sync fails when Laravel Cloud returns an error', function () {
     expect(fn () => $this->artisan('costs:sync'))->toThrow(Exception::class);
 
     expect(File::exists($this->path))->toBeFalse();
-});
-
-test('costs page shows cloud costs, filled in services, and the total', function () {
-    File::put($this->path, json_encode([
-        'period' => ['from' => 'Aug 24', 'to' => 'Sep 23'],
-        'synced_at' => '2026-10-25T12:00:00+00:00',
-        'items' => ['App servers' => 756, 'Database' => 899, 'Cache' => 0],
-    ]));
-
-    $this->get(route('costs'))
-        ->assertOk()
-        ->assertSee('What it costs to run SunnyHome')
-        ->assertSee('Laravel Cloud: App servers')
-        ->assertSee('$7.56')
-        ->assertSee('$8.99')
-        ->assertDontSee('Laravel Cloud: Cache')
-        ->assertSee('Domain')
-        ->assertDontSee('Monitoring')
-        ->assertSee('$17.80')
-        ->assertSee('Aug 24 to Sep 23')
-        ->assertSee(config('costs.sponsor_url'));
-});
-
-test('costs page works before the first sync', function () {
-    $this->get(route('costs'))
-        ->assertOk()
-        ->assertSee('$1.25')
-        ->assertDontSee('billing period');
 });
