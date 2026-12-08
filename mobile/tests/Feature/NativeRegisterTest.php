@@ -49,6 +49,8 @@ it('renders the native sign-up form', function (): void {
             && ($node['props']['revealable'] ?? null) === true)
         ->assertElement('text', fn (array $node): bool => ($node['ref'] ?? null) === 'register-terms')
         ->assertElement('text', fn (array $node): bool => ($node['ref'] ?? null) === 'register-privacy')
+        ->assertSet('newsletter', false)
+        ->assertSee('Email me now and then about what’s new in SunnyHome.')
         ->assertAccessible();
 });
 
@@ -72,6 +74,7 @@ it('creates the account, signs in and asks the new account to verify its email b
         'password' => 'Correct-Horse-9!',
         'password_confirmation' => 'Correct-Horse-9!',
         'device_name' => 'Sunny Mobile',
+        'newsletter' => false,
     ]);
     Native::fakeBridge()->assertCalled('SecureStorage.Set', fn (array $params): bool => $params['value'] === 'new-token');
     Native::fakeBridge()->assertNothingBrowsed();
@@ -292,3 +295,16 @@ it('opens the terms and privacy policy in the in-app browser', function (string 
     'terms' => ['register-terms', 'https://sunny.example/terms'],
     'privacy' => ['register-privacy', 'https://sunny.example/privacy'],
 ]);
+
+it('asks for the newsletter only when the switch is turned on', function (): void {
+    Saloon::fake([
+        RegisterRequest::class => MockResponse::make(registeredUser(['newsletter' => true]), 201),
+        GetUserRequest::class => MockResponse::make(['data' => ['id' => 42]]),
+    ]);
+
+    fillRegistration()
+        ->toggle('register-newsletter', true)
+        ->tap('register-submit');
+
+    Saloon::assertSent(fn (Request $request): bool => $request instanceof RegisterRequest && $request->body()->get('newsletter') === true);
+});

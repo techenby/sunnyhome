@@ -1,7 +1,7 @@
 <x-layouts::guest>
     <div class="max-w-3xl">
         <flux:heading level="1" size="xl">Privacy Policy</flux:heading>
-        <flux:text class="mt-2">Last updated December 4, 2026</flux:text>
+        <flux:text class="mt-2">Last updated December 8, 2026</flux:text>
 
         <flux:text size="lg" class="mt-4">
             SunnyHome is a family dashboard operated by TechEnby ("we", "us"). This policy explains what
@@ -18,12 +18,13 @@
             <li><strong>Connected assistants:</strong> access tokens for any AI assistant or API client you authorize.</li>
             <li><strong>Technical data:</strong> IP address, browser details, and logs that keep the service running and secure.</li>
             <li><strong>Crash reports:</strong> if you turn on Share crash reports in the mobile app, error messages, stack traces, and details about your device and app such as model, operating system version, and app version. This is off unless you choose to share, and you can turn it off at any time in Settings.</li>
+            <li><strong>Newsletter:</strong> whether you asked for our newsletter, and when. You're only on it if you tick the box when you sign up or turn it on later in Settings.</li>
         </ul>
 
         <flux:heading level="2" size="lg" class="mt-10">How we use it</flux:heading>
         <flux:text size="lg" class="mt-4">
             We use your information to run SunnyHome, keep your account secure, send account emails such as
-            verification, password resets, and team invitations, and understand how the app is used so we can improve it.
+            verification, password resets, and team invitations, send our newsletter if you asked for it, and understand how the app is used so we can improve it.
             We do not sell your data and we do not show ads.
         </flux:text>
 
@@ -34,7 +35,7 @@
             <li><strong>Laravel Nightwatch</strong> collects error and performance monitoring data.</li>
             <li><strong>NativeWatch</strong> receives crash reports from the mobile apps when you choose to share them.</li>
             <li><strong>Resend</strong> sends account email, like email verification, password resets and team invitations.</li>
-            <li><strong>Bento</strong> keeps our mailing list.</li>
+            <li><strong>Bento</strong> sends our newsletter. It gets your email address only if you sign up for the newsletter, and no other details. You can leave the newsletter in Settings or with the link in any newsletter email.</li>
             <li><strong>Mapbox</strong> suggests addresses when you set up a kiosk's weather location.</li>
             <li><strong>OpenWeather</strong> receives your kiosk's location to provide the forecast.</li>
         </ul>

@@ -34,6 +34,11 @@
                 :supporting="$fieldErrors['email'] ?? null"
                 native:model.blur="email"
             />
+            <toggle
+                ref="account-newsletter"
+                label="Email me now and then about what’s new in SunnyHome."
+                native:model="newsletter"
+            />
         </column>
 
         @unless ($verified)

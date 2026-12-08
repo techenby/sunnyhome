@@ -28,7 +28,7 @@ class Preferences extends Component
 {
     use AnswersInvitations;
 
-    /** @var array{name: string, email: string, verified: bool}|null */
+    /** @var array{name: string, email: string, verified: bool, newsletter: bool}|null */
     public ?array $profile = null;
 
     public ?int $activeTeamId = null;

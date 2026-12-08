@@ -2,6 +2,8 @@
 
 use App\Enums\TeamRole;
 use App\Models\User;
+use Bentonow\BentoLaravel\Facades\Bento;
+use Bentonow\BentoLaravel\Requests\SubscriberCommand;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -228,4 +230,81 @@ test('the profile page, the app and the verify page share one daily count', func
     $this->actingAs($user, 'web')->post(route('verification.send'))->assertTooManyRequests();
 
     Notification::assertSentToTimes($user, VerifyEmail::class, User::VERIFICATION_EMAILS_PER_DAY);
+});
+
+test('the newsletter can be turned on and off on the profile page', function () {
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['bentonow.secret_key' => 'secret']);
+    $this->freezeSecond();
+    $user = User::factory()->create();
+
+    Bento::shouldReceive('addSubscriber')->once()->with($user->email);
+    Bento::shouldReceive('removeSubscriber')->once()->with($user->email);
+
+    $page = Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->assertSet('newsletter', false)
+        ->set('newsletter', true)
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
+
+    expect($user->fresh()->newsletter_subscribed_at)->toEqual(now());
+
+    $page->set('newsletter', false)->call('updateProfileInformation');
+
+    expect($user->fresh()->newsletter_subscribed_at)->toBeNull();
+});
+
+test('saving the profile without changing the newsletter choice leaves bento alone', function () {
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['bentonow.secret_key' => 'secret']);
+    $user = User::factory()->create(['newsletter_subscribed_at' => now()->subWeek()]);
+
+    Bento::shouldReceive('addSubscriber')->never();
+    Bento::shouldReceive('removeSubscriber')->never();
+
+    Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->assertSet('newsletter', true)
+        ->set('name', 'Nami')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
+
+    expect($user->fresh()->newsletter_subscribed_at)->not->toBeNull();
+});
+
+test('a subscriber who changes their email is moved to the new address in bento', function () {
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['bentonow.secret_key' => 'secret']);
+    Notification::fake();
+    $user = User::factory()->create(['email' => 'nami@example.com', 'newsletter_subscribed_at' => now()]);
+
+    Bento::shouldReceive('send')->once()->withArgs(function (SubscriberCommand $request): bool {
+        return json_decode(json_encode($request->body()->all()), true) === ['command' => [[
+            'command' => 'change_email',
+            'email' => 'nami@example.com',
+            'query' => 'navigator@example.com',
+        ]]];
+    });
+
+    Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->set('email', 'navigator@example.com')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
+});
+
+test('someone off the newsletter can change their email without bento hearing about it', function () {
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['bentonow.secret_key' => 'secret']);
+    Notification::fake();
+    $user = User::factory()->create();
+
+    Bento::shouldReceive('send')->never();
+
+    Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->set('email', 'navigator@example.com')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
 });

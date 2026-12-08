@@ -84,7 +84,7 @@ test('explains how to delete an account to guests', function () {
         ->assertSee('SunnyHome')
         ->assertSee('TechEnby')
         ->assertSeeInOrder(['Settings', 'Delete account', 'Delete my account'])
-        ->assertSee('Bento, the service that keeps our mailing list')
+        ->assertSee('Bento, the service that sends our newsletter')
         ->assertSee(route('profile.edit'))
         ->assertSee('mailto:' . config('mail.from.address'), false)
         ->assertSee('If you own a team other people use')

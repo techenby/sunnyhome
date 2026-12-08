@@ -253,3 +253,33 @@ test('changing the password signs out every other device but keeps this one', fu
 
     $this->withToken($phone->plainTextToken)->getJson(route('api.user'))->assertOk();
 });
+
+test('a user can turn the newsletter on and off from the app', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patchJson(route('api.user.update'), ['newsletter' => true])
+        ->assertOk()
+        ->assertJsonPath('data.newsletter', true);
+
+    expect($user->fresh()->newsletter_subscribed_at)->not->toBeNull();
+
+    $this->actingAs($user)
+        ->patchJson(route('api.user.update'), ['name' => 'Nami', 'email' => $user->email])
+        ->assertOk()
+        ->assertJsonPath('data.newsletter', true);
+
+    $this->actingAs($user)
+        ->patchJson(route('api.user.update'), ['newsletter' => false])
+        ->assertOk()
+        ->assertJsonPath('data.newsletter', false);
+
+    expect($user->fresh()->newsletter_subscribed_at)->toBeNull();
+});
+
+test('the newsletter choice must be true or false', function () {
+    $this->actingAs(User::factory()->create())
+        ->patchJson(route('api.user.update'), ['newsletter' => 'please'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('newsletter');
+});

@@ -138,14 +138,24 @@ test('an expired invitation does not skip onboarding', function () {
     ])->assertRedirect(route('onboarding', absolute: false));
 });
 
-test('registration in production tracks the new user in bento', function () {
+test('the sign-up form offers the newsletter unticked', function () {
+    $html = $this->get(route('register'))
+        ->assertOk()
+        ->assertSee('Email me now and then about what’s new in SunnyHome.')
+        ->getContent();
+
+    preg_match('/<ui-checkbox[^>]*name="newsletter"[^>]*>/', $html, $checkbox);
+
+    expect($checkbox[0] ?? '')->toContain('name="newsletter"')->not->toContain('checked');
+});
+
+test('a new account is not added to the newsletter unless the box is ticked', function () {
     app()->detectEnvironment(fn (): string => 'production');
     config(['bentonow.secret_key' => 'secret']);
     Http::fake();
 
-    Bento::shouldReceive('track')
-        ->once()
-        ->withArgs(fn (string $email, string $type): bool => $email === 'nami@example.com' && $type === '$completed_onboarding');
+    Bento::shouldReceive('addSubscriber')->never();
+    Bento::shouldReceive('track')->never();
 
     $user = resolve(CreateNewUser::class)->create([
         'name' => 'Nami',
@@ -154,7 +164,26 @@ test('registration in production tracks the new user in bento', function () {
         'password_confirmation' => 'Sunny-Home-2026!',
     ]);
 
-    expect($user->exists)->toBeTrue();
+    expect($user->fresh()->newsletter_subscribed_at)->toBeNull();
+});
+
+test('ticking the box at sign-up sends only the email address to bento', function () {
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['bentonow.secret_key' => 'secret']);
+    Http::fake();
+    $this->freezeSecond();
+
+    Bento::shouldReceive('addSubscriber')->once()->with('nami@example.com');
+
+    $user = resolve(CreateNewUser::class)->create([
+        'name' => 'Nami',
+        'email' => 'nami@example.com',
+        'password' => 'Sunny-Home-2026!',
+        'password_confirmation' => 'Sunny-Home-2026!',
+        'newsletter' => '1',
+    ]);
+
+    expect($user->fresh()->newsletter_subscribed_at)->toEqual(now());
 });
 
 test('registration in production skips bento when it is not configured', function () {
@@ -162,16 +191,17 @@ test('registration in production skips bento when it is not configured', functio
     config(['bentonow.secret_key' => null]);
     Http::fake();
 
-    Bento::shouldReceive('track')->never();
+    Bento::shouldReceive('addSubscriber')->never();
 
     $user = resolve(CreateNewUser::class)->create([
         'name' => 'Nico Robin',
         'email' => 'robin@example.com',
         'password' => 'Sunny-Home-2026!',
         'password_confirmation' => 'Sunny-Home-2026!',
+        'newsletter' => true,
     ]);
 
-    expect($user->exists)->toBeTrue();
+    expect($user->newsletter_subscribed_at)->not->toBeNull();
 });
 
 test('the sign-up form stops repeated tries from one network', function () {
@@ -243,4 +273,16 @@ test('the last account a network may create today cannot be claimed twice at onc
     expect($refused?->errors()['email'][0])->toStartWith('Too many accounts have been created from this network today.')
         ->and(User::where('email', 'last@example.com')->exists())->toBeTrue()
         ->and(User::where('email', 'racer@example.com')->exists())->toBeFalse();
+});
+
+test('the newsletter box on the sign-up form is saved with the new account', function () {
+    $this->post(route('register.store'), [
+        'name' => 'Nami',
+        'email' => 'nami@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'newsletter' => '1',
+    ])->assertSessionHasNoErrors();
+
+    expect(User::where('email', 'nami@example.com')->sole()->newsletter_subscribed_at)->not->toBeNull();
 });

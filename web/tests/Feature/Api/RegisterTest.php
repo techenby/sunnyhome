@@ -172,3 +172,22 @@ test('registration is unavailable when it is turned off', function () {
 
     expect(User::count())->toBe(0);
 });
+
+test('people who register in the app are only on the newsletter if they ask', function (?bool $newsletter, bool $subscribed) {
+    $this->postJson(route('api.register'), array_filter([
+        'name' => 'Nami',
+        'email' => 'nami@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'device_name' => 'iPhone',
+        'newsletter' => $newsletter,
+    ], fn (mixed $value): bool => $value !== null))
+        ->assertCreated()
+        ->assertJsonPath('newsletter', $subscribed);
+
+    expect(User::where('email', 'nami@example.com')->sole()->newsletter_subscribed_at !== null)->toBe($subscribed);
+})->with([
+    'not asked (older app versions)' => [null, false],
+    'switch left off' => [false, false],
+    'switch turned on' => [true, true],
+]);

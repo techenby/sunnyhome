@@ -13,7 +13,11 @@ class UpdateProfileRequest extends Request implements HasBody
 
     protected Method $method = Method::PATCH;
 
-    public function __construct(private readonly string $name, private readonly string $email) {}
+    public function __construct(
+        private readonly string $name,
+        private readonly string $email,
+        private readonly ?bool $newsletter = null,
+    ) {}
 
     public function resolveEndpoint(): string
     {
@@ -21,10 +25,14 @@ class UpdateProfileRequest extends Request implements HasBody
     }
 
     /**
-     * @return array{name: string, email: string}
+     * @return array{name: string, email: string, newsletter?: bool}
      */
     protected function defaultBody(): array
     {
-        return ['name' => $this->name, 'email' => $this->email];
+        return [
+            'name' => $this->name,
+            'email' => $this->email,
+            ...($this->newsletter === null ? [] : ['newsletter' => $this->newsletter]),
+        ];
     }
 }

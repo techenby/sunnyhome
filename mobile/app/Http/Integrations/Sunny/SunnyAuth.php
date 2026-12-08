@@ -66,8 +66,9 @@ class SunnyAuth
         #[\SensitiveParameter] string $password,
         #[\SensitiveParameter] string $passwordConfirmation,
         string $deviceName,
+        bool $newsletter = false,
     ): array {
-        return $this->attempt(new RegisterRequest($name, $email, $password, $passwordConfirmation, $deviceName));
+        return $this->attempt(new RegisterRequest($name, $email, $password, $passwordConfirmation, $deviceName, $newsletter));
     }
 
     /**
