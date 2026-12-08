@@ -6,6 +6,8 @@ use Laradocs\Http\Middleware\EnsureDocsEnabled;
 use Laradocs\Http\Middleware\SetDocsLocale;
 use Laradocs\Http\Middleware\SetDocsVersion;
 
+$websiteUrl = rtrim((string) env('SUNNY_WEBSITE_URL'), '/');
+
 return [
 
     /*
@@ -514,9 +516,11 @@ return [
             'enabled' => (bool) env('LARADOCS_FOOTER', true),
             'text' => env('LARADOCS_FOOTER_TEXT', 'SunnyHome — Your household, organized.'),
             'links' => [
-                ['label' => 'Privacy', 'url' => '/privacy'],
-                ['label' => 'Terms', 'url' => '/terms'],
-                ['label' => 'What it costs', 'url' => '/costs'],
+                ...(filled($websiteUrl) ? [
+                    ['label' => 'Privacy', 'url' => $websiteUrl . '/privacy', 'external' => true],
+                    ['label' => 'Terms', 'url' => $websiteUrl . '/terms', 'external' => true],
+                    ['label' => 'What it costs', 'url' => $websiteUrl . '/costs', 'external' => true],
+                ] : []),
                 ['label' => 'GitHub', 'url' => env('LARADOCS_GITHUB_URL', 'https://github.com/techenby/sunnyhome'), 'external' => true],
             ],
         ],

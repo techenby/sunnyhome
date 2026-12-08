@@ -1,37 +1,17 @@
 <?php
 
-use App\Http\Controllers\AlternativeController;
 use App\Http\Controllers\AppLinkAssociationController;
-use App\Http\Controllers\CostsController;
-use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\WebsitePageController;
 use App\Http\Middleware\EnsureTeamMembership;
-use App\Support\Alternatives;
 use Illuminate\Support\Facades\Route;
-use Laravel\Head\Facades\Schema;
 
-Route::view('/', 'welcome')->name('home')->withHead(schema: [
-    Schema::webSite()
-        ->name('SunnyHome')
-        ->url(config('app.url'))
-        ->toJsonLd(),
-    Schema::webApplication()
-        ->name('SunnyHome')
-        ->url(config('app.url'))
-        ->description('Recipes, lists, routines, calendars, and everything in storage, shared with your whole family.')
-        ->applicationCategory('LifestyleApplication')
-        ->operatingSystem('Web')
-        ->isAccessibleForFree(true)
-        ->offers(Schema::offer()->price(0)->currency('USD'))
-        ->author(Schema::person()->name('Andy Swick'))
-        ->sameAs(['https://github.com/techenby/sunnyhome'])
-        ->toJsonLd(),
-])->inSitemap();
-Route::view('privacy', 'legal.privacy')->name('privacy')->withHead(title: 'Privacy Policy')->inSitemap();
-Route::view('terms', 'legal.terms')->name('terms')->withHead(title: 'Terms of Service')->inSitemap();
-Route::view('delete-account', 'legal.delete-account')->name('delete-account')->withHead(title: 'Delete your account')->inSitemap();
-Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
-Route::get('costs', CostsController::class)->name('costs')->withHead(title: 'What it costs')->inSitemap();
-Route::get('alternatives/{alternative}', AlternativeController::class)->whereIn('alternative', Alternatives::slugs())->name('alternatives.show')->inSitemap([Alternatives::class, 'slugs']);
+Route::get('/', HomeController::class)->name('home');
+Route::get('privacy', WebsitePageController::class)->name('privacy');
+Route::get('terms', WebsitePageController::class)->name('terms');
+Route::get('delete-account', WebsitePageController::class)->name('delete-account');
+Route::get('robots.txt', RobotsController::class)->name('robots');
 
 Route::get('.well-known/apple-app-site-association', [AppLinkAssociationController::class, 'apple'])->name('app-links.apple');
 Route::get('.well-known/assetlinks.json', [AppLinkAssociationController::class, 'android'])->name('app-links.android');
