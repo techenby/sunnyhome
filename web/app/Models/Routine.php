@@ -22,7 +22,9 @@ use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 
 /**
+ * @property TimeOfDay $time_of_day
  * @property RoutineFrequency $frequency
+ * @property CarbonImmutable|null $starts_on
  * @property list<int|string>|null $weekdays
  * @property int|null $day_of_month
  */

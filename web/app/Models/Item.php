@@ -22,6 +22,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
+ * @property ItemType $type
  * @property array<array-key, mixed>|null $metadata
  * @property string|null $client_uuid
  * @property-read array<string, string> $details

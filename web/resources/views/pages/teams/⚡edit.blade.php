@@ -4,12 +4,14 @@ use App\Actions\Teams\TransferTeamOwnership;
 use App\Actions\Teams\UpdateTeam;
 use App\Actions\Teams\UpdateTeamMemberRole;
 use App\Enums\TeamRole;
+use App\Jobs\PrepareTeamExport;
 use App\Models\Team;
 use App\Rules\TeamName;
 use App\Data\TeamPermissions;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Laravel\Head\Facades\Head;
@@ -85,6 +87,31 @@ new class extends Component
         Flux::toast(variant: 'success', text: __('Ownership transferred.'));
     }
 
+    public function requestExport(): void
+    {
+        Gate::authorize('view', $this->teamModel);
+
+        if ($this->exportPending) {
+            return;
+        }
+
+        $user = Auth::user();
+
+        $allowed = RateLimiter::attempt("team-export:{$user->id}:{$this->teamModel->id}", 3, function () use ($user): void {
+            dispatch(new PrepareTeamExport($this->teamModel->exports()->create(['user_id' => $user->id])));
+        }, 86_400);
+
+        unset($this->exportPending);
+
+        if (! $allowed) {
+            Flux::toast(variant: 'danger', text: __('You can download this household 3 times a day. Try again tomorrow.'));
+
+            return;
+        }
+
+        Flux::toast(variant: 'success', text: __('We’ll email you a download link when it’s ready.'));
+    }
+
     private function populateTeamData(): void
     {
         $user = Auth::user();
@@ -139,6 +166,15 @@ new class extends Component
     public function canTransferOwnership(): bool
     {
         return ! $this->teamModel->is_personal && Auth::user()->ownsTeam($this->teamModel);
+    }
+
+    #[Computed]
+    public function exportPending(): bool
+    {
+        return $this->teamModel->exports()
+            ->where('user_id', Auth::id())
+            ->whereNull('completed_at')
+            ->exists();
     }
 
     #[Computed]
@@ -307,6 +343,21 @@ new class extends Component
                     </div>
                 </div>
             @endif
+
+            <div class="space-y-4">
+                <div>
+                    <flux:heading>{{ __('Download your household') }}</flux:heading>
+                    <flux:subheading>{{ __('Recipes, lists, routines, inventory and photos in one zip file. Your personal lists and routines are included; other members’ are not.') }}</flux:subheading>
+                </div>
+
+                @if ($this->exportPending)
+                    <flux:text>{{ __('We’re preparing your download and will email :email when it’s ready.', ['email' => auth()->user()->email]) }}</flux:text>
+                @else
+                    <flux:button wire:click="requestExport" icon="arrow-down-tray">
+                        {{ __('Email me a download link') }}
+                    </flux:button>
+                @endif
+            </div>
 
             @if ($this->permissions->canDeleteTeam && ! $teamData['is_personal'])
                 <div class="space-y-6">

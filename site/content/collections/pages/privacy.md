@@ -2,7 +2,7 @@
 id: 57164d09-3163-45ac-bab8-3aa5cb4524ec
 blueprint: legal
 title: 'Privacy Policy'
-updated_on: '2026-12-04'
+updated_on: '2026-12-08'
 template: legal
 ---
 SunnyHome is a family dashboard operated by TechEnby ("we", "us"). This policy explains what information we collect when you use this website, the SunnyHome app at my.sunnyhome.app, and the SunnyHome mobile apps, and what we do with it. SunnyHome is open source, so you can also read [the code](https://github.com/techenby/sunnyhome) to see exactly how your data is handled.
@@ -18,7 +18,7 @@ SunnyHome is a family dashboard operated by TechEnby ("we", "us"). This policy e
 
 ## How we use it
 
-We use your information to run SunnyHome, keep your account secure, send account emails such as verification, password resets, and team invitations, and understand how the app is used so we can improve it. We do not sell your data and we do not show ads.
+We use your information to run SunnyHome, keep your account secure, send account emails such as verification, password resets, team invitations, and household download links, and understand how the app is used so we can improve it. We do not sell your data and we do not show ads.
 
 ## Who we share it with
 
@@ -27,7 +27,7 @@ We share only what's needed with the services that help us run SunnyHome:
 - **Laravel Cloud** hosts the app and its database.
 - **Laravel Nightwatch** collects error and performance monitoring data.
 - **NativeWatch** receives crash reports from the mobile apps when you choose to share them.
-- **Resend** sends account email, like email verification, password resets and team invitations.
+- **Resend** sends account email, like email verification, password resets, team invitations and household download links.
 - **Bento** keeps our mailing list.
 - **Mapbox** suggests addresses when you set up a kiosk's weather location.
 - **OpenWeather** receives your kiosk's location to provide the forecast.
@@ -39,6 +39,10 @@ Everyone on a team can see the content shared with that team. We may also disclo
 ## Cookies
 
 We use cookies to keep you signed in and protect against forged requests.
+
+## Taking your data with you
+
+Any member of a household can download a copy of it at my.sunnyhome.app under Settings → Teams, on that household's page. We email you a link when the file is ready. It contains the household's recipes (including a format other recipe apps can import), lists, routines, inventory, photos, members' names and email addresses, and calendar names. It includes your own personal lists and routines but not other members', and it leaves out calendar feed URLs. The link only works while you're signed in to the account that asked for it, and we delete the file after 7 days, or sooner if you leave the household or delete your account.
 
 ## Keeping and deleting your data
 

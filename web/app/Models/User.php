@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
@@ -82,6 +83,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         throw_if($this->teamsBlockingDeletion()->isNotEmpty(), LogicException::class, 'A user who owns a team other people use cannot be deleted.');
 
+        $exports = TeamExport::query()->where('user_id', $this->id)->whereNotNull('path')->pluck('path')->all();
+
         DB::transaction(function (): void {
             $this->ownedTeams()->withTrashed()->get()->each->purge();
 
@@ -93,6 +96,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
             $this->delete();
         });
+
+        Storage::delete($exports);
 
         if (app()->isProduction() && filled(config('bentonow.secret_key'))) {
             rescue(fn () => Bento::send(new CreateDataDeletionRequest($this->email)));

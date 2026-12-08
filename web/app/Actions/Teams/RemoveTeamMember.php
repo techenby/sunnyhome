@@ -18,6 +18,8 @@ class RemoveTeamMember
             ->firstOrFail()
             ->delete();
 
+        $team->exports()->where('user_id', $user->id)->get()->each->delete();
+
         if ($user->isCurrentTeam($team)) {
             $user->switchTeam($user->personalTeam());
         }

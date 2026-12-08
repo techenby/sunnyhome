@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Calendars;
 
+use App\Enums\CalendarColor;
 use App\Models\CalendarFeed;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
@@ -20,7 +21,7 @@ class FetchCalendarEvents
      * @return Collection<int, array{
      *     feed_id: int,
      *     feed_name: string,
-     *     feed_color: string,
+     *     feed_color: CalendarColor|string,
      *     title: string,
      *     location: string|null,
      *     starts_at: CarbonImmutable,
@@ -50,7 +51,7 @@ class FetchCalendarEvents
      * @return Collection<int, array{
      *     feed_id: int,
      *     feed_name: string,
-     *     feed_color: string,
+     *     feed_color: CalendarColor|string,
      *     title: string,
      *     location: string|null,
      *     starts_at: CarbonImmutable,
@@ -78,7 +79,7 @@ class FetchCalendarEvents
      * @return array{
      *     feed_id: int,
      *     feed_name: string,
-     *     feed_color: string,
+     *     feed_color: CalendarColor|string,
      *     title: string,
      *     location: string|null,
      *     starts_at: CarbonImmutable,

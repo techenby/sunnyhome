@@ -3,10 +3,12 @@ id: 27aa0aad-67f1-455e-9114-296007c93a88
 blueprint: legal
 title: 'Delete your account'
 heading: 'Delete your SunnyHome account'
-updated_on: '2026-11-29'
+updated_on: '2026-12-08'
 template: legal
 ---
 SunnyHome is a family dashboard operated by TechEnby ("we", "us"). You can delete your SunnyHome account and its data at any time, from the SunnyHome mobile app or at my.sunnyhome.app, without reinstalling the app. Deleting your account is permanent and can't be undone.
+
+Want to keep a copy first? At my.sunnyhome.app, go to **Settings → [Teams](https://my.sunnyhome.app/settings/teams)**, choose the household, and click **Email me a download link**. Do this before you delete your account, because the link only works while you can sign in.
 
 ## In the mobile app
 
@@ -41,6 +43,7 @@ When you delete your account, we immediately and permanently delete:
 - **Teams only you use:** each team and everything in it, including recipes, inventory, photos, lists, routines, calendar feeds, kiosk devices, and invitations.
 - **Your own lists and routines** in teams you share with other people.
 - **Access you've granted:** API tokens, connected AI assistants, and the sessions that keep you signed in.
+- **Household downloads** you asked for that haven't expired yet.
 
 ## What we keep
 

@@ -13,6 +13,8 @@ class LeaveTeam
     {
         $team->memberships()->where('user_id', $user->id)->delete();
 
+        $team->exports()->where('user_id', $user->id)->get()->each->delete();
+
         if ($user->isCurrentTeam($team)) {
             $user->switchTeam($user->personalTeam());
         }
