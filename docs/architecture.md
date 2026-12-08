@@ -74,7 +74,7 @@ for API tokens and `passport:purge --hours=24` for OAuth tokens.
   `sabre/vobject`.
 - MCP clients authenticate only with Passport OAuth; Sanctum tokens are for
   the HTTP API and the mobile app. OAuth needs `PASSPORT_PRIVATE_KEY` and `PASSPORT_PUBLIC_KEY` in production; see
-  [MCP Setup](mcp.md).
+  [MCP Setup](web/mcp.md).
 - Mapbox powers address autocomplete and OpenWeather powers the kiosk weather
   tile when their keys are configured.
 

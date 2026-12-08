@@ -22,7 +22,7 @@ keys once:
 php artisan passport:keys
 ```
 
-See [MCP Setup](mcp.md) for connecting a client.
+See [MCP Setup](web/mcp.md) for connecting a client.
 
 The example environment uses SQLite, so the default setup does not require a
 separate database server. Configure `DB_*` variables if you want to use the

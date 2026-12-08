@@ -6,11 +6,11 @@ Use these pages when developing or integrating with SunnyHome.
   and run its development, test, analysis, and documentation tools.
 - [Architecture and Operations](architecture.md): Understand team
   scoping, application layers, scheduled work, queues, and integrations.
-- [HTTP API](http-api.md): Authenticate with Sanctum and work with
+- [HTTP API](web/http-api.md): Authenticate with Sanctum and work with
   recipe, inventory, list, routine, and synchronization endpoints.
 - [Mobile OTA Updates](mobile/ota.md): Understand how the mobile
   app gets over-the-air updates from Bifrost, and how to ship one.
-- [MCP Setup](mcp.md): Connect an MCP client to SunnyHome with
+- [MCP Setup](web/mcp.md): Connect an MCP client to SunnyHome with
   OAuth, and work on the MCP server locally.
 - [Database ERD](database.md): Review SunnyHome's tables and
   relationships.
