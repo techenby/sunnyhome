@@ -21,6 +21,7 @@ class UpdateProfileRequest extends FormRequest
         return [
             'name' => ['sometimes', ...$this->nameRules()],
             'email' => ['sometimes', ...$this->emailRules($this->user()->id)],
+            'newsletter' => ['sometimes', 'boolean'],
         ];
     }
 }

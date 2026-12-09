@@ -14,18 +14,18 @@ class SunnyAccount
         private readonly SunnyStore $store,
     ) {}
 
-    /** @return array{name: string, email: string, verified: bool}|null */
-    public function refresh(#[\SensitiveParameter] ?string $token = null): ?array
+    /** @return array{name: string, email: string, verified: bool, newsletter: bool}|null */
+    public function refresh(#[\SensitiveParameter] ?string $token = null, bool $checkNewsletter = false): ?array
     {
-        $this->store->rememberProfile($this->auth->authenticatedConnector($token)->send(new GetUserRequest)->json('data'));
+        $this->store->rememberProfile($this->auth->authenticatedConnector($token)->send(new GetUserRequest($checkNewsletter))->json('data'));
 
         return $this->store->profile();
     }
 
-    /** @return array{name: string, email: string, verified: bool}|null */
-    public function update(string $name, string $email): ?array
+    /** @return array{name: string, email: string, verified: bool, newsletter: bool}|null */
+    public function update(string $name, string $email, ?bool $newsletter = null): ?array
     {
-        $this->store->rememberProfile($this->auth->authenticatedConnector()->send(new UpdateProfileRequest($name, $email))->json('data'));
+        $this->store->rememberProfile($this->auth->authenticatedConnector()->send(new UpdateProfileRequest($name, $email, $newsletter))->json('data'));
 
         return $this->store->profile();
     }

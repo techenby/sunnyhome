@@ -26,7 +26,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\PersonalAccessToken;
 use LogicException;
 
-#[Fillable(['name', 'email', 'password', 'current_team_id', 'timezone', 'onboarded_at'])]
+#[Fillable(['name', 'email', 'password', 'current_team_id', 'timezone', 'onboarded_at', 'newsletter_subscribed_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -37,6 +37,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use Notifiable;
     use PasskeyAuthenticatable;
     use TwoFactorAuthenticatable;
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'newsletter_subscribed_at' => null,
+    ];
 
     public const int VERIFICATION_EMAILS_PER_DAY = 20;
 
@@ -121,6 +126,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'last_active_at' => 'datetime',
+            'newsletter_subscribed_at' => 'datetime',
             'onboarded_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',

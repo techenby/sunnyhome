@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'two_factor_enabled' => $this->hasEnabledTwoFactorAuthentication(),
             'current_team_id' => $this->current_team_id,
             'onboarded_at' => $this->onboarded_at,
+            'newsletter' => $this->newsletter_subscribed_at !== null,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

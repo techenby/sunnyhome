@@ -67,7 +67,7 @@ it('downloads the name and email when the phone does not have them yet', functio
     Saloon::fake([GetUserRequest::class => MockResponse::make(['data' => sunnyUser()])]);
 
     Native::visit('/preferences')
-        ->assertSet('profile', ['name' => 'Andy Swick', 'email' => 'andy@swick.family', 'verified' => true])
+        ->assertSet('profile', ['name' => 'Andy Swick', 'email' => 'andy@swick.family', 'verified' => true, 'newsletter' => false])
         ->assertSee('andy@swick.family');
 });
 
@@ -90,7 +90,7 @@ it('remembers the name and email from logging in', function (): void {
 
     app(SunnyAuth::class)->login('andy@swick.family', 'secret', 'Sunny Mobile');
 
-    expect(app(SunnyStore::class)->profile())->toBe(['name' => 'Andy Swick', 'email' => 'andy@swick.family', 'verified' => false]);
+    expect(app(SunnyStore::class)->profile())->toBe(['name' => 'Andy Swick', 'email' => 'andy@swick.family', 'verified' => false, 'newsletter' => false]);
 });
 
 it('forgets the name and email when logging out', function (): void {
@@ -120,7 +120,7 @@ it('changes the name', function (): void {
         ->assertDontSee('Not verified');
 
     Saloon::assertSent(fn (Request $request): bool => $request instanceof UpdateProfileRequest
-        && $request->body()->all() === ['name' => 'Andy S.', 'email' => 'andy@swick.family']);
+        && $request->body()->all() === ['name' => 'Andy S.', 'email' => 'andy@swick.family', 'newsletter' => false]);
 
     expect(app(SunnyStore::class)->profile()['name'])->toBe('Andy S.');
 });
@@ -146,7 +146,7 @@ it('marks a new email as not verified, says Sunny sent a link, and sends another
         ->assertToastShown(fn (array $params): bool => $params['message'] === 'Verification email sent to andy@swickhome.com');
 
     Saloon::assertSent(SendVerificationEmailRequest::class);
-    expect(app(SunnyStore::class)->profile())->toBe(['name' => 'Andy Swick', 'email' => 'andy@swickhome.com', 'verified' => false]);
+    expect(app(SunnyStore::class)->profile())->toBe(['name' => 'Andy Swick', 'email' => 'andy@swickhome.com', 'verified' => false, 'newsletter' => false]);
 });
 
 it('keeps the verification card on the saved email while a different one is being typed', function (): void {
@@ -350,4 +350,46 @@ it('keeps the password unchanged when offline', function (): void {
         ->assertSee('Try again when you’re connected. Nothing’s been changed yet.')
         ->assertSee('Try again')
         ->assertNoNavigation();
+});
+
+it('turns the newsletter on and remembers the choice', function (): void {
+    rememberAndy();
+    Saloon::fake([
+        GetUserRequest::class => MockResponse::make(['data' => sunnyUser(['newsletter' => false])]),
+        UpdateProfileRequest::class => MockResponse::make(['data' => sunnyUser(['newsletter' => true])]),
+    ]);
+
+    Native::visit('/preferences/account', platform: 'ios')
+        ->assertSet('newsletter', false)
+        ->assertSee('Email me now and then about what’s new in SunnyHome.')
+        ->toggle('account-newsletter', true)
+        ->tap('account-save')
+        ->assertToastShown(fn (array $params): bool => $params['message'] === 'Saved')
+        ->assertSet('newsletter', true);
+
+    Saloon::assertSent(fn (Request $request): bool => $request instanceof UpdateProfileRequest
+        && $request->body()->all() === ['name' => 'Andy Swick', 'email' => 'andy@swick.family', 'newsletter' => true]);
+
+    expect(app(SunnyStore::class)->profile()['newsletter'])->toBeTrue();
+});
+
+it('shows the newsletter choice saved on the server', function (): void {
+    rememberAndy();
+    Saloon::fake([GetUserRequest::class => MockResponse::make(['data' => sunnyUser(['newsletter' => true])])]);
+
+    Native::visit('/preferences/account', platform: 'ios')
+        ->assertSet('newsletter', true);
+
+    Saloon::assertSent(fn (Request $request): bool => $request instanceof GetUserRequest && $request->query()->get('check_newsletter') === 1);
+});
+
+it('shows the newsletter off once the server learns it was turned off from an email', function (): void {
+    rememberAndy();
+    DB::table('sunny_accounts')->update(['newsletter' => true]);
+    Saloon::fake([GetUserRequest::class => MockResponse::make(['data' => sunnyUser(['newsletter' => false])])]);
+
+    Native::visit('/preferences/account', platform: 'ios')
+        ->assertSet('newsletter', false);
+
+    expect(app(SunnyStore::class)->profile()['newsletter'])->toBeFalse();
 });

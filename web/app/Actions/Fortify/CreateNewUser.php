@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Actions\Fortify;
 
+use App\Actions\Newsletter\UpdateNewsletterSubscription;
 use App\Actions\Teams\CreateTeam;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\TeamInvitation;
 use App\Models\User;
-use Bentonow\BentoLaravel\Facades\Bento;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,7 +25,10 @@ class CreateNewUser implements CreatesNewUsers
 
     public const int ACCOUNTS_PER_NETWORK_PER_DAY = 10;
 
-    public function __construct(private CreateTeam $createTeam) {}
+    public function __construct(
+        private CreateTeam $createTeam,
+        private UpdateNewsletterSubscription $updateNewsletter,
+    ) {}
 
     /** @param  array<string, string>  $input */
     public function create(array $input): User
@@ -33,6 +36,7 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
+            'newsletter' => ['sometimes', 'boolean'],
         ])->validate();
 
         $limitKey = 'sign-up:' . request()->ip();
@@ -42,12 +46,16 @@ class CreateNewUser implements CreatesNewUsers
         ]));
 
         try {
-            return $this->createUser($input);
+            $user = $this->createUser($input);
         } catch (Throwable $exception) {
             RateLimiter::decrement($limitKey, 86400);
 
             throw $exception;
         }
+
+        $this->updateNewsletter->handle($user, filter_var($input['newsletter'] ?? false, FILTER_VALIDATE_BOOLEAN));
+
+        return $user;
     }
 
     /** @param  array<string, string>  $input */
@@ -62,16 +70,6 @@ class CreateNewUser implements CreatesNewUsers
             ]);
 
             $this->createTeam->handle($user, $user->name . "'s Team", isPersonal: true);
-
-            if (app()->isProduction() && filled(config('bentonow.secret_key'))) {
-                $name = str($user->name)->explode(' ', 2);
-                Bento::track(
-                    $user->email,
-                    '$completed_onboarding',
-                    fields: ['first_name' => $name->first(), 'last_name' => $name->get(1, '')],
-                    details: ['source' => 'register']
-                );
-            }
 
             return $user;
         });

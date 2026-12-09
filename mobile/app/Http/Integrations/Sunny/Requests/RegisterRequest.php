@@ -19,6 +19,7 @@ class RegisterRequest extends Request implements HasBody
         #[\SensitiveParameter] private readonly string $password,
         #[\SensitiveParameter] private readonly string $passwordConfirmation,
         private readonly string $deviceName,
+        private readonly bool $newsletter = false,
     ) {}
 
     public function resolveEndpoint(): string
@@ -27,7 +28,7 @@ class RegisterRequest extends Request implements HasBody
     }
 
     /**
-     * @return array{name: string, email: string, password: string, password_confirmation: string, device_name: string}
+     * @return array{name: string, email: string, password: string, password_confirmation: string, device_name: string, newsletter: bool}
      */
     protected function defaultBody(): array
     {
@@ -37,6 +38,7 @@ class RegisterRequest extends Request implements HasBody
             'password' => $this->password,
             'password_confirmation' => $this->passwordConfirmation,
             'device_name' => $this->deviceName,
+            'newsletter' => $this->newsletter,
         ];
     }
 
