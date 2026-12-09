@@ -12,7 +12,7 @@
                         {{ __("Couldn't update :feeds.", ['feeds' => $this->failedFeeds->pluck('name')->join(', ', __(' and '))]) }}
                     </flux:heading>
                     <flux:text>
-                        {{ __('Open Sunny on your phone or computer and go to Configure → Calendar to fix it.') }}
+                        {{ __('Open SunnyHome on your phone or computer and go to Kiosk → Calendar to fix it.') }}
                     </flux:text>
                 </flux:popover>
             </flux:dropdown>

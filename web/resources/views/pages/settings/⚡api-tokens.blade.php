@@ -106,7 +106,7 @@ new class extends Component {
 
     <flux:heading level="2" class="sr-only">{{ __('API tokens settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('API tokens')" :subheading="__('Connect AI assistants to Sunny, and create tokens for the HTTP API')">
+    <x-pages::settings.layout :heading="__('API tokens')" :subheading="__('Connect AI assistants to SunnyHome, and create tokens for the HTTP API')">
         <form wire:submit="createToken" class="my-6 flex w-full items-end gap-2">
             <flux:input wire:model="name" :label="__('Token name')" type="text" :placeholder="__('e.g. Home automation')" class="flex-1" data-test="token-name-input" />
 
@@ -275,7 +275,7 @@ new class extends Component {
                     <flux:input :value="url('/mcp')" readonly copyable />
                 </div>
 
-                <flux:text class="mt-3">{{ __("Add it as a custom connector or MCP server in Claude, ChatGPT, Raycast, Claude Code, or any app that supports OAuth. You'll be asked to log in to Sunny and allow access, and the app will then appear under Connected apps.") }}</flux:text>
+                <flux:text class="mt-3">{{ __("Add it as a custom connector or MCP server in Claude, ChatGPT, Raycast, Claude Code, or any app that supports OAuth. You'll be asked to log in to SunnyHome and allow access, and the app will then appear under Connected apps.") }}</flux:text>
 
                 <flux:text class="mt-3">{{ __('API tokens only work with the HTTP API, not the MCP server.') }}</flux:text>
             </div>

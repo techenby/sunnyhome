@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use Illuminate\Support\Str;
+
 final class SunnyApp
 {
     public static function url(string $path = ''): string
@@ -13,7 +15,7 @@ final class SunnyApp
 
     public static function resolve(string $url): string
     {
-        if ($url === '/docs' || str_starts_with($url, '/docs/') || str_starts_with($url, '/docs#')) {
+        if (Str::is(['/docs', '/docs/*', '/docs#*'], $url)) {
             return $url;
         }
 

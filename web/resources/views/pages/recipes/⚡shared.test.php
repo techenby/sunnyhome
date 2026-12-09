@@ -18,7 +18,7 @@ test('shared recipe uses the recipe name as the page title', function () {
     $this->get(route('recipes.shared', $recipe->share_token))
         ->assertOk()
         ->assertSee('<title>Test Recipe - ' . config('app.name') . '</title>', false)
-        ->assertSee('<meta property="og:description" content="A recipe shared with you on Sunny.', false);
+        ->assertSee('<meta property="og:description" content="A recipe shared with you on SunnyHome.', false);
 });
 
 test('shared recipes are hidden from search engines', function () {

@@ -28,7 +28,7 @@ index 4023f5f..aabb30b 100644
 -/// All access is best-effort: it never blocks capture and never crashes when location is
 -/// unavailable or denied.
 -final class CameraLocationProvider: NSObject, CLLocationManagerDelegate {
-+/// SunnyHome never geotags captures, so this provider is inert: it holds no CLLocationManager,
++/// Sunny never geotags captures, so this provider is inert: it holds no CLLocationManager,
 +/// never asks for location authorization, and has no fix to offer. Keeping Core Location's
 +/// authorization APIs out of the binary lets the app ship without NSLocationWhenInUseUsageDescription.
 +final class CameraLocationProvider {
