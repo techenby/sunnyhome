@@ -161,7 +161,7 @@ content:
                     type: bold
               -
                 type: text
-                text: 'for anything missing.'
+                text: ' for anything missing.'
       -
         type: listItem
         content:

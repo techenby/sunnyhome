@@ -112,7 +112,7 @@ content:
               href: 'https://github.com/techenby/sunnyhome/blob/main/docs/local-development.md'
       -
         type: text
-        text: instead.
+        text: ' instead.'
   -
     type: heading
     attrs:
@@ -769,7 +769,7 @@ content:
                     type: code
               -
                 type: text
-                text: 'and '
+                text: ' and '
               -
                 type: text
                 text: RESEND_API_KEY
@@ -802,7 +802,7 @@ content:
             type: code
       -
         type: text
-        text: 'in a local copy of SunnyHome and add the result as '
+        text: ' in a local copy of SunnyHome and add the result as '
       -
         type: text
         text: APP_KEY
@@ -826,7 +826,7 @@ content:
             type: code
       -
         type: text
-        text: '(a comma-separated list) when you set the new '
+        text: ' (a comma-separated list) when you set the new '
       -
         type: text
         text: APP_KEY
@@ -1083,7 +1083,7 @@ content:
             type: bold
       -
         type: text
-        text: 'and deploy again.'
+        text: ' and deploy again.'
   -
     type: heading
     attrs:
@@ -1307,7 +1307,7 @@ content:
               href: /docs/ai-assistants
       -
         type: text
-        text: "and use the MCP server address on your site's "
+        text: " and use the MCP server address on your site's "
       -
         type: text
         text: 'Settings → API Tokens'
@@ -1322,31 +1322,32 @@ content:
     content:
       -
         type: text
-        text: "The SunnyHome app from the App Store can't connect to your site. It only talks to my.sunnyhome.app, and there's no setting to change that. To use the phone app with your own server, build it yourself from the "
+        text: "The SunnyHome phone app can't connect to your site. It only talks to my.sunnyhome.app, and there's no setting to change that. On your own server, open your site in your phone's browser instead: the web app works on phones too. The kiosk is part of your site too, at /kiosk on your own address."
+  -
+    type: paragraph
+    content:
       -
         type: text
-        text: mobile
+        text: 'Letting the app connect to your own server is on the '
+      -
+        type: text
+        text: roadmap
         marks:
           -
-            type: code
+            type: link
+            attrs:
+              href: '/roadmap#later'
       -
         type: text
-        text: ' folder with '
+        text: '. To see what the app does, read '
       -
         type: text
-        text: SUNNY_API_URL
+        text: 'Mobile app'
         marks:
           -
-            type: code
-      -
-        type: text
-        text: " set to your site's address followed by "
-      -
-        type: text
-        text: /api
-        marks:
-          -
-            type: code
+            type: link
+            attrs:
+              href: /docs/mobile-app
       -
         type: text
         text: .

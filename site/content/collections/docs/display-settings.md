@@ -112,7 +112,7 @@ content:
                     type: bold
               -
                 type: text
-                text: 'tells you by how much.'
+                text: ' tells you by how much.'
       -
         type: listItem
         content:

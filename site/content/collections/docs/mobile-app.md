@@ -20,7 +20,7 @@ content:
     content:
       -
         type: text
-        text: 'The app is made for phones held upright, and it connects to SunnyHome at my.sunnyhome.app. If you run your own copy of SunnyHome, see '
+        text: "The app is made for phones held upright. It only connects to SunnyHome at my.sunnyhome.app, so it can't use a copy of SunnyHome you host yourself. On your own server, open SunnyHome in your phone's browser instead. For more, see "
       -
         type: text
         text: 'Host your own SunnyHome'
@@ -177,7 +177,7 @@ content:
                     type: bold
               -
                 type: text
-                text: 'is where you create and edit routines.'
+                text: ' is where you create and edit routines.'
       -
         type: listItem
         content:
@@ -757,7 +757,7 @@ content:
                     type: bold
               -
                 type: text
-                text: 'help if your printer app wants the text instead. Something you added offline can be printed once it has reached the server.'
+                text: ' help if your printer app wants the text instead. Something you added offline can be printed once it has reached the server.'
       -
         type: listItem
         content:
