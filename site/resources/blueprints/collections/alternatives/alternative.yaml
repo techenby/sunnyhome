@@ -173,6 +173,12 @@ tabs:
                     type: text
                     display: 'What SunnyHome offers'
                     width: 75
+                -
+                  handle: us_link
+                  field:
+                    type: text
+                    display: 'Link for SunnyHome'
+                    instructions: 'Optional. Turns our text into a link, like /roadmap#next for something planned.'
           -
             handle: comparison_gains
             field:
@@ -223,6 +229,12 @@ tabs:
                     type: text
                     display: 'What SunnyHome offers'
                     width: 75
+                -
+                  handle: us_link
+                  field:
+                    type: text
+                    display: 'Link for SunnyHome'
+                    instructions: 'Optional. Turns our text into a link, like /roadmap#next for something planned.'
           -
             handle: comparison_give_up
             field:

@@ -10,8 +10,6 @@ return [
 
     'sponsor_url' => 'https://github.com/sponsors/techenby',
 
-    'suggest_url' => 'https://suggest.gg/techenby',
-
     'costs' => [
         'path' => resource_path('data/cloud-costs.json'),
         'services' => [

@@ -65,6 +65,8 @@ test('displays the privacy policy', function () {
         ->assertSee('Crash reports are kept by NativeWatch for up to 90 days.')
         ->assertSee('is not directed to children under 13')
         ->assertSee('Bento</strong> sends our newsletter.', false)
+        ->assertSee('<strong>Feedback:</strong>', false)
+        ->assertSee('href="/roadmap"', false)
         ->assertDontSee('page views')
         ->assertSee('href="/delete-account"', false)
         ->assertSee('href="/terms"', false);

@@ -13,3 +13,11 @@ test('authenticated users can visit the dashboard', function () {
         ->assertOk()
         ->assertSee('<title>Dashboard - ' . config('app.name') . '</title>', false);
 });
+
+test('the sidebar sends suggestions to the roadmap form', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('href="https://sunnyhome.app/roadmap#feedback"', false)
+        ->assertDontSee('suggest.gg');
+});

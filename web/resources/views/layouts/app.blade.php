@@ -44,7 +44,7 @@
 
             <flux:spacer />
 
-            <flux:sidebar.item icon="light-bulb" icon:trailing="arrow-up-right" href="https://suggest.gg/techenby" target="_blank">
+            <flux:sidebar.item icon="light-bulb" icon:trailing="arrow-up-right" :href="config('sunny.feedback_url')" target="_blank">
                 {{ __('Make a suggestion') }}
             </flux:sidebar.item>
 

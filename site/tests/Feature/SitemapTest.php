@@ -11,8 +11,11 @@ test('lists the public pages in the sitemap', function () {
         ->assertSee('<loc>' . url('terms') . '</loc>', false)
         ->assertSee('<loc>' . url('delete-account') . '</loc>', false)
         ->assertSee('<loc>' . url('alternatives/maple') . '</loc>', false)
+        ->assertSee('<loc>' . url('roadmap') . '</loc>', false)
         ->assertSee('<loc>' . url('docs') . '</loc>', false)
-        ->assertSee('<loc>' . url('docs/kiosk/calendar-feeds') . '</loc>', false);
+        ->assertSee('<loc>' . url('docs/kiosk/calendar-feeds') . '</loc>', false)
+        ->assertDontSee('roadmap/thanks', false)
+        ->assertDontSee('meal-planning', false);
 });
 
 test('robots.txt points crawlers at the sitemap', function () {
