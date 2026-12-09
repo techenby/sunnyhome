@@ -296,3 +296,24 @@ test('one builder can make two downloads without mixing them', function () {
     expect($files['lists.csv'])->not->toContain('Alabasta')
         ->and(array_keys($files))->toContain('household.json');
 });
+
+test('a download that was cancelled while it was being made leaves nothing behind', function () {
+    Notification::fake();
+    $chopper = User::factory()->create();
+    $export = TeamExport::factory()->for($chopper->currentTeam)->for($chopper)->create();
+    $job = new PrepareTeamExport($export);
+    $export->delete();
+
+    $job->handle(new BuildTeamExport);
+
+    expect(Storage::allFiles())->toBe([]);
+    Notification::assertNothingSent();
+});
+
+test('a team name with no letters still gives the download a name', function () {
+    $brook = User::factory()->create();
+    $brook->currentTeam->update(['name' => '🎻💀']);
+    $export = TeamExport::factory()->for($brook->currentTeam)->for($brook)->create(['created_at' => '2026-12-08 12:00:00']);
+
+    expect($export->fileName())->toBe('household-2026-12-08.zip');
+});

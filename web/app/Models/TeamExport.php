@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * @property CarbonImmutable|null $completed_at
@@ -56,11 +57,6 @@ class TeamExport extends Model
         $query->whereNull('completed_at');
     }
 
-    public function isPending(): bool
-    {
-        return $this->completed_at === null;
-    }
-
     public function isAvailable(): bool
     {
         return $this->path !== null && $this->expires_at?->isFuture() === true;
@@ -68,7 +64,7 @@ class TeamExport extends Model
 
     public function fileName(): string
     {
-        return str($this->team->name)->slug()->append('-', $this->created_at->format('Y-m-d'), '.zip')->toString();
+        return (Str::slug($this->team->name) ?: 'household') . '-' . $this->created_at->format('Y-m-d') . '.zip';
     }
 
     /** @return Builder<static> */

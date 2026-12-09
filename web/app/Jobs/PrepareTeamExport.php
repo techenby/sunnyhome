@@ -15,6 +15,7 @@ use Illuminate\Http\File;
 use Illuminate\Support\Facades\File as Files;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Throwable;
 
 class PrepareTeamExport implements ShouldQueue
@@ -35,18 +36,30 @@ class PrepareTeamExport implements ShouldQueue
         $zip = $build->handle($export->team, $export->user);
 
         try {
+            if (! $export->newQuery()->whereKey($export->id)->pending()->exists()) {
+                return;
+            }
+
             $path = Storage::putFileAs("exports/{$export->team_id}", new File($zip), $export->id . '-' . bin2hex(random_bytes(16)) . '.zip');
+
+            throw_if($path === false, RuntimeException::class, 'Could not store the household download.');
         } finally {
             Files::delete($zip);
         }
 
-        $export->update([
+        $completed = $export->newQuery()->whereKey($export->id)->pending()->update([
             'path' => $path,
             'completed_at' => now(),
             'expires_at' => now()->addDays(TeamExport::DAYS_AVAILABLE),
         ]);
 
-        $export->user->notify(new TeamExportReady($export));
+        if ($completed === 0) {
+            Storage::delete($path);
+
+            return;
+        }
+
+        $export->user->notify(new TeamExportReady($export->refresh()));
     }
 
     public function failed(?Throwable $exception): void
