@@ -22,19 +22,19 @@ move_steps:
     body: "Events from Google, Apple or Outlook are still in those calendars. Add each one's iCal link and they show up side by side."
     tag: 'Nothing to copy'
     link_label: 'Find your iCal link'
-    link_url: '/docs/users/kiosk/calendar-feeds#get-your-calendar-url'
+    link_url: '/docs/kiosk/calendar-feeds#get-your-calendar-url'
   -
     title: 'Bring recipes back by link'
     body: "Copy each recipe's original web link from Maple and paste it into the recipe import. Ingredients and steps come with it."
     tag: 'A link at a time'
     link_label: 'How recipe import works'
-    link_url: '/docs/users/recipes#import-from-a-website'
+    link_url: '/docs/recipes#import-from-a-website'
   -
     title: 'Copy what only lived in Maple'
     body: 'Events, lists, tasks and meal plans that were only in Maple need copying by hand. Chores work well as routines.'
     tag: 'By hand'
     link_label: 'Set up a routine'
-    link_url: '/docs/users/routines#create-a-routine-in-the-main-app'
+    link_url: '/docs/routines#create-a-routine-in-the-main-app'
 comparison_heading: 'Maple and SunnyHome, feature by feature'
 comparison_as_of: 'As of December 2026'
 comparison_everyday:

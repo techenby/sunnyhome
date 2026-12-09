@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Mechanisms\FrontendAssets\FrontendAssets;
@@ -19,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            View::creator(['components.layouts.marketing', 'components.layouts.guest'], function (): void {
+            View::creator(['components.layouts.marketing', 'components.layouts.guest', 'components.layouts.docs'], function (): void {
                 $assets = app(FrontendAssets::class);
                 $assets->hasRenderedScripts = false;
                 $assets->hasRenderedStyles = false;
@@ -39,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
                 File::ensureDirectoryExists(dirname($destination . $path));
                 File::copy($source, $destination . $path);
             }
+
+            Process::path(base_path())
+                ->run([base_path('node_modules/.bin/pagefind'), '--site', $destination])
+                ->throw();
         });
     }
 }

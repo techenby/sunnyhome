@@ -13,6 +13,10 @@ final class SunnyApp
 
     public static function resolve(string $url): string
     {
+        if ($url === '/docs' || str_starts_with($url, '/docs/') || str_starts_with($url, '/docs#')) {
+            return $url;
+        }
+
         return str_starts_with($url, '/') ? self::url($url) : $url;
     }
 }

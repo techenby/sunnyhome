@@ -23,7 +23,6 @@ test('sends app pages to the app and keeps the query string', function (string $
     '/register',
     '/reset-password/token?email=a%40b.c',
     '/settings/profile',
-    '/docs/users/recipes',
     '/oauth/authorize?client_id=1',
     '/.well-known/oauth-authorization-server',
 ]);
@@ -34,6 +33,7 @@ test('sends paths the site does not have to the app, like team pages', function 
 
 test('leaves site pages and the control panel alone', function () {
     $this->get('/privacy')->assertOk();
+    $this->get('/docs/recipes')->assertOk();
     $this->get('/cp')->assertRedirect('/cp/auth/login');
 });
 

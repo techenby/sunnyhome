@@ -1,0 +1,72 @@
+@layer components {
+    .docs-prose {
+        @apply text-base/7;
+
+        & > :first-child { @apply mt-0; }
+        & :where(p):not(:where(.not-prose, .not-prose *)) { @apply my-4; }
+        & :where(strong):not(:where(.not-prose, .not-prose *)) { @apply font-semibold text-zinc-800 dark:text-white; }
+        & :where(a):not(:where(.not-prose, .not-prose *)) { @apply font-medium text-zinc-800 underline decoration-accent/40 underline-offset-4 hover:decoration-accent dark:text-white; }
+        & :where(h2):not(:where(.not-prose, .not-prose *)) { @apply mt-12 mb-2 scroll-mt-24 text-2xl font-medium tracking-tight text-zinc-800 dark:text-white; }
+        & :where(h3):not(:where(.not-prose, .not-prose *)) { @apply mt-10 mb-3 scroll-mt-24 text-lg font-semibold text-zinc-800 dark:text-white; }
+        & h2 + h3 { @apply mt-6; }
+        & :where(ul):not(:where(.not-prose, .not-prose *)) { @apply my-4 list-disc ps-5 marker:text-zinc-300 dark:marker:text-zinc-600; }
+        & li > p { @apply my-1; }
+        & li > ul, & li > ol { @apply my-2; }
+        & :where(blockquote):not(:where(.not-prose, .not-prose *)) { @apply my-6 border-s-2 border-zinc-200 ps-4 italic dark:border-white/10; }
+        & :where(img):not(:where(.not-prose, .not-prose *)) { @apply my-6 rounded-xl border border-zinc-200 dark:border-white/10; }
+        & :where(hr):not(:where(.not-prose, .not-prose *)) { @apply my-10 border-zinc-200 dark:border-white/10; }
+
+        & :not(pre) > code { @apply rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[0.875em] text-zinc-800 dark:bg-white/10 dark:text-zinc-100; }
+        & :where(pre):not(:where(.not-prose, .not-prose *)) { @apply my-6 overflow-x-auto rounded-xl bg-zinc-900 p-4 font-mono text-sm/6 text-zinc-100 dark:bg-black/40 dark:ring-1 dark:ring-white/10; }
+
+        & :where(table):not(:where(.not-prose, .not-prose *)) { @apply my-6 w-full text-left text-sm; }
+        & :where(th):not(:where(.not-prose, .not-prose *)) { @apply border-b border-zinc-200 py-2 pe-4 font-semibold text-zinc-800 dark:border-white/10 dark:text-white; }
+        & :where(td):not(:where(.not-prose, .not-prose *)) { @apply border-b border-zinc-100 py-2 pe-4 align-top dark:border-white/5; }
+        & th p, & td p { @apply my-0; }
+
+        /* Numbered lists are steps: numbers in circles on a line. */
+        & :where(ol):not(:where(.not-prose, .not-prose *)) {
+            @apply relative my-6 flex list-none flex-col gap-5 ps-0;
+            counter-reset: step;
+        }
+        & ol::before {
+            @apply absolute start-[15px] top-4 bottom-4 w-0.5 bg-zinc-100 content-[''] dark:bg-white/10;
+        }
+        & ol > li {
+            @apply relative min-h-8 ps-12 pt-1 leading-6;
+            counter-increment: step;
+        }
+        & ol > li::before {
+            @apply absolute start-0 top-0 grid size-8 place-items-center rounded-full border border-zinc-200 bg-white text-sm font-semibold text-accent-content shadow-xs dark:border-white/10 dark:bg-zinc-900;
+            content: counter(step);
+        }
+        & ol > li > p:first-child { @apply mt-0; }
+        & ol ol::before { @apply hidden; }
+    }
+
+    .docs-callout p { @apply my-0; }
+    .docs-callout p + p { @apply mt-2; }
+    .docs-callout a { @apply font-medium text-zinc-800 underline decoration-accent/40 underline-offset-4 dark:text-white; }
+    .docs-callout strong { @apply font-semibold text-zinc-800 dark:text-white; }
+    .docs-callout code { @apply rounded bg-black/5 px-1 font-mono text-[0.875em] dark:bg-white/10; }
+    .docs-callout ul { @apply mt-2 list-disc ps-5; }
+
+    .docs-search {
+        --pagefind-ui-primary: var(--color-accent);
+        --pagefind-ui-text: var(--color-zinc-800);
+        --pagefind-ui-background: var(--color-white);
+        --pagefind-ui-border: var(--color-zinc-200);
+        --pagefind-ui-tag: var(--color-zinc-100);
+        --pagefind-ui-border-radius: 12px;
+        --pagefind-ui-font: var(--font-sans);
+        --pagefind-ui-scale: 0.85;
+    }
+    .docs-search mark { @apply rounded-sm bg-accent/15 px-0.5 text-inherit; }
+
+    .dark .docs-search {
+        --pagefind-ui-text: var(--color-zinc-100);
+        --pagefind-ui-background: var(--color-zinc-800);
+        --pagefind-ui-border: var(--color-zinc-700);
+        --pagefind-ui-tag: var(--color-zinc-700);
+    }
+}

@@ -76,14 +76,11 @@ live under `tests/`.
 ## Work on documentation
 
 Developer guides, like this one, are plain Markdown in the repository's root
-`docs` folder. User guides live under `web/docs` and are served by Laradocs.
-Before committing a change to a user guide, run these from `web`:
+`docs` folder.
 
-```bash
-php artisan docs:lint
-php artisan docs:check
-php artisan laradocs:cache
-```
-
-These commands validate front matter and links, then confirm every page can be
-parsed and cached by Laradocs.
+User guides are the `docs` collection of the public website in `site/`, served at
+[sunnyhome.app/docs](https://sunnyhome.app/docs). Edit them in that site's
+control panel on your own machine and commit the files it writes to
+`site/content/collections/docs`. The order of the guides and the sidebar follow
+the collection's tree, and screenshots go in `site/public/assets/docs`. See the
+[site README](../site/README.md) for running it locally.

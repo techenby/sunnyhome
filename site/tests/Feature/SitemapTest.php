@@ -10,11 +10,13 @@ test('lists the public pages in the sitemap', function () {
         ->assertSee('<loc>' . url('privacy') . '</loc>', false)
         ->assertSee('<loc>' . url('terms') . '</loc>', false)
         ->assertSee('<loc>' . url('delete-account') . '</loc>', false)
-        ->assertSee('<loc>' . url('alternatives/maple') . '</loc>', false);
+        ->assertSee('<loc>' . url('alternatives/maple') . '</loc>', false)
+        ->assertSee('<loc>' . url('docs') . '</loc>', false)
+        ->assertSee('<loc>' . url('docs/kiosk/calendar-feeds') . '</loc>', false);
 });
 
-test('robots.txt points crawlers at the sitemaps', function () {
+test('robots.txt points crawlers at the sitemap', function () {
     expect(file_get_contents(public_path('robots.txt')))
         ->toContain('Sitemap: https://sunnyhome.app/sitemap.xml')
-        ->toContain('Sitemap: https://sunnyhome.app/docs/sitemap.xml');
+        ->not->toContain('docs/sitemap.xml');
 });

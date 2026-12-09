@@ -48,7 +48,7 @@ See the [web README](web/README.md) and the [developer guides](docs/README.md) f
 
 Developer guides live in [`docs`](docs/README.md). User guides live in [`web/docs`](web/docs/index.md) and are published at [sunnyhome.app/docs](https://sunnyhome.app/docs).
 
-Want to run your own copy instead of using sunnyhome.app? See [Host Your Own SunnyHome](web/docs/users/self-hosting.md).
+Want to run your own copy instead of using sunnyhome.app? See [Host your own SunnyHome](https://sunnyhome.app/docs/self-hosting).
 
 ## Contributing
 

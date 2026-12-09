@@ -14,7 +14,7 @@ Route::withoutMiddleware(PreventRequestForgery::class)->group(function () {
 
     Route::any('{prefix}/{path?}', fn (Request $request) => AppRedirectController::to($request))
         ->whereIn('prefix', [
-            'api', 'docs', 'email', 'forgot-password', 'kiosk', 'login', 'logout', 'mcp', 'oauth',
+            'api', 'email', 'forgot-password', 'kiosk', 'login', 'logout', 'mcp', 'oauth',
             'passkeys', 'register', 'reset-password', 'sanctum', 'settings', 'storage',
             'two-factor-challenge', 'user',
         ])

@@ -10,3 +10,4 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @import "./tweakflux-theme.css";
+@import "./docs.css";

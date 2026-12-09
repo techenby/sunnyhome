@@ -1,0 +1,417 @@
+---
+id: c77354ce-5ad9-4a67-9ac5-81de87989129
+blueprint: doc
+title: 'Connect an AI assistant'
+description: 'Let Claude, ChatGPT, or another AI assistant use SunnyHome for you.'
+icon: sparkles
+color: gray
+group: more
+content:
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'You can connect an AI assistant, such as Claude or ChatGPT, to SunnyHome. Once it''s connected, you can ask it things like "What''s on today''s routine board?", "Add milk and eggs to the shopping list", or "Where are the camping lanterns?", and it uses SunnyHome to answer.'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: "An assistant acts as you. It can see and change your recipes, inventory, calendars, lists, routines, and team settings, but only on teams you belong to. It can't change your password, two-factor authentication, or account."
+  -
+    type: heading
+    attrs:
+      level: 2
+    content:
+      -
+        type: text
+        text: 'Connect an assistant'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'SunnyHome works with Claude, ChatGPT, Raycast, Claude Code, and other apps that can sign in to an MCP server with OAuth.'
+  -
+    type: orderedList
+    content:
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: 'In SunnyHome, open '
+              -
+                type: text
+                text: 'Settings → API tokens'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ' and copy the MCP server address under '
+              -
+                type: text
+                text: 'Connecting to the MCP server'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: .
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: 'In your assistant, add a custom connector or MCP server and paste that address.'
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: 'When the assistant asks you to sign in, log in to SunnyHome.'
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: 'Review what the app will be able to do, then select '
+              -
+                type: text
+                text: 'Allow access'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: .
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'The app then appears under '
+      -
+        type: text
+        text: 'Connected apps'
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ' on the API tokens page.'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: "API tokens on the same page are for developers using SunnyHome's HTTP API. They can't be used to connect an AI assistant."
+  -
+    type: heading
+    attrs:
+      level: 2
+    content:
+      -
+        type: text
+        text: 'Choose which team it works on'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: "An assistant works on your current team, the same one the team switcher shows. Every account also has a personal team, which is often empty, so if the assistant can't find your household's information, ask it which team it's using."
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: "You can ask the assistant to switch teams. Switching also changes your current team in SunnyHome's web app."
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'You can also ask it to download a copy of the current team. SunnyHome emails the download link to you, not to the assistant; see '
+      -
+        type: text
+        text: 'Download your household'
+        marks:
+          -
+            type: link
+            attrs:
+              href: '/docs/teams#download-your-household'
+      -
+        type: text
+        text: .
+  -
+    type: heading
+    attrs:
+      level: 2
+    content:
+      -
+        type: text
+        text: Shortcuts
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'Some assistants show these as commands you can pick:'
+  -
+    type: bulletList
+    content:
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: plan-meals
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': plans dinners around your calendar using your recipes, then adds the ingredients to a shopping list once you approve the plan.'
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: morning-check-in
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ": summarizes today's routines, calendar events, and open to-dos."
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: find-item
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': finds where something is stored in your inventory.'
+  -
+    type: heading
+    attrs:
+      level: 2
+    content:
+      -
+        type: text
+        text: 'What it can do'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'An assistant can look things up and make changes for you:'
+  -
+    type: bulletList
+    content:
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: Recipes
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ': find and read recipes, add one or import it from a website, edit, delete, remix, copy to another team, and share.'
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: Inventory
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ': find where things are, add and edit them, make copies, move them to another team, and delete or restore them.'
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: Calendar
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ': read events from your calendar feeds, and add, edit, or remove feeds.'
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: Lists
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ': read lists, add items, check them off, clear completed items, and reset a list.'
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: Routines
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ": read today's routines, check off steps, and create or edit routines."
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: Teams
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ': switch teams, rename a team, change team and kiosk settings, forget a paired kiosk, and download a copy of a team.'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'It only ever moves or copies things to a team you belong to.'
+  -
+    type: heading
+    attrs:
+      level: 2
+    content:
+      -
+        type: text
+        text: "If it doesn't work"
+  -
+    type: bulletList
+    content:
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: "The assistant says it isn't authorized"
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ": disconnect it, then connect it again so it signs in afresh. An API token from settings won't work here; assistants have to sign in."
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: 'Allowing access fails'
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ': start again from the assistant instead of reloading the old SunnyHome page. Each try needs a fresh sign-in page.'
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: "It can't find your things"
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ": it's probably using another team. Ask which team it's on, and ask it to switch."
+      -
+        type: listItem
+        content:
+          -
+            type: text
+            text: 'Calendar answers are slow'
+            marks:
+              -
+                type: bold
+          -
+            type: text
+            text: ': events come straight from each calendar feed, so one slow feed slows the answer.'
+  -
+    type: heading
+    attrs:
+      level: 2
+    content:
+      -
+        type: text
+        text: 'Disconnect an assistant'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'Open '
+      -
+        type: text
+        text: 'Settings → API tokens'
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ' and select '
+      -
+        type: text
+        text: Disconnect
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ' next to the app under '
+      -
+        type: text
+        text: 'Connected apps'
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: '. The app loses access right away. You can connect it again later.'
+---

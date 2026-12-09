@@ -73,7 +73,7 @@ tabs:
               display: Steps
               mode: stacked
               add_row: 'Add a step'
-              instructions: 'Links that start with / open in the SunnyHome app, for example /register or /docs/users/recipes.'
+              instructions: 'Links that start with / open in the SunnyHome app, for example /register. Links to the docs stay on this site, for example /docs/recipes.'
               fields:
                 -
                   handle: title
