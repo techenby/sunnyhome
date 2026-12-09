@@ -32,7 +32,6 @@
         <env name="SUNNY_API_URL" value="https://sunny.example/api"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
-        <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="NATIVEWATCH_KEY" value=""/>
     </php>
 </phpunit>

@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+Route::view('roadmap/thanks', 'roadmap.thanks');
+Route::view('roadmap/try-again', 'roadmap.try-again');
 
 Route::statamic('newsletter/thanks', 'newsletter', [
     'title' => 'You’re on the list',

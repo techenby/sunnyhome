@@ -68,6 +68,8 @@ return [
 
     'urls' => [
         '/sitemap.xml',
+        '/roadmap/thanks',
+        '/roadmap/try-again',
         ...OldDocsUrls::urls(),
     ],
 

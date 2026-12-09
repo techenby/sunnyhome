@@ -8,7 +8,7 @@
 **Frontend:** [Livewire v4](https://livewire.laravel.com/docs/quickstart)
 **Testing:** [Pest v4](https://pestphp.com/docs/installation)
 **Hosting:** Cloud
-**Monitoring:** Nightwatch
+**Monitoring:** Laravel Cloud Issues
 
 **Notable Composer Packages:**
 - [bentonow/bento-laravel-sdk](https://github.com/bentonow/bento-laravel-sdk)

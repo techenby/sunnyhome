@@ -8,7 +8,7 @@ use Statamic\Contracts\Entries\Entry;
 
 /**
  * @phpstan-type Mark 'yes'|'part'|'no'
- * @phpstan-type Row array{feature: string, them: array{mark: Mark, text: string}, us: array{mark: Mark, text: string}}
+ * @phpstan-type Row array{feature: string, them: array{mark: Mark, text: string}, us: array{mark: Mark, text: string, link: ?string}}
  * @phpstan-type Step array{title: string, body: string, tag: ?string, link: ?array{label: string, url: string}}
  * @phpstan-type Card array{icon: string, title: string, body: string, instead: string}
  * @phpstan-type Page array{
@@ -91,7 +91,7 @@ final class Alternative
         return array_map(fn (array $row): array => [
             'feature' => $row['feature'],
             'them' => ['mark' => $row['them_mark'] ?? 'no', 'text' => $row['them_text'] ?? ''],
-            'us' => ['mark' => $row['us_mark'] ?? 'no', 'text' => $row['us_text'] ?? ''],
+            'us' => ['mark' => $row['us_mark'] ?? 'no', 'text' => $row['us_text'] ?? '', 'link' => $row['us_link'] ?? null],
         ], $rows);
     }
 

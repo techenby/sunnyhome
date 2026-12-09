@@ -19,8 +19,13 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Nunito', {
+                    weights: [400, 500, 600, 700],
+                    preload: [{ weight: 400 }, { weight: 500 }, { weight: 600 }],
+                }),
+                bunny('Ubuntu Mono', {
+                    weights: [400, 700],
+                    preload: false,
                 }),
             ],
         }),

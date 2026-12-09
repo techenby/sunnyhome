@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppLinkAssociationController;
 use App\Http\Controllers\DocsController;
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsletterSignupController;
 use App\Http\Controllers\WebsitePageController;
@@ -19,6 +20,11 @@ Route::post('newsletter', NewsletterSignupController::class)
     ->withoutMiddleware(PreventRequestForgery::class)
     ->middleware('throttle:newsletter')
     ->name('newsletter.store');
+
+Route::post('feedback', FeedbackController::class)
+    ->withoutMiddleware(PreventRequestForgery::class)
+    ->middleware('throttle:feedback')
+    ->name('feedback.store');
 Route::get('docs/{path?}', DocsController::class)->where('path', '(?!api(\.json)?$).*')->name('docs');
 
 Route::get('.well-known/apple-app-site-association', [AppLinkAssociationController::class, 'apple'])->name('app-links.apple');

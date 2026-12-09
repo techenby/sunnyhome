@@ -43,8 +43,8 @@
 @fonts
 
 @production
-    @if (filled(config('services.fathom.site')))
-        <script src="https://cdn.usefathom.com/script.js" data-site="{{ config('services.fathom.site') }}" defer></script>
+    @if (filled(config('services.cloudflare.analytics_token')))
+        <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='@json(['token' => config('services.cloudflare.analytics_token')])'></script>
     @endif
 @endproduction
 

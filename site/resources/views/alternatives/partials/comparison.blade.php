@@ -53,7 +53,11 @@
                                 </span>
                                 <span>
                                     <span class="block text-xs font-medium text-zinc-500 sm:hidden">{{ $app }}</span>
-                                    {{ $row[$side]['text'] }}
+                                    @if (filled($row[$side]['link'] ?? null))
+                                        <a href="{{ $row[$side]['link'] }}" class="underline decoration-zinc-950/20 underline-offset-4 hover:text-zinc-950 hover:decoration-current dark:decoration-white/20 dark:hover:text-white">{{ $row[$side]['text'] }}</a>
+                                    @else
+                                        {{ $row[$side]['text'] }}
+                                    @endif
                                 </span>
                             </div>
                         @endforeach

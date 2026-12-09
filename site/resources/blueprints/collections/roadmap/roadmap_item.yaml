@@ -1,0 +1,34 @@
+title: 'Roadmap item'
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              required: true
+              display: Title
+          -
+            handle: summary
+            field:
+              type: text
+              display: Summary
+              validate:
+                - required
+              instructions: 'One plain sentence. No dates.'
+          -
+            handle: stage
+            field:
+              type: button_group
+              display: Stage
+              options:
+                now: 'Now: being built'
+                next: 'Next: after that'
+                later: 'Later: ideas we mean to build'
+              default: later
+              validate:
+                - required
+              instructions: 'Only list what we would really build. Delete items we decide against. The order in the collection is the order on the page.'
