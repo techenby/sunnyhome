@@ -1322,7 +1322,7 @@ content:
     content:
       -
         type: text
-        text: "The SunnyHome phone app can't connect to your site. It only talks to my.sunnyhome.app, and there's no setting to change that. On your own server, open your site in your phone's browser instead: the web app works on phones too. A kiosk works with your site the same way it works with my.sunnyhome.app."
+        text: "The SunnyHome phone app can't connect to your site. It only talks to my.sunnyhome.app, and there's no setting to change that. On your own server, open your site in your phone's browser instead: the web app works on phones too. The kiosk is part of your site too, at /kiosk on your own address."
   -
     type: paragraph
     content:
