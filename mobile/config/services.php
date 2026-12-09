@@ -37,6 +37,7 @@ return [
 
     'sunny' => [
         'api_url' => env('SUNNY_API_URL'),
+        'website_url' => rtrim((string) env('SUNNY_WEBSITE_URL', 'https://sunnyhome.app'), '/'),
         'dev_ca_bundle' => env('SUNNY_DEV_CA_BUNDLE'),
         'live_activities' => (bool) env('SUNNY_LIVE_ACTIVITIES', true),
     ],

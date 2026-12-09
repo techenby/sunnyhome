@@ -6,7 +6,7 @@
     <body class="min-h-screen bg-white antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
         <div class="bg-background flex min-h-svh flex-col items-center gap-6 p-6 md:p-10 md:pt-30">
             <div class="flex w-full max-w-sm flex-col gap-2">
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
+                <a href="{{ config('sunny.website_url') ?: route('home') }}" class="flex flex-col items-center gap-2 font-medium" @if (blank(config('sunny.website_url'))) wire:navigate @endif>
                     <span class="flex h-9 w-9 mb-1 items-center justify-center rounded-md">
                         <flux:avatar :src="asset('icon.svg')" />
                     </span>
