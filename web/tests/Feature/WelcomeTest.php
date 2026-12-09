@@ -59,21 +59,8 @@ test('leaves website links out of the footer without a website', function () {
         ->assertDontSee(config('costs.sponsor_url'), false);
 });
 
-test('robots.txt keeps a self-hosted copy out of search', function () {
-    config(['sunny.website_url' => '']);
-
-    $this->get('/robots.txt')
-        ->assertOk()
-        ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-        ->assertContent("User-agent: *\nDisallow: /\n");
-});
-
-test('robots.txt lets search engines read only the docs when the website is set', function () {
-    config(['sunny.website_url' => 'https://sunnyhome.app']);
-
-    $this->get('/robots.txt')
-        ->assertOk()
-        ->assertContent("User-agent: *\nDisallow: /\nAllow: /docs\n\nSitemap: " . route('laradocs.sitemap') . "\n");
+test('robots.txt keeps search engines out of the app', function () {
+    expect(file_get_contents(public_path('robots.txt')))->toBe("User-agent: *\nDisallow: /\n");
 });
 
 test('guest pages do not load bento', function () {

@@ -1227,7 +1227,7 @@ content:
                     type: code
               -
                 type: text
-                text: " pages, and search engines may index your copy's docs."
+                text: ' pages.'
   -
     type: paragraph
     content:

@@ -24,7 +24,6 @@
 - [laravel/pennant](https://github.com/laravel/pennant)
 - [livewire/flux-pro](https://fluxui.dev/)
 - [nunomaduro/essentials](https://github.com/nunomaduro/essentials)
-- [petebishwhip/laradocs](https://github.com/PeteBishwhip/laradocs)
 - [sabre/vobject](https://github.com/sabre-io/vobject)
 - [saloonphp/saloon](https://docs.saloon.dev/)
 
@@ -36,12 +35,7 @@
 
 ## Documentation
 
-SunnyHome's user guides live in [`docs/`](docs/index.md) and are served by
-Laradocs at `/docs`. Developer guides live at the root of the repository in
-[`../docs`](../docs/README.md).
-
-- [User Guides](docs/users/_index.md)
-- [Developer Guides](../docs/README.md)
+The user guides are on the public website at [sunnyhome.app/docs](https://sunnyhome.app/docs), edited in [`../site`](../site/README.md). This app sends `/docs` there. Developer guides live at the root of the repository in [`../docs`](../docs/README.md).
 
 ## Helpful Commands
 

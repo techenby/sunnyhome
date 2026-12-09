@@ -4,4 +4,6 @@ return [
 
     'website_url' => rtrim((string) env('SUNNY_WEBSITE_URL'), '/'),
 
+    'docs_url' => 'https://sunnyhome.app/docs',
+
 ];
