@@ -15,10 +15,11 @@ SunnyHome is a family dashboard operated by TechEnby ("we", "us"). This policy e
 - **Connected assistants:** access tokens for any AI assistant or API client you authorize.
 - **Technical data:** IP address, browser details, and logs that keep the service running and secure.
 - **Crash reports:** if you turn on Share crash reports in the mobile app, error messages, stack traces, and details about your device and app such as model, operating system version, and app version. This is off unless you choose to share, and you can turn it off at any time in Settings.
+- **Newsletter:** whether you asked for our newsletter, and when. You're only on it if you tick the box when you sign up or turn it on later in Settings.
 
 ## How we use it
 
-We use your information to run SunnyHome, keep your account secure, send account emails such as verification, password resets, team invitations, and household download links, and understand how the app is used so we can improve it. We do not sell your data and we do not show ads.
+We use your information to run SunnyHome, keep your account secure, send account emails such as verification, password resets, team invitations, and household download links, send our newsletter if you asked for it, and understand how the app is used so we can improve it. We do not sell your data and we do not show ads.
 
 ## Who we share it with
 
@@ -28,7 +29,7 @@ We share only what's needed with the services that help us run SunnyHome:
 - **Laravel Nightwatch** collects error and performance monitoring data.
 - **NativeWatch** receives crash reports from the mobile apps when you choose to share them.
 - **Resend** sends account email, like email verification, password resets, team invitations and household download links.
-- **Bento** keeps our mailing list.
+- **Bento** sends our newsletter. It gets your email address only if you sign up for the newsletter, and no other details. You can leave the newsletter in Settings or with the link in any newsletter email.
 - **Mapbox** suggests addresses when you set up a kiosk's weather location.
 - **OpenWeather** receives your kiosk's location to provide the forecast.
 

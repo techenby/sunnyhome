@@ -24,6 +24,8 @@ class Register extends Component
 
     public string $passwordConfirmation = '';
 
+    public bool $newsletter = false;
+
     /** @var array<string, string> */
     public array $fieldErrors = [];
 
@@ -68,8 +70,9 @@ class Register extends Component
         $email = trim($this->email);
         $password = $this->password;
         $passwordConfirmation = $this->passwordConfirmation;
+        $newsletter = $this->newsletter;
 
-        $this->async(static fn (): array => app(SunnyAuth::class)->register($name, $email, $password, $passwordConfirmation, 'Sunny Mobile'))
+        $this->async(static fn (): array => app(SunnyAuth::class)->register($name, $email, $password, $passwordConfirmation, 'Sunny Mobile', $newsletter))
             ->finished(fn (array $result) => $this->registered($result['status'] ?? 0, $result['body'] ?? []))
             ->failed(fn () => $this->registered(500, []));
     }

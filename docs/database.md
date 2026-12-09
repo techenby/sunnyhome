@@ -1,9 +1,18 @@
 # Database ERD
 
+This is the one place the database diagrams live. Update it in the same pull
+request as any migration in `web/database/migrations` or
+`mobile/database/migrations`.
+
+## Web app
+
 Most tables belong to a team, either directly through `team_id` or through a
 parent record such as a checklist or routine. Users reach a team through
 `team_members`, and `users.current_team_id` records the team they're working
 on.
+
+Laravel's queue, cache and `migrations` tables are left out. `features` holds
+Laravel Pennant's feature flags.
 
 | Color | Meaning |
 | --- | --- |
@@ -30,6 +39,8 @@ erDiagram
 		integer current_team_id FK ""
 		varchar remember_token  ""
 		datetime last_active_at  ""
+		datetime onboarded_at  ""
+		datetime newsletter_subscribed_at  ""
 		datetime created_at  ""
 		datetime updated_at  ""
 	}
@@ -44,6 +55,10 @@ erDiagram
 		json address  ""
 		varchar appearance  ""
 		integer rotation  ""
+		integer screensaver_after  ""
+		integer return_home_after  ""
+		varchar night_starts_at  ""
+		varchar night_ends_at  ""
 		varchar calendar_view  ""
 		varchar calendar_event_style  ""
 		datetime deleted_at  ""
@@ -54,7 +69,7 @@ erDiagram
 	team_members {
 		integer id PK ""
 		integer team_id FK ""
-		integer user_id FK ""
+		integer user_id FK "unique per team"
 		varchar role  ""
 		datetime created_at  ""
 		datetime updated_at  ""
@@ -75,7 +90,7 @@ erDiagram
 		integer id PK ""
 		integer team_id FK ""
 		integer invited_by FK ""
-		varchar email  ""
+		varchar email UK "unique per team"
 		varchar role  ""
 		varchar code UK ""
 		datetime expires_at  ""
@@ -88,7 +103,7 @@ erDiagram
 		integer team_id FK ""
 		integer parent_id FK ""
 		varchar name  ""
-		varchar slug UK ""
+		varchar slug UK "unique per team"
 		varchar share_token UK ""
 		varchar source  ""
 		varchar servings  ""
@@ -103,6 +118,7 @@ erDiagram
 		json tags  ""
 		varchar client_uuid UK "unique per team"
 		varchar photo_path  ""
+		varchar thumb_path  ""
 		datetime deleted_at  ""
 		datetime created_at  ""
 		datetime updated_at  ""
@@ -138,9 +154,11 @@ erDiagram
 		varchar name  ""
 		text url  ""
 		varchar color  ""
+		datetime ics_fetched_at  ""
 		datetime last_fetched_at  ""
 		datetime last_failed_at  ""
 		varchar last_error  ""
+		varchar client_uuid UK "unique per team"
 		datetime created_at  ""
 		datetime updated_at  ""
 	}
@@ -201,7 +219,7 @@ erDiagram
 	routine_occurrences {
 		integer id PK ""
 		integer routine_id FK ""
-		date due_on  ""
+		date due_on UK "unique per routine"
 		datetime generated_at  ""
 		datetime created_at  ""
 		datetime updated_at  ""
@@ -210,7 +228,7 @@ erDiagram
 	routine_occurrence_steps {
 		integer id PK ""
 		integer routine_occurrence_id FK ""
-		integer routine_step_id FK ""
+		integer routine_step_id FK,UK "unique per occurrence"
 		datetime completed_at  ""
 		integer completed_by FK ""
 		datetime created_at  ""
@@ -268,6 +286,15 @@ erDiagram
 		text abilities  ""
 		datetime last_used_at  ""
 		datetime expires_at  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+	}
+
+	features {
+		integer id PK ""
+		varchar name UK "unique per scope"
+		varchar scope  ""
+		text value  ""
 		datetime created_at  ""
 		datetime updated_at  ""
 	}
@@ -365,6 +392,7 @@ erDiagram
 	sessions:::Laravel
 	password_reset_tokens:::Laravel
 	personal_access_tokens:::Laravel
+	features:::Laravel
 	oauth_clients:::Passport
 	oauth_auth_codes:::Passport
 	oauth_access_tokens:::Passport
@@ -376,5 +404,306 @@ erDiagram
 	classDef Passport stroke:#7C3AED, fill:#EDE9FE, color:#5B21B6
 ```
 
-The same diagram is in the repository's `README.md`. Update both when a
-migration adds or changes a table.
+
+## Mobile app
+
+The phone keeps its own SQLite database: a copy of what it has synced from
+the server, plus things that only live on the phone. Every synced table has a
+`server` column, a hash of the server's URL, so switching servers never mixes
+households. Rows use the server's ids. `local_id` keeps the temporary id a record had
+while it was created offline and waiting in `sunny_pending_writes`.
+
+| Color | Meaning |
+| --- | --- |
+| Blue | Copies of server tables |
+| Teal | Phone-only tables |
+| Amber | `nativephp/mobile-local-notifications` plugin |
+
+Laravel's default tables (`users`, `sessions`, `password_reset_tokens`,
+`cache`, `jobs` and friends) exist on the phone but aren't used for app data,
+so they're left out.
+
+```mermaid
+---
+config:
+  theme: default
+---
+erDiagram
+	direction TB
+	sunny_accounts {
+		varchar server PK "hash of the server URL"
+		integer user_id FK ""
+		varchar name  ""
+		varchar email  ""
+		datetime email_verified_at  ""
+		boolean newsletter  ""
+	}
+
+	sunny_onboarding {
+		integer id PK ""
+		varchar server  ""
+		integer user_id FK,UK "unique per server"
+		varchar first_name  ""
+		datetime set_up_at  ""
+		datetime skipped_at  ""
+		datetime reported_at  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+	}
+
+	sunny_sync_states {
+		varchar server PK "hash of the server URL"
+		varchar synced_at  ""
+		datetime fetched_at  ""
+	}
+
+	sunny_pending_writes {
+		integer id PK ""
+		varchar server  ""
+		varchar resource  ""
+		integer record_id UK "unique per server and resource"
+		integer team_id FK ""
+		varchar client_uuid  ""
+		text payload  ""
+		text photo_path  ""
+		integer version  ""
+		text error  ""
+		boolean deletes  ""
+	}
+
+	teams {
+		integer id PK ""
+		varchar server  ""
+		varchar name  ""
+		varchar slug  ""
+		boolean is_active  ""
+		varchar timezone  ""
+		text members  ""
+		boolean is_personal  ""
+		integer week_start  ""
+		text invitations  ""
+		datetime invitations_fetched_at  ""
+	}
+
+	invitations {
+		varchar code PK ""
+		varchar server  ""
+		varchar team_name  ""
+		varchar inviter_name  ""
+		varchar role  ""
+		datetime expires_at  ""
+		datetime created_at  ""
+	}
+
+	recipes {
+		integer id PK ""
+		varchar server  ""
+		integer team_id FK ""
+		integer parent_id FK ""
+		varchar name  ""
+		varchar source  ""
+		varchar servings  ""
+		varchar prep_time  ""
+		varchar cook_time  ""
+		varchar total_time  ""
+		text description  ""
+		text ingredients  ""
+		text instructions  ""
+		text notes  ""
+		text nutrition  ""
+		text tags  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+		text photo_url  ""
+		integer local_id  ""
+		text thumb_url  ""
+		text thumb_path  ""
+		text share_url  ""
+	}
+
+	items {
+		integer id PK ""
+		varchar server  ""
+		integer team_id FK ""
+		integer parent_id FK ""
+		varchar type  ""
+		varchar name  ""
+		text metadata  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+		text photo_url  ""
+		integer local_id  ""
+		text thumb_url  ""
+		text thumb_path  ""
+		datetime deleted_at  ""
+	}
+
+	item_photos {
+		integer id PK ""
+		varchar server  ""
+		integer item_id FK ""
+		text url  ""
+		text thumb_url  ""
+		text thumb_path  ""
+		integer position  ""
+		integer local_id  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+	}
+
+	scan_drafts {
+		integer id PK ""
+		varchar server  ""
+		integer team_id FK,UK "unique per server"
+		integer parent_id FK ""
+		varchar batch  ""
+		varchar category  ""
+		text candidates  ""
+		integer next_candidate_id  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+	}
+
+	checklists {
+		integer id PK ""
+		varchar server  ""
+		integer team_id FK ""
+		integer user_id FK ""
+		varchar type  ""
+		varchar name  ""
+		integer local_id  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+	}
+
+	checklist_items {
+		integer id PK ""
+		varchar server  ""
+		integer checklist_id FK ""
+		varchar name  ""
+		integer position  ""
+		datetime completed_at  ""
+		integer completed_by FK ""
+		integer local_id  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+		text url  ""
+	}
+
+	routines {
+		integer id PK ""
+		varchar server  ""
+		integer team_id FK ""
+		integer user_id FK ""
+		varchar name  ""
+		varchar time_of_day  ""
+		varchar frequency  ""
+		text weekdays  ""
+		integer day_of_month  ""
+		varchar starts_on  ""
+		boolean is_active  ""
+		integer local_id  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+	}
+
+	routine_steps {
+		integer id PK ""
+		varchar server  ""
+		integer routine_id FK ""
+		varchar name  ""
+		integer position  ""
+		integer local_id  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+	}
+
+	routine_days {
+		integer id PK ""
+		varchar server  ""
+		integer team_id FK ""
+		date due_on UK "unique per team"
+		datetime fetched_at  ""
+	}
+
+	routine_occurrences {
+		integer id PK ""
+		varchar server  ""
+		integer team_id FK ""
+		integer routine_id FK ""
+		date due_on  ""
+		varchar name  ""
+		varchar time_of_day  ""
+		varchar assignee  ""
+	}
+
+	routine_occurrence_steps {
+		integer id PK ""
+		varchar server  ""
+		integer routine_occurrence_id FK ""
+		varchar name  ""
+		integer position  ""
+		datetime completed_at  ""
+	}
+
+	calendar_snapshots {
+		integer id PK ""
+		varchar server  ""
+		integer team_id FK ""
+		varchar range UK "unique per server and team"
+		text payload  ""
+		datetime fetched_at  ""
+	}
+
+	scheduled_notifications {
+		varchar id PK ""
+		varchar title  ""
+		varchar body  ""
+		varchar subtitle  ""
+		varchar frequency  ""
+		integer hour  ""
+		integer minute  ""
+		integer weekday  ""
+		integer day_of_month  ""
+		integer month  ""
+		varchar channel_id  ""
+		varchar url  ""
+		varchar sound  ""
+		boolean silent  ""
+		boolean badge  ""
+		text data  ""
+		text actions  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+	}
+
+	sunny_accounts||--o|sunny_onboarding:"set up as"
+	teams||--o{recipes:"has"
+	teams||--o{items:"has"
+	teams||--o{scan_drafts:"has"
+	teams||--o{checklists:"has"
+	teams||--o{routines:"has"
+	teams||--o{routine_days:"has"
+	teams||--o{routine_occurrences:"has"
+	teams||--o{calendar_snapshots:"has"
+	teams||--o{sunny_pending_writes:"waiting to send"
+	recipes||--o{recipes:"remix of"
+	items||--o{items:"nested in"
+	items||--o{item_photos:"has photos"
+	checklists||--o{checklist_items:"has items"
+	routines||--o{routine_steps:"has steps"
+	routines||--o{routine_occurrences:"generates"
+	routine_occurrences||--o{routine_occurrence_steps:"has steps"
+
+	sunny_accounts:::Phone
+	sunny_onboarding:::Phone
+	sunny_sync_states:::Phone
+	sunny_pending_writes:::Phone
+	scan_drafts:::Phone
+	calendar_snapshots:::Phone
+	routine_days:::Phone
+	scheduled_notifications:::Plugin
+
+	classDef Phone stroke:#0F766E, fill:#CCFBF1, color:#115E59
+	classDef Plugin stroke:#A16207, fill:#FEF3C7, color:#854D0E
+```

@@ -64,7 +64,7 @@ test('displays the privacy policy', function () {
         ->assertSee('Taking your data with you')
         ->assertSee('Crash reports are kept by NativeWatch for up to 90 days.')
         ->assertSee('is not directed to children under 13')
-        ->assertSee('Bento</strong> keeps our mailing list.', false)
+        ->assertSee('Bento</strong> sends our newsletter.', false)
         ->assertDontSee('page views')
         ->assertSee('href="/delete-account"', false)
         ->assertSee('href="/terms"', false);
@@ -78,7 +78,7 @@ test('explains how to delete an account', function () {
         ->assertSee('Want to keep a copy first?')
         ->assertSee('TechEnby')
         ->assertSeeInOrder(['Settings', 'Delete account', 'Delete my account'])
-        ->assertSee('Bento, the service that keeps our mailing list')
+        ->assertSee('Bento, the service that sends our newsletter')
         ->assertSee('https://my.sunnyhome.app/settings/profile')
         ->assertSee('mailto:andy@sunnyhome.app', false)
         ->assertSee('If you own a team other people use')

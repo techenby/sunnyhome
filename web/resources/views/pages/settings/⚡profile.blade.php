@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Actions\Newsletter\UpdateNewsletterSubscription;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Flux\Flux;
@@ -16,17 +17,24 @@ new class extends Component {
 
     public string $name = '';
     public string $email = '';
+    public bool $newsletter = false;
 
-    public function mount(): void
+    public function mount(UpdateNewsletterSubscription $updateNewsletter): void
     {
+        $updateNewsletter->checkWithBento(Auth::user());
+
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+        $this->newsletter = Auth::user()->newsletter_subscribed_at !== null;
     }
 
     public function updateProfileInformation(UpdateUserProfileInformation $updateProfile): void
     {
         $user = Auth::user();
-        $validated = $this->validate($this->profileRules($user->id));
+        $validated = $this->validate([
+            ...$this->profileRules($user->id),
+            'newsletter' => ['boolean'],
+        ]);
 
         if ($validated['email'] === $user->email) {
             $updateProfile->handle($user, $validated);
@@ -90,7 +98,7 @@ new class extends Component {
 
     <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
+    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name, email address and newsletter choice')">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
             <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
 
@@ -115,6 +123,8 @@ new class extends Component {
                     </div>
                 @endif
             </div>
+
+            <flux:checkbox wire:model="newsletter" :label="__('Email me now and then about what’s new in SunnyHome.')" data-test="newsletter-checkbox" />
 
             <div class="flex items-center gap-4">
                 <div class="flex items-center justify-end">

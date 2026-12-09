@@ -49,6 +49,6 @@ When you delete your account, we immediately and permanently delete:
 
 - **Shared team content:** recipes, inventory, photos, lists, routines, and anything else you added to a team you share stays with that team, so its other members can keep using it.
 - **Crash reports:** if you chose to share crash reports from the mobile app, NativeWatch keeps them for up to 90 days. Email us to have them deleted sooner.
-- **Email records:** when you delete your account, we ask Bento, the service that keeps our mailing list, to delete your name and email address. Bento may keep some records it needs for legal or security reasons.
+- **Email records:** when you delete your account, we ask Bento, the service that sends our newsletter, to delete anything it holds about you. Bento may keep some records it needs for legal or security reasons.
 
 Read our [Privacy Policy](/privacy) for more about the information we collect and how we use it. Questions? Email us at [andy@sunnyhome.app](mailto:andy@sunnyhome.app).

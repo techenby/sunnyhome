@@ -2,9 +2,14 @@
 
 use App\Enums\TeamRole;
 use App\Models\User;
+use Bentonow\BentoLaravel\Requests\CreateEvents;
+use Bentonow\BentoLaravel\Requests\FindSubscriber;
+use Bentonow\BentoLaravel\Requests\SubscriberCommand;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use Saloon\Http\Faking\MockResponse;
+use Saloon\Laravel\Facades\Saloon;
 
 test('profile page is displayed', function () {
     $this->actingAs(User::factory()->create())
@@ -228,4 +233,155 @@ test('the profile page, the app and the verify page share one daily count', func
     $this->actingAs($user, 'web')->post(route('verification.send'))->assertTooManyRequests();
 
     Notification::assertSentToTimes($user, VerifyEmail::class, User::VERIFICATION_EMAILS_PER_DAY);
+});
+
+function inProductionWithBento(): void
+{
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['bentonow.secret_key' => 'secret', 'bentonow.publishable_key' => 'publishable']);
+}
+
+function bentoSubscriber(?string $unsubscribedAt = null): MockResponse
+{
+    return MockResponse::make(['data' => ['id' => '1', 'type' => 'visitors', 'attributes' => [
+        'email' => 'nami@example.com',
+        'unsubscribed_at' => $unsubscribedAt,
+    ]]]);
+}
+
+function bentoEventType(CreateEvents $request): ?string
+{
+    return json_decode(json_encode($request->body()->all()), true)['events'][0]['type'] ?? null;
+}
+
+test('the newsletter can be turned on and off on the profile page', function () {
+    inProductionWithBento();
+    $this->freezeSecond();
+    Saloon::fake([CreateEvents::class => MockResponse::make(['results' => 1])]);
+    $user = User::factory()->create(['email' => 'nami@example.com']);
+
+    $page = Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->assertSet('newsletter', false)
+        ->set('newsletter', true)
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
+
+    expect($user->fresh()->newsletter_subscribed_at)->toEqual(now());
+
+    $page->set('newsletter', false)->call('updateProfileInformation');
+
+    expect($user->fresh()->newsletter_subscribed_at)->toBeNull();
+
+    Saloon::assertSent(fn (CreateEvents $request): bool => bentoEventType($request) === '$subscribe');
+    Saloon::assertSent(fn (CreateEvents $request): bool => bentoEventType($request) === '$unsubscribe');
+    Saloon::assertNotSent(FindSubscriber::class);
+});
+
+test('the profile page asks bento whether a subscriber is still on the list', function () {
+    inProductionWithBento();
+    Saloon::fake([FindSubscriber::class => bentoSubscriber()]);
+    $user = User::factory()->create(['email' => 'nami@example.com', 'newsletter_subscribed_at' => now()->subWeek()]);
+
+    Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->assertSet('newsletter', true);
+
+    Saloon::assertSent(fn (FindSubscriber $request): bool => $request->query()->get('email') === 'nami@example.com');
+    expect($user->fresh()->newsletter_subscribed_at)->not->toBeNull();
+});
+
+test('someone who unsubscribed from an email sees the newsletter off and can turn it back on', function () {
+    inProductionWithBento();
+    Saloon::fake([
+        FindSubscriber::class => bentoSubscriber(unsubscribedAt: '2026-12-01T10:00:00Z'),
+        CreateEvents::class => MockResponse::make(['results' => 1]),
+    ]);
+    $user = User::factory()->create(['email' => 'nami@example.com', 'newsletter_subscribed_at' => now()->subWeek()]);
+
+    $page = Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->assertSet('newsletter', false);
+
+    expect($user->fresh()->newsletter_subscribed_at)->toBeNull();
+
+    $page->set('newsletter', true)->call('updateProfileInformation')->assertHasNoErrors();
+
+    expect($user->fresh()->newsletter_subscribed_at)->not->toBeNull();
+    Saloon::assertSent(fn (CreateEvents $request): bool => bentoEventType($request) === '$subscribe');
+});
+
+test('someone bento has no record of sees the newsletter off', function () {
+    inProductionWithBento();
+    Saloon::fake([FindSubscriber::class => MockResponse::make(['error' => 'not found'], 404)]);
+    $user = User::factory()->create(['newsletter_subscribed_at' => now()->subWeek()]);
+
+    Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->assertSet('newsletter', false);
+});
+
+test('the profile page keeps the saved newsletter choice when bento cannot be reached', function () {
+    inProductionWithBento();
+    Saloon::fake([FindSubscriber::class => MockResponse::make(['error' => 'oops'], 500)]);
+    $user = User::factory()->create(['newsletter_subscribed_at' => now()->subWeek()]);
+
+    Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->assertSet('newsletter', true);
+
+    expect($user->fresh()->newsletter_subscribed_at)->not->toBeNull();
+});
+
+test('saving the profile without changing the newsletter choice leaves bento alone', function () {
+    inProductionWithBento();
+    Saloon::fake([FindSubscriber::class => bentoSubscriber()]);
+    $user = User::factory()->create(['newsletter_subscribed_at' => now()->subWeek()]);
+
+    Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->assertSet('newsletter', true)
+        ->set('name', 'Nami')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
+
+    expect($user->fresh()->newsletter_subscribed_at)->not->toBeNull();
+    Saloon::assertNotSent(CreateEvents::class);
+});
+
+test('a subscriber who changes their email is moved to the new address in bento', function () {
+    inProductionWithBento();
+    Notification::fake();
+    Saloon::fake([
+        FindSubscriber::class => bentoSubscriber(),
+        SubscriberCommand::class => MockResponse::make(['results' => 1]),
+    ]);
+    $user = User::factory()->create(['email' => 'nami@example.com', 'newsletter_subscribed_at' => now()]);
+
+    Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->set('email', 'navigator@example.com')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
+
+    Saloon::assertSent(fn (SubscriberCommand $request): bool => json_decode(json_encode($request->body()->all()), true) === ['command' => [[
+        'command' => 'change_email',
+        'email' => 'nami@example.com',
+        'query' => 'navigator@example.com',
+    ]]]);
+});
+
+test('someone off the newsletter can change their email without bento hearing about it', function () {
+    inProductionWithBento();
+    Notification::fake();
+    Saloon::fake([]);
+    $user = User::factory()->create();
+
+    Livewire::actingAs($user)
+        ->test('pages::settings.profile')
+        ->set('email', 'navigator@example.com')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
+
+    Saloon::assertNothingSent();
 });

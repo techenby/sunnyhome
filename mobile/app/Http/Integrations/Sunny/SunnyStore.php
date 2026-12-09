@@ -192,7 +192,7 @@ class SunnyStore
         return $userId === null ? null : (int) $userId;
     }
 
-    /** @return array{name: string, email: string, verified: bool}|null */
+    /** @return array{name: string, email: string, verified: bool, newsletter: bool}|null */
     public function profile(): ?array
     {
         $account = DB::table('sunny_accounts')->where('server', self::server())->first();
@@ -201,7 +201,7 @@ class SunnyStore
             return null;
         }
 
-        return ['name' => $account->name, 'email' => $account->email, 'verified' => $account->email_verified_at !== null];
+        return ['name' => $account->name, 'email' => $account->email, 'verified' => $account->email_verified_at !== null, 'newsletter' => (bool) $account->newsletter];
     }
 
     public function rememberProfile(mixed $user): void
@@ -214,6 +214,7 @@ class SunnyStore
             'name' => $user['name'],
             'email' => $user['email'],
             'email_verified_at' => is_string($user['email_verified_at'] ?? null) ? CarbonImmutable::parse($user['email_verified_at']) : null,
+            ...(is_bool($user['newsletter'] ?? null) ? ['newsletter' => $user['newsletter']] : []),
         ]);
     }
 

@@ -12,8 +12,8 @@ Use these pages when developing or integrating with SunnyHome.
   app gets over-the-air updates from Bifrost, and how to ship one.
 - [MCP Setup](web/mcp.md): Connect an MCP client to SunnyHome with
   OAuth, and work on the MCP server locally.
-- [Database ERD](database.md): Review SunnyHome's tables and
-  relationships.
+- [Database ERD](database.md): Review the web and phone app's tables
+  and relationships.
 - [Table Components](web/components/tables.md): Build list tables
   with the shared row, name, thumbnail, and menu components.
 - [Dashboard Components](web/components/dashboard.md): Build

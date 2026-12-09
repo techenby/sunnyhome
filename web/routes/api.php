@@ -26,8 +26,6 @@ use App\Http\Controllers\Api\TeamMemberController;
 use App\Http\Controllers\Api\TokenController;
 use App\Http\Middleware\EnsureTeamMembership;
 use App\Http\Middleware\RequireVerifiedEmail;
-use App\Http\Resources\UserResource;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('sanctum/token', [TokenController::class, 'store'])->name('api.token');
@@ -42,7 +40,7 @@ Route::post('forgot-password', PasswordResetLinkController::class)->middleware('
 Route::middleware('auth:sanctum')
     ->name('api.')
     ->group(function (): void {
-        Route::get('user', fn (Request $request): UserResource => UserResource::make($request->user()))->name('user');
+        Route::get('user', [AccountController::class, 'show'])->name('user');
         Route::patch('user', [AccountController::class, 'update'])->middleware('throttle:verification-email')->name('user.update');
         Route::put('user/password', [AccountController::class, 'updatePassword'])->middleware('throttle:6,1')->name('user.password.update');
         Route::post('user/email/verification-notification', [AccountController::class, 'sendVerificationNotification'])->middleware('throttle:verification-email')->name('user.verification.send');

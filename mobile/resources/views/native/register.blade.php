@@ -74,6 +74,12 @@
                 :supporting="$fieldErrors['password_confirmation'] ?? null"
                 native:model="passwordConfirmation"
             />
+            <toggle
+                ref="register-newsletter"
+                label="Email me now and then about what’s new in SunnyHome."
+                :disabled="$saving"
+                native:model="newsletter"
+            />
         </column>
 
         <text ref="register-consent" class="text-sm text-theme-on-surface-variant">By creating an account, you agree to our <text ref="register-terms" font="semibold" class="text-theme-secondary" a11y-hint="Opens the Terms of Service" @tap="openTerms">Terms of Service</text> and <text ref="register-privacy" font="semibold" class="text-theme-secondary" a11y-hint="Opens the Privacy Policy" @tap="openPrivacyPolicy">Privacy Policy</text>.</text>

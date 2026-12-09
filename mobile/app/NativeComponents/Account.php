@@ -27,6 +27,8 @@ class Account extends Component implements HidesTabBar
 
     public string $savedEmail = '';
 
+    public bool $newsletter = false;
+
     public bool $verified = true;
 
     public bool $emailChanged = false;
@@ -68,7 +70,7 @@ class Account extends Component implements HidesTabBar
 
         $previousEmail = app(SunnyStore::class)->profile()['email'] ?? null;
         $this->saving = true;
-        $result = $this->callServer(fn () => app(SunnyAccount::class)->update($this->name, $this->email));
+        $result = $this->callServer(fn () => app(SunnyAccount::class)->update($this->name, $this->email, $this->newsletter));
         $this->saving = false;
 
         if (! $result->is(ServerOutcome::Ok)) {
@@ -138,13 +140,13 @@ class Account extends Component implements HidesTabBar
 
         $saved = app(SunnyStore::class)->profile();
 
-        AsyncTask::dispatch(static fn (): ?array => app(SunnyAccount::class)->refresh($token))
+        AsyncTask::dispatch(static fn (): ?array => app(SunnyAccount::class)->refresh($token, checkNewsletter: true))
             ->finished(function (?array $profile) use ($saved): void {
                 if ($profile === null) {
                     return;
                 }
 
-                if ($saved === null || ($this->name === $saved['name'] && $this->email === $saved['email'])) {
+                if ($saved === null || ($this->name === $saved['name'] && $this->email === $saved['email'] && $this->newsletter === $saved['newsletter'])) {
                     $this->useProfile($profile);
                 } else {
                     $this->savedEmail = $profile['email'];
@@ -154,7 +156,7 @@ class Account extends Component implements HidesTabBar
             ->failed(fn () => null);
     }
 
-    /** @param  array{name: string, email: string, verified: bool}|null  $profile */
+    /** @param  array{name: string, email: string, verified: bool, newsletter: bool}|null  $profile */
     private function useProfile(?array $profile): void
     {
         if ($profile === null) {
@@ -165,6 +167,7 @@ class Account extends Component implements HidesTabBar
         $this->email = $profile['email'];
         $this->savedEmail = $profile['email'];
         $this->verified = $profile['verified'];
+        $this->newsletter = $profile['newsletter'];
     }
 
     private function resetProblems(): void
