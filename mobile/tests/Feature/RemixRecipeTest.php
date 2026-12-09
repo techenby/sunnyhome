@@ -108,7 +108,7 @@ it('saves a remix with the original’s fields and opens it for editing', functi
         ->and(app(LocalChanges::class)->queued(Recipe::class, -1))->toBe(['error' => null]);
 });
 
-it('shows the original’s photo and thumbnail on a remix Sunny hasn’t saved yet', function () {
+it('shows the original’s photo and thumbnail on a remix SunnyHome hasn’t saved yet', function () {
     $original = giveThePancakesAPhoto();
 
     Native::visit('/recipes/1')
@@ -124,7 +124,7 @@ it('shows the original’s photo and thumbnail on a remix Sunny hasn’t saved y
         ->and(app(LocalChanges::class)->queued(Recipe::class, -1))->toBe(['error' => null]);
 });
 
-it('swaps the original’s photo for the remix’s own once Sunny has saved it', function () {
+it('swaps the original’s photo for the remix’s own once SunnyHome has saved it', function () {
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'saved-token']);
     Http::preventStrayRequests();
     Http::fake(['cdn.sunny.example/*' => Http::response('remix-thumb')]);
@@ -157,7 +157,7 @@ it('swaps the original’s photo for the remix’s own once Sunny has saved it',
         ->and(file_get_contents($original->thumb_path))->toBe('pancake-thumb');
 });
 
-it('leaves the remix without a photo when it is removed before Sunny has saved it', function () {
+it('leaves the remix without a photo when it is removed before SunnyHome has saved it', function () {
     giveThePancakesAPhoto();
     $screen = Native::visit('/recipes/1')->tap('Remix')->follow();
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'saved-token']);
@@ -176,7 +176,7 @@ it('leaves the remix without a photo when it is removed before Sunny has saved i
         ->and(Recipe::find(1)->thumb_path)->toBeFile();
 });
 
-it('keeps a photo chosen for the remix before Sunny has saved it', function () {
+it('keeps a photo chosen for the remix before SunnyHome has saved it', function () {
     giveThePancakesAPhoto();
     $photo = UploadedFile::fake()->image('blueberry.jpg');
     $screen = Native::visit('/recipes/1')->tap('Remix')->follow();
@@ -210,7 +210,7 @@ it('lists the new remix under the original', function () {
         ->assertDontSee('syncing with Sunny');
 });
 
-it('sends the remix to Sunny as a new recipe with its parent', function () {
+it('sends the remix to SunnyHome as a new recipe with its parent', function () {
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'saved-token']);
     $saved = [...Recipe::find(1)->toArray(), 'id' => 90, 'parent_id' => 1, 'name' => 'Buttermilk Pancakes (Remix)'];
     Saloon::fake([SaveRecordRequest::class => MockResponse::make(['data' => $saved], 201), SyncRequest::class => MockResponse::make([], 503)]);
@@ -227,7 +227,7 @@ it('sends the remix to Sunny as a new recipe with its parent', function () {
         ->and(app(LocalChanges::class)->hasUnsent(Recipe::class, 90))->toBeFalse();
 });
 
-it('remixes a recipe while Sunny is unreachable', function () {
+it('remixes a recipe while SunnyHome is unreachable', function () {
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'saved-token']);
     Saloon::fake([SaveRecordRequest::class => MockResponse::make([], 503)]);
 

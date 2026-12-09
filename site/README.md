@@ -1,6 +1,6 @@
 # SunnyHome website
 
-The public website at [sunnyhome.app](https://sunnyhome.app): the landing page, comparison pages, costs and the legal pages. It's a [Statamic](https://statamic.dev) site with Blade templates and [Flux](https://fluxui.dev) components, so the pages look the same as the app at my.sunnyhome.app (the [`web/`](../web) folder).
+The public website at [sunnyhome.app](https://sunnyhome.app): the landing page, the user guides, comparison pages, costs and the legal pages. It's a [Statamic](https://statamic.dev) site with Blade templates and [Flux](https://fluxui.dev) components, so the pages look the same as the app at my.sunnyhome.app (the [`web/`](../web) folder).
 
 ## Running it locally
 
@@ -23,6 +23,8 @@ Run the tests with `vendor/bin/pest`.
 | What | Where |
 | --- | --- |
 | Page content | `content/collections/pages/*.md` |
+| User guides | `content/collections/docs/*.md`, in the order of `content/trees/collections/docs.yaml` |
+| Screenshots in the guides | `public/assets/docs/` |
 | Comparison pages | `content/collections/alternatives/*.md` |
 | Fields for each kind of page | `resources/blueprints/collections/` |
 | Templates | `resources/views/` (Blade, not Antlers) |
@@ -36,6 +38,8 @@ Create a control panel user with `php please make:user`. Users are kept out of g
 
 Production is a static site. `php please ssg:generate` renders every page into `storage/app/static`, and Laravel Cloud serves that folder as a "Laravel · Static" app (static path `storage/app/static`, build command ending in `php please ssg:generate`). Set `APP_URL` to `https://sunnyhome.app` for the build, because the generated pages use absolute URLs.
 
+After generating, [Pagefind](https://pagefind.app) indexes the guides into `storage/app/static/pagefind` for the docs search. Search only works on generated pages: under `php artisan serve` the search box says so.
+
 A page made in plain Laravel routes isn't crawled by the generator. Add it to `urls` in `config/statamic/ssg.php`, like `/sitemap.xml`.
 
 ## Links to the app
@@ -46,4 +50,8 @@ In production, Laravel Cloud answers any path without a file with the home page.
 
 When the site runs in PHP (locally, and in the tests), `routes/web.php` and `RedirectMissingPagesToApp` do the same with real redirects.
 
-In a comparison page's moving steps, a link that starts with `/` opens in the app.
+In a comparison page's moving steps, a link that starts with `/` opens in the app, except links to `/docs`, which stay on the site.
+
+## User guides
+
+The guides are the `docs` collection, at `/docs`. The docs home is the top entry of the collection's tree and every guide sits under it, so the tree's order is the sidebar's order and the "Up next" order. Each top-level guide picks its sidebar group, icon and icon colour on its Sidebar tab. The content is Bard: numbered lists show as steps, and the Callout and Guide cards sets cover the rest.

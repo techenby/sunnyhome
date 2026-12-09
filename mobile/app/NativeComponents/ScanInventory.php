@@ -37,7 +37,7 @@ use Sunny\ItemScanner\Events\PhotoCaptured;
 use Sunny\ItemScanner\Facades\ItemScanner;
 
 /**
- * Photograph items one at a time, then add them all to Sunny in one go. When
+ * Photograph items one at a time, then add them all to SunnyHome in one go. When
  * Apple's on-device model can run, it names each one in the background.
  */
 class ScanInventory extends Component
@@ -301,7 +301,7 @@ class ScanInventory extends Component
     }
 
     /**
-     * Keep the photographed items on this phone and queue them for Sunny. The first
+     * Keep the photographed items on this phone and queue them for SunnyHome. The first
      * failure stops the run and stays in the list with its reason, so a retry
      * only adds what hasn't been kept. A find whose photo the system has since
      * cleared out is still added, just without the photo.

@@ -299,7 +299,7 @@ describe('Calendar', function (): void {
             ->assertDontSee('next 6 weeks');
     });
 
-    it('says Sunny is unavailable when it has nothing to show', function (): void {
+    it('says SunnyHome is unavailable when it has nothing to show', function (): void {
         Saloon::fake([GetCalendarFeedsRequest::class => MockResponse::make([], 500), GetCalendarEventsRequest::class => MockResponse::make([], 500)]);
 
         Native::visit('/calendar')
@@ -395,7 +395,7 @@ describe('Calendars', function (): void {
             ->and(app(SunnyCalendar::class)->events(1, '2026-11-17', 2))->toBeNull();
     });
 
-    it('waits long enough for Sunny to fetch a new or changed calendar', function (): void {
+    it('waits long enough for SunnyHome to fetch a new or changed calendar', function (): void {
         expect((new SaveCalendarFeedRequest('family', []))->config()->all())->toBe(['connect_timeout' => 4, 'timeout' => 15])
             ->and((new SaveCalendarFeedRequest('family', [], 2))->config()->all())->toBe(['connect_timeout' => 4, 'timeout' => 15])
             ->and((new DeleteCalendarFeedRequest('family', 2))->config()->all())->toBe(['connect_timeout' => 4, 'timeout' => 8]);
@@ -489,7 +489,7 @@ describe('Calendars', function (): void {
         'not a web link' => ['Family', 'ftp://calendar.example.com/a.ics', 'The link needs to be a web address starting with https://.'],
     ]);
 
-    it('shows what Sunny refused', function (): void {
+    it('shows what SunnyHome refused', function (): void {
         Saloon::fake([SaveCalendarFeedRequest::class => MockResponse::make(['message' => 'Invalid.', 'errors' => ['url' => ['The url field must be a valid URL.']]], 422)]);
 
         Native::visit('/calendar/feeds/create')

@@ -44,7 +44,7 @@ class CookTimerAlerts
                 ->subtitle("Step {$step} timer")
                 ->countdown($endsAt)
                 ->icon(ActivityIcon::Utensils)
-                ->color('#E85A48'));
+                ->color('#CC3F2F'));
 
             if (filled($scheme = config('nativephp.deeplink_scheme'))) {
                 $activity->withLink("{$scheme}://recipes/{$recipeId}/cook");

@@ -1,0 +1,172 @@
+title: Guide
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              display: Title
+              validate:
+                - required
+          -
+            handle: description
+            field:
+              type: textarea
+              display: Description
+              instructions: 'One or two sentences under the title. Also used in search results.'
+              validate:
+                - required
+          -
+            handle: content
+            field:
+              type: bard
+              display: Content
+              container: assets
+              folder: docs
+              buttons:
+                - h2
+                - h3
+                - bold
+                - italic
+                - unorderedlist
+                - orderedlist
+                - quote
+                - code
+                - codeblock
+                - anchor
+                - image
+                - table
+              link_collections:
+                - docs
+              save_html: false
+              toolbar_mode: fixed
+              collapse: false
+              previews: true
+              sets:
+                main:
+                  display: Main
+                  sets:
+                    callout:
+                      display: Callout
+                      icon: alert-warning-exclamation-mark
+                      instructions: 'A short note set apart from the text.'
+                      fields:
+                        -
+                          handle: kind
+                          field:
+                            type: button_group
+                            display: Kind
+                            default: note
+                            options:
+                              note: 'Good to know'
+                              tip: Tip
+                              important: Important
+                              warning: Warning
+                              danger: Careful
+                        -
+                          handle: text
+                          field:
+                            type: bard
+                            display: Text
+                            buttons:
+                              - bold
+                              - italic
+                              - code
+                              - anchor
+                              - unorderedlist
+                            link_collections:
+                              - docs
+                            save_html: false
+                            validate:
+                              - required
+                    cards:
+                      display: 'Guide cards'
+                      icon: layout-grid-cards
+                      instructions: 'Links to other guides, shown as cards.'
+                      fields:
+                        -
+                          handle: cards
+                          field:
+                            type: grid
+                            display: Cards
+                            mode: stacked
+                            add_row: 'Add a card'
+                            fields:
+                              -
+                                handle: page
+                                field:
+                                  type: entries
+                                  display: Guide
+                                  collections:
+                                    - docs
+                                  max_items: 1
+                                  mode: select
+                                  validate:
+                                    - required
+                              -
+                                handle: description
+                                field:
+                                  type: text
+                                  display: Description
+                                  instructions: 'Leave empty to use the guide''s own description.'
+  sidebar:
+    display: Sidebar
+    sections:
+      -
+        fields:
+          -
+            handle: slug
+            field:
+              type: slug
+              validate: 'max:200'
+          -
+            handle: nav_title
+            field:
+              type: text
+              display: 'Sidebar label'
+              instructions: 'A shorter name for the sidebar. Leave empty to use the title.'
+          -
+            handle: icon
+            field:
+              type: text
+              display: Icon
+              instructions: 'A [Heroicons](https://heroicons.com) name, like clock or book-open.'
+          -
+            handle: color
+            field:
+              type: select
+              display: 'Icon colour'
+              default: gray
+              options:
+                coral: Coral
+                amber: Amber
+                green: Green
+                blue: Blue
+                violet: Violet
+                gray: Grey
+          -
+            handle: group
+            field:
+              type: select
+              display: 'Sidebar group'
+              instructions: 'Only for top-level guides. Guides under another guide sit with their parent.'
+              options:
+                start: 'Start here'
+                house: 'Around the house'
+                wall: 'On the wall'
+                people: 'Your people'
+                more: 'More ways in'
+          -
+            handle: platforms
+            field:
+              type: checkboxes
+              display: 'Works on'
+              inline: true
+              options:
+                web: Web
+                mobile: Mobile
+                kiosk: Kiosk

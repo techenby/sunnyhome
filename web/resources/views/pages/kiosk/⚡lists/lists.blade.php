@@ -19,7 +19,7 @@
             <flux:icon name="queue-list" class="size-12 text-zinc-400" />
             <flux:heading size="lg">{{ __('No lists yet') }}</flux:heading>
             <flux:text>
-                {{ __('Open Sunny on your phone or computer to add one.') }}
+                {{ __('Open SunnyHome on your phone or computer to add one.') }}
             </flux:text>
         </div>
     @else

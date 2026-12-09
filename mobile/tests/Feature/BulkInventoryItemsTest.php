@@ -208,7 +208,7 @@ it('deletes the picked things once confirmed', function () {
         ->and(app(LocalChanges::class)->queued(Item::class, 8))->toBeNull();
 });
 
-it('keeps bulk changes on the phone until Sunny can be reached', function () {
+it('keeps bulk changes on the phone until SunnyHome can be reached', function () {
     Saloon::fake([
         SaveRecordRequest::class => MockResponse::make([], 503),
         DeleteRecordRequest::class => MockResponse::make([], 503),

@@ -102,7 +102,7 @@ it('downloads my invitations with each sync', function (): void {
     expect(Invitation::sole()->only('code', 'team_name', 'inviter_name'))->toBe(['code' => 'miller-code', 'team_name' => 'Miller Cabin', 'inviter_name' => 'Pat Miller']);
 });
 
-it('still syncs when Sunny can’t list my invitations', function (): void {
+it('still syncs when SunnyHome can’t list my invitations', function (): void {
     invitedToMillerCabin();
     Saloon::fake([
         SyncRequest::class => MockResponse::make([
@@ -176,7 +176,7 @@ it('accepts and declines invitations in Preferences', function (): void {
     expect(Invitation::count())->toBe(0);
 });
 
-it('forgets an invitation Sunny no longer has', function (): void {
+it('forgets an invitation SunnyHome no longer has', function (): void {
     invitedToMillerCabin();
     Saloon::fake([AcceptInvitationRequest::class => MockResponse::make(['message' => 'This invitation has expired.', 'errors' => ['invitation' => ['This invitation has expired.']]], 422)]);
 

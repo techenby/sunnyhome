@@ -15,7 +15,7 @@ use Saloon\Exceptions\Request\Statuses\UnauthorizedException;
 use ZXN\NativeWatch\Core\Laravel\NativeWatch;
 
 #[Signature('sunny:sync')]
-#[Description('Synchronize Sunny data opportunistically in the background')]
+#[Description('Synchronize SunnyHome data opportunistically in the background')]
 class SunnySyncCommand extends Command
 {
     public function handle(SunnySyncCoordinator $coordinator): int
@@ -34,9 +34,9 @@ class SunnySyncCommand extends Command
         try {
             $coordinator->sync();
         } catch (AuthenticationException|UnauthorizedException) {
-            $this->warn('Sunny authentication is unavailable.');
+            $this->warn('SunnyHome authentication is unavailable.');
         } catch (EmailVerificationRequired) {
-            $this->warn('Sunny needs this account to verify its email.');
+            $this->warn('SunnyHome needs this account to verify its email.');
         } catch (RequestException|FatalRequestException|RuntimeException $exception) {
             report($exception);
         }

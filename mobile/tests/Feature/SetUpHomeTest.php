@@ -119,7 +119,7 @@ it('doesn’t add a place that’s already offered', function (): void {
         ->assertSet('places', ['Kitchen pantry', 'Garage', 'Hall closet']);
 });
 
-it('creates the places and starters and imports the sample recipe, waiting to mark onboarding done until they reach Sunny', function (): void {
+it('creates the places and starters and imports the sample recipe, waiting to mark onboarding done until they reach SunnyHome', function (): void {
     Onboarding::begin(42);
     Saloon::fake([
         SaveRecordRequest::class => MockResponse::make([], 500),
@@ -158,7 +158,7 @@ it('creates the places and starters and imports the sample recipe, waiting to ma
         && $request->body()->get('url') === 'https://safelydelish.com/apple-cider-donuts/');
 });
 
-it('sends the new places to Sunny before marking onboarding done', function (): void {
+it('sends the new places to SunnyHome before marking onboarding done', function (): void {
     Onboarding::begin(42);
     $sunny = Saloon::fake([
         SaveRecordRequest::class => MockResponse::make(['data' => [
@@ -228,7 +228,7 @@ it('sends waiting places before marking onboarding done when Summary retries', f
     }
 })->with(['back online' => true, 'still offline' => false]);
 
-it('tells Sunny about a finished set-up it couldn’t report earlier', function (): void {
+it('tells SunnyHome about a finished set-up it couldn’t report earlier', function (): void {
     Saloon::fake([MarkOnboardedRequest::class => MockResponse::make(['id' => 42])]);
     Onboarding::begin(42)->update(['skipped_at' => now()]);
 

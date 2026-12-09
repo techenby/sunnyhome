@@ -82,7 +82,7 @@ it('refuses to update a recipe without a name', function () {
         ->assertSee('Give the recipe a name.');
 });
 
-it('keeps the recipe edit queued on the phone when Sunny rejects the session', function () {
+it('keeps the recipe edit queued on the phone when SunnyHome rejects the session', function () {
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'saved-token']);
     Saloon::fake([SaveRecordRequest::class => MockResponse::make([], 401)]);
 

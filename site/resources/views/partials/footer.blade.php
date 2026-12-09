@@ -5,7 +5,7 @@
             <span class="font-semibold">SunnyHome</span>
         </div>
 
-        <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <nav aria-label="{{ __('Footer') }}" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
             <a href="/privacy" class="hover:text-zinc-950 dark:hover:text-white">{{ __('Privacy') }}</a>
             <a href="/terms" class="hover:text-zinc-950 dark:hover:text-white">{{ __('Terms') }}</a>
             <a href="/delete-account" class="hover:text-zinc-950 dark:hover:text-white">{{ __('Delete account') }}</a>

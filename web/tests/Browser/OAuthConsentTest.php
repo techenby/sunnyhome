@@ -30,7 +30,7 @@ test('the consent screen disables both buttons once a choice is submitted', func
     ], absolute: false));
 
     $page->assertNoJavaScriptErrors()
-        ->assertSee('Connect Claude to Sunny')
+        ->assertSee('Connect Claude to SunnyHome')
         ->assertScript('document.querySelector("[data-test=approve-button]").disabled', false)
         ->script('
             const form = document.querySelector("[data-test=approve-button]").closest("form");

@@ -11,6 +11,7 @@
         "@tailwindcss/vite": "^4.0.6",
         "concurrently": "^10.0.3",
         "laravel-vite-plugin": "^3.1",
+        "pagefind": "^1.6.0",
         "tailwindcss": "^4.0.6",
         "vite": "^8.0.0"
     },

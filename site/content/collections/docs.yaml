@@ -1,0 +1,6 @@
+title: Docs
+structure:
+  max_depth: 3
+route: '{parent_uri}/{slug}'
+template: docs/show
+sort_dir: asc

@@ -46,7 +46,7 @@ it('opens Summary on launch once the account is verified', function (): void {
     Native::visit('/')->assertReplacedWith('/dashboard');
 });
 
-it('stops syncing and keeps queued changes when Sunny asks for a verified email', function (): void {
+it('stops syncing and keeps queued changes when SunnyHome asks for a verified email', function (): void {
     DB::table('sunny_accounts')->update(['email_verified_at' => now()]);
     app(SunnyOutbox::class)->queue(SyncedKind::Checklists, 1, ['name' => 'Hardware store', 'type' => 'shopping']);
     Saloon::fake([
@@ -62,7 +62,7 @@ it('stops syncing and keeps queued changes when Sunny asks for a verified email'
     Saloon::assertNotSent(SyncRequest::class);
 });
 
-it('checks with Sunny instead of syncing while the account is unverified', function (): void {
+it('checks with SunnyHome instead of syncing while the account is unverified', function (): void {
     Saloon::fake([GetUserRequest::class => MockResponse::make(['data' => unverifiedUser()])]);
 
     expect(fn () => app(SunnySyncCoordinator::class)->sync('saved-token'))->toThrow(EmailVerificationRequired::class);
@@ -71,7 +71,7 @@ it('checks with Sunny instead of syncing while the account is unverified', funct
     Saloon::assertNotSent(SyncRequest::class);
 });
 
-it('syncs once Sunny says the email has been verified', function (): void {
+it('syncs once SunnyHome says the email has been verified', function (): void {
     Saloon::fake([
         GetUserRequest::class => MockResponse::make(['data' => unverifiedUser(['email_verified_at' => now()->toIso8601String()])]),
         SyncRequest::class => MockResponse::make([], 503),

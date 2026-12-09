@@ -375,7 +375,7 @@ ICS),
         ->actingAs($user)
         ->test('pages::kiosk.calendar')
         ->assertSee("Couldn't update Work Calendar.")
-        ->assertSee('Open Sunny on your phone or computer')
+        ->assertSee('Open SunnyHome on your phone or computer')
         ->assertSee('Morning Standup');
 
     expect($team->calendarFeeds()->firstWhere('name', 'Work Calendar')->isFailing())->toBeTrue()

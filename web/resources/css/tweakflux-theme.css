@@ -2,8 +2,8 @@
     :root {
         --font-sans: Nunito, sans-serif;
         --font-mono: Ubuntu Mono, monospace;
-        --color-accent: oklch(0.65 0.18 30);
-        --color-accent-content: oklch(0.65 0.18 30);
+        --color-accent: oklch(0.57 0.18 30);
+        --color-accent-content: oklch(0.57 0.18 30);
         --color-accent-foreground: oklch(0.98 0.006 35);
         --color-zinc-50: oklch(0.985 0.006 35);
         --color-zinc-100: oklch(0.965 0.01 35);

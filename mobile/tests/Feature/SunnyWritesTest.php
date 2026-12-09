@@ -26,17 +26,17 @@ beforeEach(function (): void {
     seedSunnyData();
 });
 
-it('saves on the phone, shows the record, then stores what Sunny confirms', function (string $resource, string $route, string $ref, bool $editing): void {
+it('saves on the phone, shows the record, then stores what SunnyHome confirms', function (string $resource, string $route, string $ref, bool $editing): void {
     $model = $resource === 'recipes' ? Recipe::class : Item::class;
     $record = $model::find(1)->toArray();
     $record['id'] = $editing ? 1 : 90;
-    $record['name'] = 'Saved by Sunny';
+    $record['name'] = 'Saved by SunnyHome';
     Saloon::fake([SaveRecordRequest::class => MockResponse::make(['data' => $record], $editing ? 200 : 201)]);
     $screen = Native::visit('/'.$route.($editing ? '/1/edit' : '/create'))
         ->set('name', 'Draft name')->tap($ref.'-submit')
         ->assertSet('error', '');
     $editing ? $screen->assertWentBack() : $screen->assertReplacedWith('/'.$route.'/-1');
-    expect($model::find($record['id'])->name)->toBe('Saved by Sunny')
+    expect($model::find($record['id'])->name)->toBe('Saved by SunnyHome')
         ->and(PendingWrite::count())->toBe(0);
     Saloon::assertSent(fn (SaveRecordRequest $request): bool => $request->resolveEndpoint() === '/teams/family/'.$resource.($editing ? '/1' : '')
         && $request->getMethod() === ($editing ? Method::PATCH : Method::POST)
@@ -47,7 +47,7 @@ it('saves on the phone, shows the record, then stores what Sunny confirms', func
     ['items', 'inventory', 'create-item', false], ['items', 'inventory', 'edit-item', true],
 ]);
 
-it('finds a new record by the id it opened with after Sunny assigns one', function (): void {
+it('finds a new record by the id it opened with after SunnyHome assigns one', function (): void {
     $record = [...Recipe::find(1)->toArray(), 'id' => 90, 'name' => 'Soup'];
     Saloon::fake([SaveRecordRequest::class => MockResponse::make(['data' => $record], 201)]);
     Native::visit('/recipes/create')->set('name', 'Soup')->tap('create-recipe-submit')->assertReplacedWith('/recipes/-1');
@@ -131,7 +131,7 @@ it('removes an existing recipe photo explicitly', function (): void {
     expect(Recipe::find(1)->photo_url)->toBeNull();
 });
 
-it('keeps a change Sunny refuses on the phone and explains why', function (int $status, string $message): void {
+it('keeps a change SunnyHome refuses on the phone and explains why', function (int $status, string $message): void {
     Saloon::fake([SaveRecordRequest::class => MockResponse::make(['errors' => ['name' => ['That name is taken.']]], $status)]);
     Native::visit('/recipes/1/edit')->set('name', 'Unsaved')->tap('edit-recipe-submit')->assertWentBack();
 
@@ -143,7 +143,7 @@ it('keeps a change Sunny refuses on the phone and explains why', function (int $
     [404, 'This record or team is no longer on the server.'],
 ]);
 
-it('keeps sending a change after Sunny fails for a reason that may pass', function (): void {
+it('keeps sending a change after SunnyHome fails for a reason that may pass', function (): void {
     Saloon::fake([SaveRecordRequest::class => MockResponse::make([], 500)]);
     Native::visit('/recipes/1/edit')->set('name', 'Unsaved')->tap('edit-recipe-submit')->assertWentBack();
 
@@ -237,7 +237,7 @@ it('folds a second edit into the change still waiting, keeping an earlier photo 
         ->and(Recipe::find(1)->only('name', 'notes', 'photo_url'))->toBe(['name' => 'First', 'notes' => 'Second', 'photo_url' => null]);
 });
 
-it('retries a new record with the same client id so Sunny can spot the repeat', function (): void {
+it('retries a new record with the same client id so SunnyHome can spot the repeat', function (): void {
     Saloon::fake([SaveRecordRequest::class => MockResponse::make([], 503)]);
     $id = app(SunnyOutbox::class)->queue(SyncedKind::Recipes, 1, ['name' => 'Soup']);
     $uuid = PendingWrite::sole()->client_uuid;
@@ -274,7 +274,7 @@ it('uses the active team and filters parents by team', function (): void {
     expect(array_column($screen->get('parentChoices'), 'name'))->toBe(['Work bin']);
 });
 
-it('saves a new recipe on the phone while Sunny is unreachable', function (): void {
+it('saves a new recipe on the phone while SunnyHome is unreachable', function (): void {
     Saloon::fake([SaveRecordRequest::class => MockResponse::make([], 503)]);
     Native::visit('/recipes/create')->set('name', 'Offline draft')->tap('create-recipe-submit')
         ->assertReplacedWith('/recipes/-1');

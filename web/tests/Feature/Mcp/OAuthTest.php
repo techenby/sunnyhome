@@ -67,7 +67,7 @@ test('an mcp client can connect through the full oauth flow', function () {
     $consent = $this->actingAs($user)
         ->get(route('passport.authorizations.authorize', authorizeQuery($clientId, $challenge)))
         ->assertOk()
-        ->assertSee('Connect Claude to Sunny')
+        ->assertSee('Connect Claude to SunnyHome')
         ->assertSee($user->email);
 
     $redirect = $this->post(route('passport.authorizations.approve'), [

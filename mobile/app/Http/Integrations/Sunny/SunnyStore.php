@@ -161,7 +161,7 @@ class SunnyStore
     }
 
     /**
-     * Forget downloaded data, keeping changes that haven't reached Sunny yet. The next download drops any for teams the signed-in account can't reach.
+     * Forget downloaded data, keeping changes that haven't reached SunnyHome yet. The next download drops any for teams the signed-in account can't reach.
      */
     public function clear(): void
     {

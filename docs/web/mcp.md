@@ -15,6 +15,8 @@ Mcp::web('/mcp', SunnyServer::class)
 The server only accepts OAuth 2.1 access tokens issued by Passport, through
 the `api` guard. Clients such as Claude, ChatGPT, Raycast, and Claude Code
 connect by having the user log in to SunnyHome and approve access.
+The steps for people connecting an assistant are in the user guide,
+[Connect an AI assistant](https://sunnyhome.app/docs/ai-assistants).
 
 Sanctum API tokens from **Settings → API tokens** are for the
 [HTTP API](http-api.md) and the mobile app. `/mcp` rejects them.

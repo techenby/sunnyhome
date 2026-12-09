@@ -106,7 +106,7 @@ it('shows an empty list', function () {
     Native::visit('/lists/3')->assertSee('This list is empty.');
 });
 
-it('checks and unchecks an item on the phone and queues it for Sunny', function () {
+it('checks and unchecks an item on the phone and queues it for SunnyHome', function () {
     $screen = Native::visit('/lists/1')
         ->tap('list-item-1')
         ->assertSee('Shopping · 2 of 3 done');
@@ -213,7 +213,7 @@ it('saves the typed name with the save button', function () {
     expect(ChecklistItem::find(1)->name)->toBe('Oat milk');
 });
 
-it('renames an item that has not reached Sunny yet as part of creating it', function () {
+it('renames an item that has not reached SunnyHome yet as part of creating it', function () {
     Native::visit('/lists/1')
         ->submit('list-new-item', 'Cofee')
         ->press('editItem(-1)')
@@ -263,13 +263,13 @@ it('removes an item and queues its deletion', function () {
         ->and(array_column($screen->get('items'), 'name'))->toBe(['Milk', 'Eggs']);
 });
 
-it('removes an item that never reached Sunny without queueing anything', function () {
+it('removes an item that never reached SunnyHome without queueing anything', function () {
     Native::visit('/lists/1')->submit('list-new-item', 'Coffee')->press('removeItem(-1)')->assertDontSee('Coffee');
 
     expect(ChecklistItem::find(-1))->toBeNull()->and(app(LocalChanges::class)->hasUnsent(Checklist::class, 1))->toBeFalse();
 });
 
-it('flags an item change Sunny refused', function () {
+it('flags an item change SunnyHome refused', function () {
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'saved-token']);
     Saloon::fake([SaveRecordRequest::class => MockResponse::make([], 404)]);
 
@@ -612,7 +612,7 @@ it('keeps done items when the removal is cancelled', function () {
     expect(ChecklistItem::find(2))->not->toBeNull()->and(app(LocalChanges::class)->hasUnsent(Checklist::class, 1))->toBeFalse();
 });
 
-it('removes done items on the phone straight away and queues one clear for Sunny', function () {
+it('removes done items on the phone straight away and queues one clear for SunnyHome', function () {
     $screen = Native::visit('/lists/1')
         ->tap('list-item-1')
         ->tap('remove-done')

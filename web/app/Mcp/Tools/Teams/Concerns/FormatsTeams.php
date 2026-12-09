@@ -39,7 +39,7 @@ trait FormatsTeams
             'role' => $schema->string()->enum(TeamRole::class)->nullable()->required()
                 ->description('Your role on this team.'),
             'is_current' => $schema->boolean()->required()
-                ->description('Whether this is your current team, which every other Sunny tool acts on.'),
+                ->description('Whether this is your current team, which every other SunnyHome tool acts on.'),
         ];
     }
 

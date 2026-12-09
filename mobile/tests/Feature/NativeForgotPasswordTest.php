@@ -103,7 +103,7 @@ it('shows an invalid email under the field', function (): void {
         ->assertDontSee('Check your email');
 });
 
-it('asks for an email before contacting Sunny', function (): void {
+it('asks for an email before contacting SunnyHome', function (): void {
     Saloon::fake([SendPasswordResetLinkRequest::class => MockResponse::make(['message' => RESET_LINK_SENT], 202)]);
 
     Native::visit('/forgot-password')
@@ -129,7 +129,7 @@ it('keeps the email when offline and tries again', function (): void {
     $screen->tap('forgot-password-submit')->assertSee('Check your email');
 });
 
-it('does not contact Sunny when the phone knows it is offline', function (): void {
+it('does not contact SunnyHome when the phone knows it is offline', function (): void {
     Native::fakeBridge()->respondTo('Network.Status', ['connected' => false]);
     Saloon::fake([SendPasswordResetLinkRequest::class => MockResponse::make(['message' => RESET_LINK_SENT], 202)]);
 

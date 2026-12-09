@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\OldDocsUrls;
+
 return [
 
     /*
@@ -40,6 +42,7 @@ return [
 
     'copy' => [
         public_path('.well-known') => '.well-known',
+        public_path('assets') => 'assets',
         public_path('build') => 'build',
         public_path('favicons') => 'favicons',
         public_path('images') => 'images',
@@ -65,6 +68,7 @@ return [
 
     'urls' => [
         '/sitemap.xml',
+        ...OldDocsUrls::urls(),
     ],
 
     /*

@@ -18,12 +18,13 @@ test('shows the maple alternative page', function () {
         ->assertSee(SunnyApp::url('register'));
 });
 
-test('links each moving step to the docs in the app', function () {
+test('links each moving step to the docs on this site', function () {
     $this->get('/alternatives/maple')
         ->assertOk()
-        ->assertSee(SunnyApp::url('docs/users/kiosk/calendar-feeds#get-your-calendar-url'), false)
-        ->assertSee(SunnyApp::url('docs/users/recipes#import-from-a-website'), false)
-        ->assertSee(SunnyApp::url('docs/users/routines#create-a-routine-in-the-main-app'), false);
+        ->assertSee('href="/docs/kiosk/calendar-feeds#get-your-calendar-url"', false)
+        ->assertSee('href="/docs/recipes#import-from-a-website"', false)
+        ->assertSee('href="/docs/routines#create-a-routine-in-the-web-app"', false)
+        ->assertDontSee(SunnyApp::url('docs'), false);
 });
 
 test('describes the questions with faq structured data', function () {

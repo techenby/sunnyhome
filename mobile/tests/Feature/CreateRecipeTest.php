@@ -196,7 +196,7 @@ it('enforces the web form’s length limits', function (string $property, int $m
     'nutrition' => ['nutrition', 5000, 'The nutrition is too long (5,000 characters max).'],
 ]);
 
-it('keeps the new recipe queued on the phone when Sunny rejects the session', function () {
+it('keeps the new recipe queued on the phone when SunnyHome rejects the session', function () {
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'saved-token']);
     Saloon::fake([SaveRecordRequest::class => MockResponse::make([], 401)]);
 

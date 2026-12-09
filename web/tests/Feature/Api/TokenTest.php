@@ -311,7 +311,7 @@ test('session authenticated requests cannot log out through the api', function (
 test('refreshing a token with a backfilled expiration uses the default lifetime', function () {
     $this->freezeSecond();
     $user = User::factory()->create();
-    $current = $user->createToken('Sunny Mobile', ['*'], now()->addDays(30));
+    $current = $user->createToken('SunnyHome Mobile', ['*'], now()->addDays(30));
     $current->accessToken->forceFill(['created_at' => now()->subYears(2)])->save();
 
     $this->withToken($current->plainTextToken)
@@ -323,7 +323,7 @@ test('refreshing a token with a backfilled expiration uses the default lifetime'
 test('refreshing a backfilled token that does not match a known lifetime uses 30 days', function () {
     $this->freezeSecond();
     $user = User::factory()->create();
-    $current = $user->createToken('Sunny Mobile', ['*'], now()->addDays(30));
+    $current = $user->createToken('SunnyHome Mobile', ['*'], now()->addDays(30));
     $current->accessToken->forceFill(['created_at' => now()->subDays(100)])->save();
 
     $this->withToken($current->plainTextToken)

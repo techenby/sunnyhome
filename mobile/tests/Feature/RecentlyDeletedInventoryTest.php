@@ -172,7 +172,7 @@ it('says when nothing is deleted', function () {
         ->assertAccessible();
 });
 
-it('restores a thing to where it was on the phone, then confirms it with Sunny', function () {
+it('restores a thing to where it was on the phone, then confirms it with SunnyHome', function () {
     seedDeletedSunnyItems();
 
     Native::visit('/inventory/deleted')
@@ -194,7 +194,7 @@ it('restores a thing to where it was on the phone, then confirms it with Sunny',
     expect(app(LocalChanges::class)->queued(Item::class, 22))->toBeNull()->and(Item::find(22)->parent_id)->toBe(6);
 });
 
-it('restores while Sunny can’t be reached and sends it later', function () {
+it('restores while SunnyHome can’t be reached and sends it later', function () {
     seedDeletedSunnyItems();
     Saloon::fake([RestoreItemRequest::class => MockResponse::make([], 503)]);
 
@@ -214,7 +214,7 @@ it('restores while Sunny can’t be reached and sends it later', function () {
     expect(app(LocalChanges::class)->queued(Item::class, 20))->toBeNull()->and(Item::find(20))->not->toBeNull();
 });
 
-it('brings a thing back to the top level when its place is still deleted, like Sunny does', function () {
+it('brings a thing back to the top level when its place is still deleted, like SunnyHome does', function () {
     seedDeletedSunnyItems();
     app(SunnyStore::class)->saveRecord(SyncedKind::Items, deletedSunnyItem(25, 'Lego', 'item', 21, '2026-11-16T17:00:00Z'));
     app(SunnyStore::class)->saveRecord(SyncedKind::Items, deletedSunnyItem(26, 'Shed', 'location', 21, '2026-11-16T17:00:00Z'));
@@ -236,7 +236,7 @@ it('brings a thing back to the top level when its place is still deleted, like S
         ->and(array_column($inventory->get('places'), 'name'))->toContain('Shed');
 });
 
-it('counts a restore Sunny no longer has to do as done', function (int $status) {
+it('counts a restore SunnyHome no longer has to do as done', function (int $status) {
     seedDeletedSunnyItems();
     Saloon::fake([RestoreItemRequest::class => MockResponse::make([], $status)]);
 
@@ -272,7 +272,7 @@ it('sends an edit made after restoring once the restore is through', function ()
         ->and(Item::find(22)->name)->toBe('Floor pump');
 });
 
-it('restores a thing whose deletion never left the phone without deleting it on Sunny', function () {
+it('restores a thing whose deletion never left the phone without deleting it on SunnyHome', function () {
     Saloon::fake([RestoreItemRequest::class => MockResponse::make([], 404), DeleteRecordRequest::class => MockResponse::make([], 204)]);
     $outbox = app(SunnyOutbox::class);
     $outbox->delete(SyncedKind::Items, 1, 10);
@@ -331,7 +331,7 @@ it('deletes forever once confirmed, with its photos', function () {
     expect(app(LocalChanges::class)->queued(Item::class, 20))->toBeNull();
 });
 
-it('deletes forever while Sunny can’t be reached and doesn’t bring it back on the next download', function () {
+it('deletes forever while SunnyHome can’t be reached and doesn’t bring it back on the next download', function () {
     seedDeletedSunnyItems();
     Saloon::fake([ForceDeleteItemRequest::class => MockResponse::make([], 503)]);
     app(SunnyOutbox::class)->forceDelete(1, 22);
@@ -349,7 +349,7 @@ it('deletes forever while Sunny can’t be reached and doesn’t bring it back o
     expect(app(LocalChanges::class)->queued(Item::class, 22))->toBeNull();
 });
 
-it('counts deleting forever as done when Sunny no longer has it', function (int $status) {
+it('counts deleting forever as done when SunnyHome no longer has it', function (int $status) {
     seedDeletedSunnyItems();
     Saloon::fake([ForceDeleteItemRequest::class => MockResponse::make([], $status)]);
 
@@ -359,7 +359,7 @@ it('counts deleting forever as done when Sunny no longer has it', function (int 
     expect(app(LocalChanges::class)->queued(Item::class, 22))->toBeNull();
 })->with([403, 404]);
 
-it('deletes on Sunny first when the thing was deleted forever before its deletion was sent', function () {
+it('deletes on SunnyHome first when the thing was deleted forever before its deletion was sent', function () {
     $sent = [];
     Saloon::fake([
         DeleteRecordRequest::class => function (PendingRequest $pending) use (&$sent): MockResponse {
@@ -400,7 +400,7 @@ it('keeps a thing deleted on the phone in Recently deleted with its photos', fun
         ->assertSee('Was in Garage · Deleted today');
 });
 
-it('keeps deleted things and their photos from Sunny, and drops them once Sunny deletes them forever', function () {
+it('keeps deleted things and their photos from SunnyHome, and drops them once SunnyHome deletes them forever', function () {
     Saloon::fake([SyncRequest::class => MockResponse::make(sunnySnapshotWith([
         deletedSunnyItem(20, 'Old lamp', 'item', 6, '2026-11-17T09:00:00Z', ['photos' => [
             ['id' => 701, 'item_id' => 20, 'position' => 0, 'url' => 'https://sunny.example/photos/701.jpg', 'thumb_url' => null, 'created_at' => '2026-11-01T10:00:00Z', 'updated_at' => '2026-11-01T10:00:00Z'],
@@ -419,7 +419,7 @@ it('keeps deleted things and their photos from Sunny, and drops them once Sunny 
         ->and(ItemPhoto::query()->where('item_id', 20)->exists())->toBeFalse();
 });
 
-it('puts a thing back in Recently deleted when Sunny deletes it and takes it out when Sunny restores it', function () {
+it('puts a thing back in Recently deleted when SunnyHome deletes it and takes it out when SunnyHome restores it', function () {
     $snapshot = sunnySnapshotWith([]);
     $snapshot['items'][9]['deleted_at'] = '2026-11-17T09:00:00Z';
     Saloon::fake([SyncRequest::class => MockResponse::make($snapshot)]);

@@ -60,7 +60,7 @@ it('sends a new list, then the items added to it once it has an id', function ()
     Native::visit('/lists/'.$list)->assertSee('Nails');
 });
 
-it('sends a new list’s owner and keeps the one Sunny confirms', function (): void {
+it('sends a new list’s owner and keeps the one SunnyHome confirms', function (): void {
     Saloon::fake([SaveRecordRequest::class => fn (PendingRequest $request): MockResponse => MockResponse::make(['data' => [
         ...$request->body()->all(), 'team_id' => 1, 'id' => 100, 'created_at' => now()->toIso8601String(), 'updated_at' => now()->toIso8601String(),
     ]], 201)]);
@@ -96,7 +96,7 @@ it('renames an item with a patch that carries only the new name', function (): v
     expect(ChecklistItem::find(1)->name)->toBe('Oat milk')->and(PendingWrite::count())->toBe(0);
 });
 
-it('sends a new item’s link to Sunny', function (): void {
+it('sends a new item’s link to SunnyHome', function (): void {
     Saloon::fake([SaveRecordRequest::class => fn (PendingRequest $request): MockResponse => MockResponse::make(['data' => [
         ...$request->body()->all(), 'id' => 50, 'checklist_id' => 3, 'position' => 1, 'completed_at' => null,
     ]], 201)]);
@@ -120,7 +120,7 @@ it('removes an item’s link with a patch that clears it', function (): void {
     expect(ChecklistItem::find(1)->url)->toBeNull()->and(PendingWrite::count())->toBe(0);
 });
 
-it('creates an item already checked off when it was ticked before reaching Sunny', function (): void {
+it('creates an item already checked off when it was ticked before reaching SunnyHome', function (): void {
     Saloon::fake([SaveRecordRequest::class => MockResponse::make([], 503)]);
     $outbox = app(SunnyOutbox::class);
     $id = $outbox->queue(SyncedKind::ChecklistItems, 1, ['checklist_id' => 1, 'name' => 'Coffee']);
@@ -130,7 +130,7 @@ it('creates an item already checked off when it was ticked before reaching Sunny
         ->and(ChecklistItem::find($id)->completed_at)->not->toBeNull();
 });
 
-it('flags a saved item Sunny says belongs to another list', function (): void {
+it('flags a saved item SunnyHome says belongs to another list', function (): void {
     Saloon::fake([SaveRecordRequest::class => MockResponse::make(['data' => [...ChecklistItem::find(1)->toArray(), 'checklist_id' => 2]])]);
 
     Native::visit('/lists/1')->tap('list-item-1');
@@ -152,7 +152,7 @@ it('sends deletions for lists and items', function (SyncedKind $kind, int $id, s
     'item' => [SyncedKind::ChecklistItems, 3, '/teams/family/checklists/1/items/3'],
 ]);
 
-it('drops a deletion Sunny refuses for good', function (int $status): void {
+it('drops a deletion SunnyHome refuses for good', function (int $status): void {
     Saloon::fake([DeleteRecordRequest::class => MockResponse::make([], $status)]);
 
     app(SunnyOutbox::class)->delete(SyncedKind::ChecklistItems, 1, 3);
@@ -161,7 +161,7 @@ it('drops a deletion Sunny refuses for good', function (int $status): void {
     expect(PendingWrite::count())->toBe(0);
 })->with([403, 404]);
 
-it('keeps a deletion to try again when Sunny can’t be reached', function (): void {
+it('keeps a deletion to try again when SunnyHome can’t be reached', function (): void {
     Saloon::fake([DeleteRecordRequest::class => MockResponse::make([], 503)]);
 
     app(SunnyOutbox::class)->delete(SyncedKind::ChecklistItems, 1, 3);
@@ -191,7 +191,7 @@ it('drops changes waiting for a list’s items when the list is deleted', functi
         ->and(ChecklistItem::where('checklist_id', 1)->count())->toBe(0);
 });
 
-it('forgets a list that never reached Sunny, along with its items', function (): void {
+it('forgets a list that never reached SunnyHome, along with its items', function (): void {
     Saloon::fake([]);
     $outbox = app(SunnyOutbox::class);
     $list = $outbox->queue(SyncedKind::Checklists, 1, ['name' => 'Hardware store', 'type' => 'shopping']);
@@ -230,7 +230,7 @@ it('keeps a list deleted on the phone out of a download that still has it', func
     expect(Checklist::pluck('id')->all())->toBe([2])->and(ChecklistItem::count())->toBe(0);
 });
 
-it('downloads lists and items, dropping any Sunny no longer has', function (): void {
+it('downloads lists and items, dropping any SunnyHome no longer has', function (): void {
     $time = now()->toIso8601String();
     Saloon::fake([SyncRequest::class => MockResponse::make(listSnapshot(
         [
@@ -250,7 +250,7 @@ it('downloads lists and items, dropping any Sunny no longer has', function (): v
         ->and(ChecklistItem::find(1)->completed_by)->toBe(1);
 });
 
-it('keeps items still waiting for Sunny when a download lands first', function (): void {
+it('keeps items still waiting for SunnyHome when a download lands first', function (): void {
     $outbox = app(SunnyOutbox::class);
     $list = $outbox->queue(SyncedKind::Checklists, 1, ['name' => 'Hardware store', 'type' => 'shopping']);
     $nails = $outbox->queue(SyncedKind::ChecklistItems, 1, ['checklist_id' => $list, 'name' => 'Nails']);
@@ -298,7 +298,7 @@ it('sends a list’s clear and reset as posts to the list', function (string $me
     'reset' => ['resetChecklist', '/teams/family/checklists/1/reset'],
 ]);
 
-it('keeps a clear and a reset to try again when Sunny can’t be reached', function (): void {
+it('keeps a clear and a reset to try again when SunnyHome can’t be reached', function (): void {
     Saloon::fake([ChecklistActionRequest::class => MockResponse::make([], 503)]);
     $outbox = app(SunnyOutbox::class);
     $outbox->resetChecklist(1, 1);
@@ -314,7 +314,7 @@ it('keeps a clear and a reset to try again when Sunny can’t be reached', funct
     ]);
 });
 
-it('drops a clear Sunny refuses for good', function (int $status): void {
+it('drops a clear SunnyHome refuses for good', function (int $status): void {
     Saloon::fake([ChecklistActionRequest::class => MockResponse::make([], $status)]);
 
     app(SunnyOutbox::class)->clearCompleted(1, 1);
@@ -363,7 +363,7 @@ it('unchecks every item on the phone, folding ticks still waiting into the reset
         ]);
 });
 
-it('clears and resets a list that never reached Sunny without sending anything', function (): void {
+it('clears and resets a list that never reached SunnyHome without sending anything', function (): void {
     Saloon::fake([]);
     $outbox = app(SunnyOutbox::class);
     $list = $outbox->queue(SyncedKind::Checklists, 1, ['name' => 'Packing', 'type' => 'todo']);

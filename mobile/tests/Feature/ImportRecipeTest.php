@@ -99,8 +99,8 @@ it('leaves out the progress bar on iOS, where it only draws a second spinner', f
         ->assertMissingElement('progress_bar');
 });
 
-it('explains when Sunny couldn’t open the page at all', function (): void {
-    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['message' => 'Sunny couldn’t open that page.', 'errors' => ['url' => ['Sunny couldn’t open that page.']]], 424)]);
+it('explains when SunnyHome couldn’t open the page at all', function (): void {
+    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['message' => 'SunnyHome couldn’t open that page.', 'errors' => ['url' => ['SunnyHome couldn’t open that page.']]], 424)]);
 
     Native::visit('/recipes/create')
         ->input('recipe-source', PANCAKES_URL)
@@ -113,9 +113,9 @@ it('explains when Sunny couldn’t open the page at all', function (): void {
         ->assertSee('Fill it in myself');
 });
 
-it('explains when Sunny finds no recipe at the link', function (string $url, string $message): void {
+it('explains when SunnyHome finds no recipe at the link', function (string $url, string $message): void {
     $recipes = Recipe::count();
-    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['message' => 'No recipe', 'errors' => ['url' => ['Sunny couldn’t find a recipe at that address.']]], 422)]);
+    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['message' => 'No recipe', 'errors' => ['url' => ['SunnyHome couldn’t find a recipe at that address.']]], 422)]);
 
     Native::visit('/recipes/create')
         ->input('recipe-source', $url)
@@ -148,7 +148,7 @@ it('lets them fill the recipe in by hand instead', function (): void {
         ->assertSee('Import this recipe');
 });
 
-it('says it can’t import offline without contacting Sunny', function (): void {
+it('says it can’t import offline without contacting SunnyHome', function (): void {
     Saloon::fake([]);
     Native::fakeBridge()->respondTo('Network.Status', ['connected' => false, 'type' => 'unknown']);
 
@@ -176,7 +176,7 @@ it('treats a dropped connection as offline', function (): void {
         ->assertSet('importing', false);
 });
 
-it('retries with the same client uuid so Sunny never saves it twice', function (): void {
+it('retries with the same client uuid so SunnyHome never saves it twice', function (): void {
     $uuids = [];
     Saloon::fake([ImportRecipeRequest::class => function (PendingRequest $request) use (&$uuids): MockResponse {
         $uuids[] = $request->body()->all()['client_uuid'];

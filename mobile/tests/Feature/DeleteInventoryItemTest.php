@@ -32,7 +32,7 @@ it('deletes an item once confirmed', function () {
     Native::visit('/inventory/7')->assertDontSee('Cordless drill')->assertSee('Tape measure');
 });
 
-it('moves what was inside a deleted container out of every place, like Sunny does', function () {
+it('moves what was inside a deleted container out of every place, like SunnyHome does', function () {
     app(SunnyOutbox::class)->queue(SyncedKind::Items, 1, ['name' => 'Socket set', 'type' => 'item', 'parent_id' => 7], 9);
 
     Native::visit('/inventory/7')
@@ -48,7 +48,7 @@ it('moves what was inside a deleted container out of every place, like Sunny doe
     Native::visit('/inventory')->assertSee('Cordless drill')->assertSee('Socket set');
 });
 
-it('deletes an item that never reached Sunny without queueing anything', function () {
+it('deletes an item that never reached SunnyHome without queueing anything', function () {
     $id = app(SunnyOutbox::class)->queue(SyncedKind::Items, 1, ['name' => 'Ladder', 'type' => 'item', 'parent_id' => 6]);
 
     Native::visit('/inventory/'.$id)

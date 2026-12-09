@@ -161,7 +161,7 @@ it('opens the team’s inventory when the moved item isn’t on the phone there'
     expect(app(SunnyTeam::class)->current()->id)->toBe(3);
 });
 
-it('explains when Sunny refuses the move', function (int $status, string $message): void {
+it('explains when SunnyHome refuses the move', function (int $status, string $message): void {
     addTeamsToMoveTo();
     Saloon::fake([MoveItemRequest::class => MockResponse::make([], $status), SyncRequest::class => MockResponse::make([], 503)]);
 
@@ -181,7 +181,7 @@ it('explains when Sunny refuses the move', function (int $status, string $messag
     'not their team' => [422, 'Grandma’s House isn’t one of your teams anymore.'],
 ]);
 
-it('treats a move that already reached Sunny as done', function (): void {
+it('treats a move that already reached SunnyHome as done', function (): void {
     addTeamsToMoveTo();
     $snapshot = json_decode(file_get_contents(base_path('tests/Fixtures/sunny.json')), true, flags: JSON_THROW_ON_ERROR);
     foreach (['recipes', 'items', 'checklists', 'routines'] as $type) {
@@ -237,7 +237,7 @@ it('sends unsent changes inside it before moving', function (): void {
         ->and(Item::find(13))->toMatchArray(['name' => 'Fairy lights', 'team_id' => 3]);
 });
 
-it('waits while unsent changes inside it can’t reach Sunny', function (): void {
+it('waits while unsent changes inside it can’t reach SunnyHome', function (): void {
     addTeamsToMoveTo();
     Saloon::fake([
         SaveRecordRequest::class => MockResponse::make([], 500),

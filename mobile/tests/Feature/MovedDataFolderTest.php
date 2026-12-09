@@ -77,7 +77,7 @@ it('still shows downloaded thumbnails after the data folder moves', function ():
     expect([$pancakes, $kitchen, $drill])->each->toBeFile();
 });
 
-it('still shows and uploads photos waiting for Sunny after the data folder moves', function (): void {
+it('still shows and uploads photos waiting for SunnyHome after the data folder moves', function (): void {
     $outbox = app(SunnyOutbox::class);
     $outbox->queue(SyncedKind::Recipes, 1, ['name' => 'Buttermilk Pancakes'], 1, $this->photo);
     $photoId = $outbox->queue(SyncedKind::ItemPhotos, 1, ['item_id' => 8], null, $this->photo);

@@ -137,7 +137,7 @@ it('keeps the uuid when the sheet is closed and opened again after a failure', f
     expect($uuids)->toHaveCount(2)->and($uuids[0])->toBe($uuids[1]);
 });
 
-it('explains when Sunny refuses to copy', function (int $status, string $message): void {
+it('explains when SunnyHome refuses to copy', function (int $status, string $message): void {
     addOtherTeams();
     Saloon::fake([CopyRecipeRequest::class => MockResponse::make(['message' => 'No'], $status)]);
 
@@ -157,7 +157,7 @@ it('explains when Sunny refuses to copy', function (int $status, string $message
     'not their team' => [422, 'Grandma’s House isn’t one of your teams anymore.'],
 ]);
 
-it('waits for unsent changes to reach Sunny before copying', function (): void {
+it('waits for unsent changes to reach SunnyHome before copying', function (): void {
     addOtherTeams();
     Saloon::fake([CopyRecipeRequest::class => MockResponse::make(['data' => sunnyCopyOfRecipe(3)], 201)]);
     app(SunnyOutbox::class)->queue(SyncedKind::Recipes, 1, ['name' => 'Weekend Pancakes'], 1);

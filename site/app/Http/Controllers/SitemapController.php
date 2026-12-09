@@ -13,7 +13,7 @@ class SitemapController
     public function __invoke(): Response
     {
         $urls = Entry::query()
-            ->whereIn('collection', ['pages', 'alternatives'])
+            ->whereIn('collection', ['pages', 'alternatives', 'docs'])
             ->whereStatus('published')
             ->get()
             ->map(fn (EntryContract $entry): ?string => $entry->absoluteUrl())

@@ -43,7 +43,7 @@ new #[Layout('layouts::guest')] class extends Component
     public function render()
     {
         Head::title($this->recipe->name)
-            ->description(__('A recipe shared with you on Sunny. Add it to your household\'s recipes in one click.'));
+            ->description(__('A recipe shared with you on SunnyHome. Add it to your household\'s recipes in one click.'));
 
         return $this->view();
     }

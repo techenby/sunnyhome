@@ -41,7 +41,7 @@ return [
 
         'light' => [
             // Primary brand color — used for filled buttons, active states, key accents.
-            'primary' => '#E85A48',
+            'primary' => '#CC3F2F',
             'on-primary' => '#FCF7F6',
             'primary-text' => '#C62C19',
 
@@ -72,7 +72,7 @@ return [
             'on-destructive' => '#FCF7F6',
 
             // Tertiary accent — for highlights, badges, emphasis not covered by primary.
-            'accent' => '#E85A48',
+            'accent' => '#CC3F2F',
             'on-accent' => '#FCF7F6',
         ],
 
