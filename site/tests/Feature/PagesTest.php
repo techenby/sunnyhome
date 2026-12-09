@@ -48,11 +48,11 @@ test('lets visitors switch between kiosk preview tabs', function () {
         ->assertSee("tab = 'calendar'", false)
         ->assertSee("tab = 'routines'", false)
         ->assertSee("tab = 'lists'", false)
-        ->assertSee("tab = 'meals'", false)
+        ->assertDontSee("tab = 'meals'", false)
         ->assertSee('Piano lesson')
         ->assertSee('Weekend chores')
         ->assertSee('Birthday wishlist')
-        ->assertSee('Meal plans and dinner ideas will live here.');
+        ->assertDontSee('Meal plans and dinner ideas will live here.');
 });
 
 test('displays the privacy policy', function () {

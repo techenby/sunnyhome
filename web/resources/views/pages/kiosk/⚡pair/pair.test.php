@@ -257,7 +257,7 @@ test('kiosk session cannot reach kiosk pages for another of the user\'s teams', 
         ->assertForbidden();
 
     expect($user->fresh()->current_team_id)->toBe($teamA->id);
-})->with(['kiosk.lists', 'kiosk.calendar', 'kiosk.routines', 'kiosk.meal-planning']);
+})->with(['kiosk.lists', 'kiosk.calendar', 'kiosk.routines']);
 
 test('kiosk session cannot reach the configure pages', function (string $route): void {
     $user = User::factory()->create();
