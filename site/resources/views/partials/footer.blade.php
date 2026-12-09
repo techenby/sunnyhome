@@ -2,8 +2,8 @@
     <div class="mx-auto max-w-7xl px-6 lg:px-8">
         <div class="flex items-center justify-between gap-6 border-b border-zinc-950/5 py-8 max-md:flex-col max-md:items-start dark:border-white/10">
             <div>
-                <p class="text-sm font-semibold">{{ __('Stay in the loop') }}</p>
-                <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __('One short email a month about what’s new. Unsubscribe any time.') }}</p>
+                <flux:heading level="2">{{ __('Stay in the loop') }}</flux:heading>
+                <flux:text class="mt-1">{{ __('One short email a month about what’s new. Unsubscribe any time.') }}</flux:text>
             </div>
 
             <x-newsletter-form />
