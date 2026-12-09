@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\OldDocsUrls;
+
 return [
 
     /*
@@ -66,6 +68,7 @@ return [
 
     'urls' => [
         '/sitemap.xml',
+        ...OldDocsUrls::urls(),
     ],
 
     /*

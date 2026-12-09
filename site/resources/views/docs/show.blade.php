@@ -30,7 +30,7 @@
                 <span class="grid size-12 shrink-0 place-items-center rounded-2xl {{ Docs::color($entry->get('color')) }}">
                     <flux:icon :icon="Docs::icon($entry->get('icon'))" class="size-6.5" />
                 </span>
-                <h1 class="text-3xl font-medium tracking-tight text-zinc-800 sm:text-4xl dark:text-white">{{ $entry->get('title') }}</h1>
+                <h1 class="text-3xl font-medium tracking-tight text-zinc-800 sm:text-4xl dark:text-white" data-pagefind-meta="title">{{ $entry->get('title') }}</h1>
             </div>
 
             <p class="mt-4 text-lg/7 text-pretty">{{ $entry->get('description') }}</p>
@@ -49,7 +49,7 @@
     </section>
 
     <div class="flex gap-12 px-6 pt-8 lg:px-12">
-        <article class="w-full max-w-2xl min-w-0" data-pagefind-body data-pagefind-meta="title:{{ $entry->get('title') }}">
+        <article class="w-full max-w-2xl min-w-0" data-pagefind-body>
             <div class="docs-prose">
                 @foreach ($article['blocks'] as $block)
                     @if ($block['type'] === 'text')

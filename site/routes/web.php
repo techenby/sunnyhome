@@ -1,12 +1,17 @@
 <?php
 
 use App\Http\Controllers\AppRedirectController;
+use App\Http\Controllers\OldDocsRedirectController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+
+Route::get('docs/{section}/{path?}', OldDocsRedirectController::class)
+    ->whereIn('section', ['users', 'developers'])
+    ->where('path', '.*');
 
 Route::withoutMiddleware(PreventRequestForgery::class)->group(function () {
     Route::any('i/{path}', AppRedirectController::class)->where('path', '.*');
