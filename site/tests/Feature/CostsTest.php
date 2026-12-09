@@ -47,12 +47,12 @@ test('works before the first sync', function () {
         ->assertDontSee('billing period');
 });
 
-test('says nobody sponsors it yet', function () {
+test('leaves out sponsor coverage until there is a sponsor', function () {
     config(['sunny.costs.sponsors_cents' => 0]);
 
     $this->get('/costs')
         ->assertOk()
-        ->assertSee('No one sponsors SunnyHome yet, so I cover all of it myself.');
+        ->assertDontSee('Sponsors cover');
 });
 
 test('shows how much of the cost sponsors cover', function () {

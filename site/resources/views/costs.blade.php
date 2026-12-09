@@ -38,18 +38,18 @@
             </flux:table.rows>
         </flux:table>
 
-        <flux:text class="mt-4">
-            @if ($sponsorsCents <= 0)
-                {{ __('No one sponsors SunnyHome yet, so I cover all of it myself.') }}
-            @elseif ($sponsorsCents >= $totalCents)
-                {{ __('Sponsors cover all of it. Thank you!') }}
-            @else
-                {{ __('Sponsors cover :amount of that each month (:percent%), and I cover the rest.', [
-                    'amount' => '$' . number_format($sponsorsCents / 100, 2),
-                    'percent' => intdiv($sponsorsCents * 100, max($totalCents, 1)),
-                ]) }}
-            @endif
-        </flux:text>
+        @if ($sponsorsCents > 0)
+            <flux:text class="mt-4">
+                @if ($sponsorsCents >= $totalCents)
+                    {{ __('Sponsors cover all of it. Thank you!') }}
+                @else
+                    {{ __('Sponsors cover :amount of that each month (:percent%), and I cover the rest.', [
+                        'amount' => '$' . number_format($sponsorsCents / 100, 2),
+                        'percent' => intdiv($sponsorsCents * 100, max($totalCents, 1)),
+                    ]) }}
+                @endif
+            </flux:text>
+        @endif
 
         @if ($syncedAt)
             <flux:text size="sm" class="mt-4">

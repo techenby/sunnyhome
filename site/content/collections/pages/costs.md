@@ -7,4 +7,4 @@ template: costs
 ---
 SunnyHome is free for every household. Like public radio, it's paid for by the people who use it and can chip in. No ads, no paywalls, no selling your data.
 
-Here is what it costs to run each month, and how much of that sponsors cover. If SunnyHome is useful to your household, [sponsoring](https://github.com/sponsors/techenby) helps keep it on the air.
+Here is what it costs to run each month. If SunnyHome is useful to your household, [sponsoring](https://github.com/sponsors/techenby) helps keep it on the air.
