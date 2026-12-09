@@ -413,7 +413,7 @@ content:
               href: '/docs/account-and-security#delete-your-account'
       -
         type: text
-        text: 'while you own a shared team with other members in it, hand over ownership or remove those members first.'
+        text: ' while you own a shared team with other members in it, hand over ownership or remove those members first.'
   -
     type: heading
     attrs:

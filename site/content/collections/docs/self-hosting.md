@@ -112,7 +112,7 @@ content:
               href: 'https://github.com/techenby/sunnyhome/blob/main/docs/local-development.md'
       -
         type: text
-        text: instead.
+        text: ' instead.'
   -
     type: heading
     attrs:
@@ -769,7 +769,7 @@ content:
                     type: code
               -
                 type: text
-                text: 'and '
+                text: ' and '
               -
                 type: text
                 text: RESEND_API_KEY
@@ -802,7 +802,7 @@ content:
             type: code
       -
         type: text
-        text: 'in a local copy of SunnyHome and add the result as '
+        text: ' in a local copy of SunnyHome and add the result as '
       -
         type: text
         text: APP_KEY
@@ -826,7 +826,7 @@ content:
             type: code
       -
         type: text
-        text: '(a comma-separated list) when you set the new '
+        text: ' (a comma-separated list) when you set the new '
       -
         type: text
         text: APP_KEY
@@ -1083,7 +1083,7 @@ content:
             type: bold
       -
         type: text
-        text: 'and deploy again.'
+        text: ' and deploy again.'
   -
     type: heading
     attrs:
@@ -1307,7 +1307,7 @@ content:
               href: /docs/ai-assistants
       -
         type: text
-        text: "and use the MCP server address on your site's "
+        text: " and use the MCP server address on your site's "
       -
         type: text
         text: 'Settings → API Tokens'

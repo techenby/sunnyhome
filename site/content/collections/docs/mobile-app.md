@@ -177,7 +177,7 @@ content:
                     type: bold
               -
                 type: text
-                text: 'is where you create and edit routines.'
+                text: ' is where you create and edit routines.'
       -
         type: listItem
         content:
@@ -757,7 +757,7 @@ content:
                     type: bold
               -
                 type: text
-                text: 'help if your printer app wants the text instead. Something you added offline can be printed once it has reached the server.'
+                text: ' help if your printer app wants the text instead. Something you added offline can be printed once it has reached the server.'
       -
         type: listItem
         content:
