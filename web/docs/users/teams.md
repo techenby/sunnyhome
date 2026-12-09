@@ -84,7 +84,8 @@ Any member can download a copy of everything in a team:
 
 SunnyHome prepares a zip file in the background and emails you a link when it's
 ready. The link only works while you're signed in, lasts 7 days, and then the
-file is deleted. You can ask for up to 3 downloads of a team a day.
+file is deleted. You can ask for up to 3 downloads of a team a day. If
+something goes wrong, SunnyHome emails you instead, and that try doesn't count.
 
 The zip contains:
 
@@ -97,9 +98,8 @@ The zip contains:
 | `inventory.csv` | Every place, storage spot, and thing, with where it lives and its details. |
 | `inventory/photos/` | Photos of your things, named after them. |
 
-Lists and routines include the team's shared ones and your own personal ones.
-Other members' personal lists and routines are left out, since they can
-download their own. Calendars are listed by name and color only: the private
+Every list and routine is included, with the person it belongs to.
+Calendars are listed by name and color only: the private
 feed addresses are left out. Recently deleted recipes and things are not
 included.
 

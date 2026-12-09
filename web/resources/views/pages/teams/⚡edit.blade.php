@@ -163,10 +163,7 @@ new class extends Component
     #[Computed]
     public function exportPending(): bool
     {
-        return $this->teamModel->exports()
-            ->where('user_id', Auth::id())
-            ->whereNull('completed_at')
-            ->exists();
+        return $this->teamModel->exports()->where('user_id', Auth::id())->pending()->exists();
     }
 
     #[Computed]
@@ -339,7 +336,7 @@ new class extends Component
             <div class="space-y-4">
                 <div>
                     <flux:heading>{{ __('Download your household') }}</flux:heading>
-                    <flux:subheading>{{ __('Recipes, lists, routines, inventory and photos in one zip file. Your personal lists and routines are included; other members’ are not.') }}</flux:subheading>
+                    <flux:subheading>{{ __('Recipes, lists, routines, inventory and photos in one zip file.') }}</flux:subheading>
                 </div>
 
                 @if ($this->exportPending)

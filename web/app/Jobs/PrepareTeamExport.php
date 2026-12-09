@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Actions\Teams\BuildTeamExport;
+use App\Actions\Teams\RequestTeamExport;
 use App\Models\TeamExport;
+use App\Notifications\Teams\TeamExportFailed;
 use App\Notifications\Teams\TeamExportReady;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Http\File;
 use Illuminate\Support\Facades\File as Files;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -48,6 +51,11 @@ class PrepareTeamExport implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
-        $this->export->delete();
+        $export = $this->export->load(['team', 'user']);
+
+        RateLimiter::increment(RequestTeamExport::limiterKey($export->team, $export->user), 86_400, -1);
+
+        $export->user->notify(new TeamExportFailed($export->team));
+        $export->delete();
     }
 }

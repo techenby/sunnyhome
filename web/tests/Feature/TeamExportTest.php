@@ -2,6 +2,7 @@
 
 use App\Actions\Teams\BuildTeamExport;
 use App\Actions\Teams\LeaveTeam;
+use App\Actions\Teams\RequestTeamExport;
 use App\Enums\ItemType;
 use App\Enums\TeamRole;
 use App\Jobs\PrepareTeamExport;
@@ -16,6 +17,7 @@ use App\Models\RoutineOccurrenceStep;
 use App\Models\RoutineStep;
 use App\Models\TeamExport;
 use App\Models\User;
+use App\Notifications\Teams\TeamExportFailed;
 use App\Notifications\Teams\TeamExportReady;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
@@ -140,9 +142,9 @@ test('the download holds the household, its recipes, lists, routines, inventory 
         ->and($household['exported_by']['email'])->toBe('luffy@example.com')
         ->and(collect($household['members'])->pluck('role', 'name')->all())->toBe(['Monkey D. Luffy' => 'owner', 'Sanji' => 'admin'])
         ->and(collect($household['recipes'])->pluck('name')->all())->toBe(['Sea King Meat'])
-        ->and(collect($household['lists'])->pluck('name')->all())->toBe(['Groceries', 'Luffy’s list'])
+        ->and(collect($household['lists'])->pluck('belongs_to', 'name')->all())->toBe(['Groceries' => null, 'Luffy’s list' => 'Monkey D. Luffy', 'Sanji’s list' => 'Sanji'])
         ->and($household['lists'][0]['items'][0]['completed_by'])->toBe('Sanji')
-        ->and(collect($household['routines'])->pluck('name')->all())->toBe(['Morning watch'])
+        ->and(collect($household['routines'])->pluck('belongs_to', 'name')->all())->toBe(['Morning watch' => null, 'Sanji’s routine' => 'Sanji'])
         ->and($household['routines'][0]['steps'])->toBe(['Climb the mast'])
         ->and($household['routines'][0]['history'])->toHaveCount(1)
         ->and($household['routines'][0]['history'][0]['date'])->toBe($crew->today()->subDay()->toDateString())
@@ -152,7 +154,7 @@ test('the download holds the household, its recipes, lists, routines, inventory 
         ->and($household['calendars'])->toBe([['name' => 'Crew', 'color' => CalendarFeed::firstWhere('name', 'Crew')->color->value]])
         ->and($files['household.json'])->not->toContain('secret.ics')
         ->and($files['inventory.csv'])->toContain('Fridge,item,"Thousand Sunny > Galley","Lock: Combination",inventory/photos/fridge-')
-        ->and($files['lists.csv'])->toContain('Groceries,todo,no,Meat,,');
+        ->and($files['lists.csv'])->toContain('Groceries,todo,,Meat,,');
 
     $recipe = json_decode($files['recipes/sea-king-meat.json'], true);
     expect($recipe)->not->toHaveKey('url')
@@ -259,4 +261,38 @@ test('deleting an account deletes its downloads', function () {
     $vivi->purge();
 
     expect(Storage::exists('exports/vivi.zip'))->toBeFalse();
+});
+
+test('a failed download emails the member and does not count toward the limit', function () {
+    Queue::fake();
+    Notification::fake();
+    $zoro = User::factory()->create();
+    $team = $zoro->currentTeam;
+    $request = new RequestTeamExport;
+
+    foreach (range(1, 2) as $attempt) {
+        $request->handle($team, $zoro);
+        TeamExport::query()->update(['completed_at' => now()]);
+    }
+
+    $failed = $request->handle($team, $zoro);
+    (new PrepareTeamExport($failed))->failed(new RuntimeException('Out of disk'));
+
+    Notification::assertSentTo($zoro, TeamExportFailed::class);
+    expect(TeamExport::find($failed->id))->toBeNull()
+        ->and($request->handle($team, $zoro)->exists)->toBeTrue();
+});
+
+test('one builder can make two downloads without mixing them', function () {
+    $build = new BuildTeamExport;
+    $robin = User::factory()->create();
+    $list = Checklist::factory()->for($robin->currentTeam)->create(['name' => 'Poneglyphs']);
+    ChecklistItem::factory()->for($list)->create(['name' => 'Alabasta']);
+    $franky = User::factory()->create();
+
+    readExport($build->handle($robin->currentTeam, $robin));
+    $files = readExport($build->handle($franky->currentTeam, $franky));
+
+    expect($files['lists.csv'])->not->toContain('Alabasta')
+        ->and(array_keys($files))->toContain('household.json');
 });

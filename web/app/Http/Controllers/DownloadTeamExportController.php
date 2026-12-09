@@ -6,14 +6,15 @@ namespace App\Http\Controllers;
 
 use App\Models\TeamExport;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 class DownloadTeamExportController extends Controller
 {
-    public function __invoke(Request $request, TeamExport $export): RedirectResponse
+    public function __invoke(TeamExport $export): RedirectResponse
     {
-        abort_unless($export->user_id === $request->user()->id && $request->user()->belongsToTeam($export->team), 403);
+        Gate::authorize('download', $export);
+
         abort_unless($export->isAvailable(), 404);
 
         return redirect()->away(Storage::temporaryUrl($export->path, now()->addMinutes(5), [

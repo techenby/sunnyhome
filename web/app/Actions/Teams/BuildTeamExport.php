@@ -17,7 +17,6 @@ use App\Models\Team;
 use App\Models\User;
 use App\Support\Recipes\RecipeLines;
 use Carbon\CarbonInterval;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -42,9 +41,11 @@ class BuildTeamExport
     /** @var array<int, array<int, string|null>> */
     private array $historyRows = [];
 
-    /** Returns the path of a zip file on local disk; the caller deletes it. */
     public function handle(Team $team, User $user): string
     {
+        $this->usedNames = [];
+        $this->inventoryRows = [];
+        $this->historyRows = [];
         $this->workspace = storage_path('framework/exports/' . Str::uuid());
         File::ensureDirectoryExists($this->workspace);
 
@@ -57,7 +58,7 @@ class BuildTeamExport
             $memberships = $team->memberships()->with('user')->get()->sortBy('user.name')->values();
             $members = $memberships->pluck('user');
             $recipes = $this->recipes($team);
-            $lists = $this->lists($team, $user, $members);
+            $lists = $this->lists($team, $members);
             $inventory = $this->inventory($team);
 
             $this->addJson('household.json', [
@@ -76,7 +77,7 @@ class BuildTeamExport
                 ])->all(),
                 'recipes' => $recipes,
                 'lists' => $lists,
-                'routines' => $this->routines($team, $user, $members),
+                'routines' => $this->routines($team, $members),
                 'inventory' => $inventory,
                 'calendars' => $team->calendarFeeds()->orderBy('name')->get()->map(fn (CalendarFeed $feed): array => [
                     'name' => $feed->name,
@@ -86,9 +87,9 @@ class BuildTeamExport
 
             $this->addCsv('routine-history.csv', ['Routine', 'Date', 'Step', 'Done at', 'Done by'], $this->historyRows);
 
-            $this->addCsv('lists.csv', ['List', 'Type', 'Personal', 'Item', 'Link', 'Done at', 'Done by'], collect($lists)->flatMap(
+            $this->addCsv('lists.csv', ['List', 'Type', 'Belongs to', 'Item', 'Link', 'Done at', 'Done by'], collect($lists)->flatMap(
                 fn (array $list): array => array_map(fn (array $item): array => [
-                    $list['name'], $list['type'], $list['personal'] ? 'yes' : 'no', $item['name'], $item['url'], $item['completed_at'], $item['completed_by'],
+                    $list['name'], $list['type'], $list['belongs_to'], $item['name'], $item['url'], $item['completed_at'], $item['completed_by'],
                 ], $list['items']),
             )->values()->all());
 
@@ -201,19 +202,18 @@ class BuildTeamExport
      * @param  Collection<int, User>  $members
      * @return array<int, array<string, mixed>>
      */
-    private function lists(Team $team, User $user, Collection $members): array
+    private function lists(Team $team, Collection $members): array
     {
         $names = $members->pluck('name', 'id');
 
         return $team->checklists()
-            ->where(fn (Builder $query) => $query->whereNull('user_id')->orWhere('user_id', $user->id))
             ->with('items')
             ->orderBy('name')
             ->get()
             ->map(fn (Checklist $list): array => [
                 'name' => $list->name,
                 'type' => $list->type->value,
-                'personal' => $list->user_id !== null,
+                'belongs_to' => $names[$list->user_id] ?? null,
                 'items' => $list->items->map(fn (ChecklistItem $item): array => [
                     'name' => $item->name,
                     'url' => $item->url,
@@ -227,19 +227,18 @@ class BuildTeamExport
      * @param  Collection<int, User>  $members
      * @return array<int, array<string, mixed>>
      */
-    private function routines(Team $team, User $user, Collection $members): array
+    private function routines(Team $team, Collection $members): array
     {
         $names = $members->pluck('name', 'id');
         $today = $team->today()->toDateString();
 
         return $team->routines()
-            ->where(fn (Builder $query) => $query->whereNull('user_id')->orWhere('user_id', $user->id))
             ->with(['steps' => fn ($query) => $query->orderBy('position')])
             ->orderBy('name')
             ->get()
             ->map(fn (Routine $routine): array => [
                 'name' => $routine->name,
-                'personal' => $routine->user_id !== null,
+                'belongs_to' => $names[$routine->user_id] ?? null,
                 'time_of_day' => $routine->time_of_day->value,
                 'frequency' => $routine->frequency->value,
                 'weekdays' => $routine->weekdays,
@@ -422,8 +421,7 @@ class BuildTeamExport
         inventory.csv         Every place, storage spot and thing, with where it lives.
         inventory/photos/     Photos of your things, named after them.
 
-        Lists and routines include the household's own and your personal ones.
-        Other members' personal lists and routines are theirs to download.
+        Lists and routines that belong to someone say who in "belongs_to".
         Calendars list their names only: the private feed addresses are left out.
 
         TXT;

@@ -55,7 +55,7 @@ class TeamController extends Controller
         $export = $requestTeamExport->handle($team, $request->user());
 
         return response()->json(['data' => [
-            'status' => $export->completed_at === null ? 'preparing' : 'ready',
+            'status' => $export->isPending() ? 'preparing' : 'ready',
             'email' => $request->user()->email,
             'requested_at' => $export->created_at->toIso8601String(),
         ]], 202);

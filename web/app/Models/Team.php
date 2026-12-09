@@ -93,6 +93,11 @@ class Team extends Model
         return $this->hasMany(TeamExport::class);
     }
 
+    public function deleteExportsFor(User $user): void
+    {
+        $this->exports()->where('user_id', $user->id)->get()->each->delete();
+    }
+
     /** @return HasMany<Item, $this> */
     public function items(): HasMany
     {
