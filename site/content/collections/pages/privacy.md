@@ -25,8 +25,7 @@ We use your information to run SunnyHome, keep your account secure, send account
 
 We share only what's needed with the services that help us run SunnyHome:
 
-- **Laravel Cloud** hosts the app and its database.
-- **Laravel Nightwatch** collects error and performance monitoring data.
+- **Laravel Cloud** hosts the app and its database. When something goes wrong on the server, it also records the error: its type, message and stack trace, the app version, and your account ID if you're signed in.
 - **NativeWatch** receives crash reports from the mobile apps when you choose to share them.
 - **Resend** sends account email, like email verification, password resets, team invitations and household download links.
 - **Bento** sends our newsletter. It gets your email address only if you sign up for the newsletter, and no other details. You can leave the newsletter in Settings or with the link in any newsletter email.

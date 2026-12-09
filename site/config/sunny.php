@@ -16,7 +16,6 @@ return [
         'path' => resource_path('data/cloud-costs.json'),
         'services' => [
             'Domain (sunnyhome.app)' => null,
-            'Nightwatch monitoring' => null,
             'Resend email' => null,
             'Bento newsletter' => null,
             'Apple Developer Program' => null,
