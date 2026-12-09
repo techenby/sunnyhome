@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DownloadTeamExportController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
@@ -28,6 +29,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->withHead(title: 'Security settings');
 
     Route::livewire('settings/teams', 'pages::teams.index')->name('teams.index')->withHead(title: 'Teams');
+
+    Route::get('settings/exports/{export}', DownloadTeamExportController::class)->middleware('signed')->name('team-exports.download');
 
     Route::middleware(EnsureTeamMembership::class)->group(function () {
         Route::livewire('settings/teams/{team}', 'pages::teams.edit')->name('teams.edit');

@@ -135,6 +135,7 @@ test('the tool catalog holds every other tool', function () {
             'update-team-settings',
             'list-kiosk-devices',
             'forget-kiosk-device',
+            'export-team',
         ]);
 });
 
@@ -177,7 +178,7 @@ test('the test server registers every tool directly', function () {
     $server = new SunnyTestServer(new FakeTransporter);
     $tools = (fn () => $this->tools)->call($server);
 
-    expect($tools)->toHaveCount(50)->each->toBeString();
+    expect($tools)->toHaveCount(51)->each->toBeString();
 });
 
 test('the server lists its prompts', function () {

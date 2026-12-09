@@ -67,18 +67,6 @@ parameters:
 			path: app/Actions/Calendars/FetchCalendarEvents.php
 
 		-
-			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\TimeOfDay\:\:Morning will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Actions/Demo/FillDemoHousehold.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Actions/Demo/FillDemoHousehold.php
-
-		-
 			message: '#^Method App\\Actions\\Inventory\\GenerateItemQrCode\:\:handle\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -185,12 +173,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Actions/Recipes/UpdateRecipe.php
-
-		-
-			message: '#^Cannot call method getSortOrder\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/Routines/GenerateRoutineOccurrences.php
 
 		-
 			message: '#^Unable to resolve the template type TKey in call to function collect$#'
@@ -415,12 +397,6 @@ parameters:
 			path: app/Http/Resources/RoutineStepResource.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Livewire/Forms/Inventory/ItemForm.php
-
-		-
 			message: '#^Unable to resolve the template type TKey in call to function collect$#'
 			identifier: argument.templateType
 			count: 1
@@ -431,12 +407,6 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: app/Livewire/Forms/Inventory/ItemForm.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Livewire/Forms/Kiosk/CalendarFeedForm.php
 
 		-
 			message: '#^Cannot access property \$value on string\.$#'
@@ -467,24 +437,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Livewire/Forms/Kiosk/SettingsForm.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Livewire/Forms/Lists/ChecklistForm.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Livewire/Forms/Routines/RoutineForm.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Livewire/Forms/Routines/RoutineForm.php
 
 		-
 			message: '#^Trait App\\Livewire\\Traits\\WithKioskTeam is used zero times and is not analysed\.$#'
@@ -565,18 +517,6 @@ parameters:
 			path: app/Mcp/Tools/Calendar/ListCalendarFeeds.php
 
 		-
-			message: '#^Cannot access property \$name on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Calendar/ListCalendarFeeds.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Calendar/ListCalendarFeeds.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Calendar\\ListCalendarFeeds\:\:outputSchema\(\) should return array\<string, Illuminate\\Contracts\\JsonSchema\\JsonSchema\> but returns array\<string, Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\StringType\>\.$#'
 			identifier: return.type
 			count: 1
@@ -597,12 +537,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$currentTeam\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Inventory/CreateItem.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
 			count: 1
 			path: app/Mcp/Tools/Inventory/CreateItem.php
 
@@ -631,12 +565,6 @@ parameters:
 			path: app/Mcp/Tools/Inventory/DuplicateItem.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Inventory/DuplicateItem.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Inventory\\DuplicateItem\:\:outputSchema\(\) should return array\<string, Illuminate\\Contracts\\JsonSchema\\JsonSchema\> but returns array\<string, Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\IntegerType\>\.$#'
 			identifier: return.type
 			count: 1
@@ -649,32 +577,8 @@ parameters:
 			path: app/Mcp/Tools/Inventory/DuplicateItem.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Item\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Mcp/Tools/Inventory/DuplicateItem.php
-
-		-
-			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,App\\Models\\Item\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: method.unresolvableReturnType
-			count: 1
-			path: app/Mcp/Tools/Inventory/DuplicateItem.php
-
-		-
-			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
-			identifier: method.unresolvableReturnType
-			count: 1
-			path: app/Mcp/Tools/Inventory/DuplicateItem.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$currentTeam\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Inventory/GetItem.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
 			count: 1
 			path: app/Mcp/Tools/Inventory/GetItem.php
 
@@ -705,12 +609,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$teams\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Inventory/MoveItemToTeam.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
 			count: 1
 			path: app/Mcp/Tools/Inventory/MoveItemToTeam.php
 
@@ -751,12 +649,6 @@ parameters:
 			path: app/Mcp/Tools/Inventory/SearchItems.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Inventory/SearchItems.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Inventory\\SearchItems\:\:meaningfulTerms\(\) should return list\<string\> but returns array\<int, string\>\.$#'
 			identifier: return.type
 			count: 1
@@ -775,32 +667,8 @@ parameters:
 			path: app/Mcp/Tools/Inventory/SearchItems.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Item\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Mcp/Tools/Inventory/SearchItems.php
-
-		-
-			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Item\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: method.unresolvableReturnType
-			count: 1
-			path: app/Mcp/Tools/Inventory/SearchItems.php
-
-		-
-			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
-			identifier: method.unresolvableReturnType
-			count: 1
-			path: app/Mcp/Tools/Inventory/SearchItems.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$currentTeam\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Inventory/UpdateItem.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
 			count: 1
 			path: app/Mcp/Tools/Inventory/UpdateItem.php
 
@@ -819,18 +687,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$currentTeam\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Lists/AddChecklistItems.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/AddChecklistItems.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Mcp/Tools/Lists/AddChecklistItems.php
 
@@ -877,18 +733,6 @@ parameters:
 			path: app/Mcp/Tools/Lists/CreateChecklist.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/CreateChecklist.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/CreateChecklist.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Lists\\CreateChecklist\:\:checklistCounts\(\) should return array\<string, mixed\> but returns array\<int\|string, \(Closure\)\|string\>\.$#'
 			identifier: return.type
 			count: 1
@@ -931,18 +775,6 @@ parameters:
 			path: app/Mcp/Tools/Lists/GetChecklist.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/GetChecklist.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/GetChecklist.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Lists\\GetChecklist\:\:checklistCounts\(\) should return array\<string, mixed\> but returns array\<int\|string, \(Closure\)\|string\>\.$#'
 			identifier: return.type
 			count: 1
@@ -969,18 +801,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$currentTeam\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Lists/ListChecklists.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/ListChecklists.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Mcp/Tools/Lists/ListChecklists.php
 
@@ -1027,18 +847,6 @@ parameters:
 			path: app/Mcp/Tools/Lists/ResetChecklist.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/ResetChecklist.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/ResetChecklist.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Lists\\ResetChecklist\:\:checklistCounts\(\) should return array\<string, mixed\> but returns array\<int\|string, \(Closure\)\|string\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1069,18 +877,6 @@ parameters:
 			path: app/Mcp/Tools/Lists/UpdateChecklist.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/UpdateChecklist.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/UpdateChecklist.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Lists\\UpdateChecklist\:\:checklistCounts\(\) should return array\<string, mixed\> but returns array\<int\|string, \(Closure\)\|string\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1107,18 +903,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$currentTeam\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Lists/UpdateChecklistItem.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Lists/UpdateChecklistItem.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Mcp/Tools/Lists/UpdateChecklistItem.php
 
@@ -1315,18 +1099,6 @@ parameters:
 			path: app/Mcp/Tools/Routines/AddRoutineSteps.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/AddRoutineSteps.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/AddRoutineSteps.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Routines\\AddRoutineSteps\:\:outputSchema\(\) should return array\<string, Illuminate\\Contracts\\JsonSchema\\JsonSchema\> but returns array\<string, Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\IntegerType\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1411,18 +1183,6 @@ parameters:
 			path: app/Mcp/Tools/Routines/CompleteRoutineStep.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/CompleteRoutineStep.php
-
-		-
-			message: '#^Cannot call method setTimezone\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/CompleteRoutineStep.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Routines\\CompleteRoutineStep\:\:occurrenceSchema\(\) should return array\<string, Illuminate\\Contracts\\JsonSchema\\JsonSchema\> but returns array\<string, Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\BooleanType\|Illuminate\\JsonSchema\\Types\\IntegerType\|Illuminate\\JsonSchema\\Types\\StringType\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1467,18 +1227,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$currentTeam\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Routines/CreateRoutine.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/CreateRoutine.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Mcp/Tools/Routines/CreateRoutine.php
 
@@ -1531,18 +1279,6 @@ parameters:
 			path: app/Mcp/Tools/Routines/GetRoutine.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/GetRoutine.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/GetRoutine.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Routines\\GetRoutine\:\:routineSchema\(\) should return array\<string, Illuminate\\Contracts\\JsonSchema\\JsonSchema\> but returns array\<string, Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\BooleanType\|Illuminate\\JsonSchema\\Types\\IntegerType\|Illuminate\\JsonSchema\\Types\\StringType\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1579,18 +1315,6 @@ parameters:
 			path: app/Mcp/Tools/Routines/GetRoutineBoard.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/GetRoutineBoard.php
-
-		-
-			message: '#^Cannot call method setTimezone\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/GetRoutineBoard.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Routines\\GetRoutineBoard\:\:occurrenceSchema\(\) should return array\<string, Illuminate\\Contracts\\JsonSchema\\JsonSchema\> but returns array\<string, Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\BooleanType\|Illuminate\\JsonSchema\\Types\\IntegerType\|Illuminate\\JsonSchema\\Types\\StringType\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1623,18 +1347,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$currentTeam\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Routines/ListRoutines.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/ListRoutines.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Mcp/Tools/Routines/ListRoutines.php
 
@@ -1687,18 +1399,6 @@ parameters:
 			path: app/Mcp/Tools/Routines/ReorderRoutineSteps.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/ReorderRoutineSteps.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/ReorderRoutineSteps.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Routines\\ReorderRoutineSteps\:\:outputSchema\(\) should return array\<string, Illuminate\\Contracts\\JsonSchema\\JsonSchema\> but returns array\<string, Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\IntegerType\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1741,18 +1441,6 @@ parameters:
 			path: app/Mcp/Tools/Routines/UpdateRoutine.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/UpdateRoutine.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/UpdateRoutine.php
-
-		-
 			message: '#^Method App\\Mcp\\Tools\\Routines\\UpdateRoutine\:\:routineSchema\(\) should return array\<string, Illuminate\\Contracts\\JsonSchema\\JsonSchema\> but returns array\<string, Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\BooleanType\|Illuminate\\JsonSchema\\Types\\IntegerType\|Illuminate\\JsonSchema\\Types\\StringType\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1785,18 +1473,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$currentTeam\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Mcp/Tools/Routines/UpdateRoutineStep.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Mcp/Tools/Routines/UpdateRoutineStep.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Mcp/Tools/Routines/UpdateRoutineStep.php
 
@@ -2093,12 +1769,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Models/Recipe.php
-
-		-
-			message: '#^Cannot call method startOfDay\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Routine.php
 
 		-
 			message: '#^Method App\\Models\\RoutineOccurrence\:\:dueOn\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'

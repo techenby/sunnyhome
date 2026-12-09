@@ -69,6 +69,7 @@ Route::middleware(['auth:sanctum', RequireVerifiedEmail::class])
             ->group(function (): void {
                 Route::patch('/', [TeamController::class, 'update'])->name('teams.update');
                 Route::post('leave', [TeamController::class, 'leave'])->name('teams.leave');
+                Route::post('export', [TeamController::class, 'export'])->name('teams.export');
                 Route::patch('members/{member}', [TeamMemberController::class, 'update'])->name('teams.members.update');
                 Route::delete('members/{member}', [TeamMemberController::class, 'destroy'])->name('teams.members.destroy');
                 Route::get('invitations', [TeamInvitationController::class, 'index'])->name('teams.invitations.index');

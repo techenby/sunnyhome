@@ -45,6 +45,10 @@ using.
 You can ask the assistant to switch teams. Switching also changes your current
 team in SunnyHome's web app.
 
+You can also ask it to download a copy of the current team. SunnyHome emails
+the download link to you, not to the assistant; see
+[Download your household](/docs/users/teams#download-your-household).
+
 ## Shortcuts
 
 Some assistants show these as commands you can pick:

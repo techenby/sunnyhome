@@ -1,8 +1,11 @@
 <?php
 
 use App\Enums\TeamRole;
+use App\Jobs\PrepareTeamExport;
 use App\Models\Team;
+use App\Models\TeamExport;
 use App\Models\User;
+use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
     $this->luffy = User::factory()->create(['name' => 'Luffy']);
@@ -145,4 +148,41 @@ test('a user can only own so many teams', function () {
         ->assertJsonPath('errors.name.0', 'You can own up to 10 teams.');
 
     expect(Team::where('name', 'One Too Many')->exists())->toBeFalse();
+});
+
+test('any member can ask for a download of the team', function () {
+    Queue::fake();
+
+    $this->actingAs($this->zoro)
+        ->postJson(route('api.teams.export', $this->crew))
+        ->assertAccepted()
+        ->assertJsonPath('data.status', 'preparing')
+        ->assertJsonPath('data.email', $this->zoro->email);
+
+    $this->actingAs($this->zoro)
+        ->postJson(route('api.teams.export', $this->crew))
+        ->assertAccepted();
+
+    expect(TeamExport::where('user_id', $this->zoro->id)->count())->toBe(1);
+    Queue::assertPushed(PrepareTeamExport::class, 1);
+});
+
+test('a member can ask for 3 downloads of a team a day', function () {
+    Queue::fake();
+
+    foreach (range(1, 3) as $attempt) {
+        $this->actingAs($this->zoro)->postJson(route('api.teams.export', $this->crew))->assertAccepted();
+        TeamExport::query()->update(['completed_at' => now()]);
+    }
+
+    $this->actingAs($this->zoro)
+        ->postJson(route('api.teams.export', $this->crew))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['export' => 'You can download this household 3 times a day.']);
+});
+
+test('people outside the team cannot download it', function () {
+    $this->actingAs(User::factory()->create())
+        ->postJson(route('api.teams.export', $this->crew))
+        ->assertForbidden();
 });

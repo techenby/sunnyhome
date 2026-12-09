@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
+ * @property CalendarColor $color
  * @property CarbonImmutable|null $last_fetched_at
  * @property CarbonImmutable|null $last_failed_at
  * @property CarbonImmutable|null $ics_fetched_at

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
+ * @property list<string>|null $tags
  * @property list<array<string, mixed>>|null $ingredients
  * @property list<array<string, mixed>>|null $instructions
  */

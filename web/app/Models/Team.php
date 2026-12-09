@@ -87,6 +87,17 @@ class Team extends Model
         return $this->hasMany(TeamInvitation::class);
     }
 
+    /** @return HasMany<TeamExport, $this> */
+    public function exports(): HasMany
+    {
+        return $this->hasMany(TeamExport::class);
+    }
+
+    public function deleteExportsFor(User $user): void
+    {
+        $this->exports()->where('user_id', $user->id)->get()->each->delete();
+    }
+
     /** @return HasMany<Item, $this> */
     public function items(): HasMany
     {
@@ -151,13 +162,14 @@ class Team extends Model
         $calendarCopies = $this->calendarFeeds()->get(['id'])
             ->map(fn (CalendarFeed $feed) => $feed->icsPath())
             ->all();
+        $exports = $this->exports()->whereNotNull('path')->pluck('path')->all();
 
         DB::transaction(function (): void {
             $this->memberships()->delete();
             $this->forceDelete();
         });
 
-        Storage::delete([...$itemPhotos, ...$calendarCopies]);
+        Storage::delete([...$itemPhotos, ...$calendarCopies, ...$exports]);
         (new DeleteUnusedRecipePhotos)->handle($recipePhotos);
     }
 

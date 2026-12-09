@@ -75,6 +75,17 @@ erDiagram
 		datetime updated_at  ""
 	}
 
+	team_exports {
+		integer id PK ""
+		integer team_id FK ""
+		integer user_id FK ""
+		varchar path  ""
+		datetime completed_at  ""
+		datetime expires_at  ""
+		datetime created_at  ""
+		datetime updated_at  ""
+	}
+
 	team_invitations {
 		integer id PK ""
 		integer team_id FK ""
@@ -345,6 +356,7 @@ erDiagram
 	users||--o{team_members:"belongs to"
 	users||--o|teams:"current team"
 	users||--o{team_invitations:"invited by"
+	users||--o{team_exports:"asked for"
 	users||--o{passkeys:"has"
 	users||--o{kiosk_devices:"paired"
 	users||--o{sessions:"has"
@@ -354,6 +366,7 @@ erDiagram
 	users|o--o{routine_occurrence_steps:"completed"
 	teams||--o{team_members:"has members"
 	teams||--o{team_invitations:"has invitations"
+	teams||--o{team_exports:"downloaded as"
 	teams||--o{recipes:"has"
 	teams||--o{items:"has"
 	teams||--o{calendar_feeds:"has"

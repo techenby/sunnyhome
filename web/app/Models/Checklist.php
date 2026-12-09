@@ -16,6 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property ChecklistType $type
+ */
 #[Fillable(['team_id', 'user_id', 'type', 'name', 'client_uuid'])]
 class Checklist extends Model
 {

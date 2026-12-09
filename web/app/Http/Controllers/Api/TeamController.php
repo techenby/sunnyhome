@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Actions\Teams\CreateTeam;
 use App\Actions\Teams\LeaveTeam;
+use App\Actions\Teams\RequestTeamExport;
 use App\Actions\Teams\UpdateTeam;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StoreTeamRequest;
@@ -47,5 +48,16 @@ class TeamController extends Controller
         $leaveTeam->handle($request->user(), $team);
 
         return response()->noContent();
+    }
+
+    public function export(Request $request, Team $team, RequestTeamExport $requestTeamExport): JsonResponse
+    {
+        $export = $requestTeamExport->handle($team, $request->user());
+
+        return response()->json(['data' => [
+            'status' => 'preparing',
+            'email' => $request->user()->email,
+            'requested_at' => $export->created_at->toIso8601String(),
+        ]], 202);
     }
 }

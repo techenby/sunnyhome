@@ -1,6 +1,6 @@
 ---
 title: Teams and Households
-description: Separate household data, invite people, manage roles, transfer ownership, and leave or delete teams.
+description: Separate household data, invite people, manage roles, transfer ownership, download a copy, and leave or delete teams.
 group: User Guides
 icon: users
 order: 6
@@ -73,6 +73,38 @@ The new owner gains full control, and the previous owner becomes an **Admin**.
 If you want to [delete your account](/docs/users/account-and-security#delete-your-account)
 while you are the owner of a shared team that still has other members, you must
 transfer ownership or remove the remaining members first.
+
+## Download your household
+
+Any member can download a copy of everything in a team:
+
+1. Open **Settings → Teams**.
+2. Open the team.
+3. Under **Download your household**, select **Email me a download link**.
+
+SunnyHome prepares a zip file in the background and emails you a link when it's
+ready. The link only works while you're signed in, lasts 7 days, and then the
+file is deleted. You can ask for up to 3 downloads of a team a day. If
+something goes wrong, SunnyHome emails you instead, and that try doesn't count.
+
+The zip contains:
+
+| File | What's in it |
+| --- | --- |
+| `household.json` | Everything in one file: the team, its members, recipes, lists, routines and their history, inventory, and calendar names. |
+| `recipes/` | One file per recipe in the [schema.org Recipe](https://schema.org/Recipe) format, which many recipe apps can import, with the recipe's photo beside it. |
+| `lists.csv` | Every list item, ready to open in a spreadsheet. |
+| `routine-history.csv` | Every past day of each routine: which steps were done, when, and by whom. |
+| `inventory.csv` | Every place, storage spot, and thing, with where it lives and its details. |
+| `inventory/photos/` | Photos of your things, named after them. |
+
+Every list and routine is included, with the person it belongs to.
+Calendars are listed by name and color only: the private
+feed addresses are left out. Recently deleted recipes and things are not
+included.
+
+You can also ask a [connected AI assistant](/docs/users/ai-assistants) to
+start a download. The link still comes to your email.
 
 ## Leave a team
 

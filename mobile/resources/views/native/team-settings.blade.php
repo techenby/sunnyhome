@@ -148,6 +148,25 @@
                 @endif
             </column>
 
+            @if ($role !== null)
+                <column class="w-full gap-2">
+                    <x-ui.subheading class="px-1">Data</x-ui.subheading>
+                    <column class="{{ Card::classes() }} w-full">
+                        <x-ui.row
+                            ref="export-team"
+                            :headline="'Export '.$team->name.'’s data'"
+                            :ios="Ios::SquareAndArrowDown"
+                            :android="Android::Download"
+                            :disabled="$offline"
+                            hint="Emails you a download link"
+                            tap="exportData"
+                            last
+                        />
+                    </column>
+                    <x-ui.text size="sm" class="px-1">Recipes, inventory, lists and routines. We’ll email you a link to download them that lasts 7 days.</x-ui.text>
+                </column>
+            @endif
+
             @if ($role === TeamRole::Owner)
                 <column class="w-full gap-2">
                     <x-ui.subheading class="px-1">On the website</x-ui.subheading>

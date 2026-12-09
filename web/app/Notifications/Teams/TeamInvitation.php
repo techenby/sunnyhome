@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications\Teams;
 
 use App\Models\TeamInvitation as TeamInvitationModel;
+use App\Notifications\Concerns\EscapesMarkdown;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -12,6 +13,8 @@ use Illuminate\Notifications\Notification;
 
 class TeamInvitation extends Notification implements ShouldQueue
 {
+    use EscapesMarkdown;
+
     use Queueable;
 
     public function __construct(public TeamInvitationModel $invitation)
@@ -38,11 +41,6 @@ class TeamInvitation extends Notification implements ShouldQueue
             ]))
             ->line(__('Log in and visit your dashboard to accept or decline this invitation.'))
             ->action(__('Log in'), route('login', ['invitation' => $this->invitation->code]));
-    }
-
-    private function plain(string $text): string
-    {
-        return addcslashes($text, '\\`*_[]()#!|~');
     }
 
     /** @return array<string, mixed> */

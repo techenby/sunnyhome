@@ -157,8 +157,10 @@ php artisan migrate --force
    next week of routines, clears expired sign-in tokens, and removes expired
    team invitations. Cloud wakes a sleeping app to run it.
 2. On the canvas, select **Add compute → Managed queue** and choose a Flex
-   size. Team invitation emails are sent from the queue, so they won't go out
-   without it. Cloud points SunnyHome at the queue for you.
+   size. Team invitation emails and household downloads are sent from the
+   queue, so they won't go out without it. Cloud points SunnyHome at the queue
+   for you. A household download can take up to about 3 minutes, so keep the
+   queue's visibility timeout at 180 seconds or more.
 
 A managed queue runs on its own compute, sleeps when there's nothing to do,
 and wakes when a job arrives, so invitations go out even while the app is

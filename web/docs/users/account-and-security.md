@@ -81,6 +81,9 @@ separate from a [kiosk display's appearance](/docs/users/kiosk/display-settings)
 You can permanently delete your account from **Settings → Profile** (or from
 **Settings → Delete account** in the mobile app):
 
+Want to keep a copy first? [Download your household](/docs/users/teams#download-your-household)
+before you delete anything.
+
 1. Scroll to **Delete account**.
 2. Select **Delete account**, enter your current password, and confirm.
 
