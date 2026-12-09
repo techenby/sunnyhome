@@ -49,10 +49,15 @@ class EnsureTeamMembership
 
     protected function team(Request $request): ?Team
     {
-        $team = $request->route('current_team') ?? $request->route('team');
+        $parameter = $request->route('current_team') !== null ? 'current_team' : 'team';
+        $team = $request->route($parameter);
 
         if (is_string($team)) {
             $team = Team::where('slug', $team)->first();
+
+            if ($team) {
+                $request->route()->setParameter($parameter, $team);
+            }
         }
 
         return $team;

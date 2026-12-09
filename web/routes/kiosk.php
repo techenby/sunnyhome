@@ -21,5 +21,4 @@ Route::prefix('{current_team}/kiosk')
         Route::livewire('calendar', 'pages::kiosk.calendar')->name('.calendar')->withHead(title: 'Calendar');
         Route::livewire('routines', 'pages::kiosk.routines')->name('.routines')->withHead(title: 'Routines');
         Route::livewire('lists', 'pages::kiosk.lists')->name('.lists')->withHead(title: 'Lists');
-        Route::livewire('meal-planning', 'pages::kiosk.meal-planning')->name('.meal-planning')->withHead(title: 'Meal planning');
     });

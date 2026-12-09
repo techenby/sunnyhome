@@ -23,14 +23,21 @@ class KioskTeam
             return null;
         }
 
-        $device = KioskDevice::query()
-            ->paired()
-            ->whereBelongsTo($user)
-            ->with('team')
-            ->whereKey(session('kiosk_device_id'))
-            ->first();
+        $key = 'kiosk_device.' . $user->getAuthIdentifier() . '.' . session('kiosk_device_id');
+        $attributes = request()->attributes;
 
-        return $device?->hasLostAccess() ? null : $device;
+        if (! $attributes->has($key)) {
+            $device = KioskDevice::query()
+                ->paired()
+                ->whereBelongsTo($user)
+                ->with('team')
+                ->whereKey(session('kiosk_device_id'))
+                ->first();
+
+            $attributes->set($key, $device?->hasLostAccess() ? null : $device);
+        }
+
+        return $attributes->get($key);
     }
 
     public static function resolve(): Team
@@ -41,10 +48,6 @@ class KioskTeam
 
         $team = request()->route('current_team');
 
-        if (is_string($team)) {
-            $team = Team::query()->where('slug', $team)->first();
-        }
-
-        return $team ?? Auth::user()->currentTeam;
+        return $team instanceof Team ? $team : Auth::user()->currentTeam;
     }
 }
