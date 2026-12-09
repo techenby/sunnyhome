@@ -292,8 +292,8 @@ it('opens the terms and privacy policy in the in-app browser', function (string 
 
     Native::fakeBridge()->assertOpenedInApp($url);
 })->with([
-    'terms' => ['register-terms', 'https://sunny.example/terms'],
-    'privacy' => ['register-privacy', 'https://sunny.example/privacy'],
+    'terms' => ['register-terms', 'https://sunnyhome.app/terms'],
+    'privacy' => ['register-privacy', 'https://sunnyhome.app/privacy'],
 ]);
 
 it('asks for the newsletter only when the switch is turned on', function (): void {

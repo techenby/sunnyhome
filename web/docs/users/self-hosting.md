@@ -14,7 +14,8 @@ sunnyhome.app. This guide walks through running your own copy on
 [Laravel Cloud](https://cloud.laravel.com), the same host sunnyhome.app uses.
 
 Your copy is just the app. The sunnyhome.app website, with its landing page,
-privacy policy, terms, and costs page, isn't part of it. Your site's address
+privacy policy, terms, and costs page, isn't part of it, and neither is the
+repository's `site` folder, which builds that website. Your site's address
 takes people to the login page, or to their dashboard once they're signed in,
 and it asks search engines not to index it.
 
@@ -185,7 +186,7 @@ without them.
 | --- | --- |
 | `OPENWEATHER_API_KEY` | The weather tile on the kiosk, from [OpenWeather](https://openweathermap.org/api). |
 | `MAPBOX_API_KEY` | Address suggestions when you set the kiosk's location, from [Mapbox](https://www.mapbox.com). |
-| `SUNNY_WEBSITE_URL` | The address of a website about your copy, if you have one. The footer links to its `/privacy`, `/terms`, `/delete-account`, and `/costs` pages, and search engines may index your copy's docs. |
+| `SUNNY_WEBSITE_URL` | The address of a website about your copy, if you have one. The logo links to it, and the footer links to its `/privacy`, `/terms`, `/delete-account`, and `/costs` pages. Those addresses on your copy redirect to the website, and search engines may index your copy's docs. |
 
 sunnyhome.app also uses Bento for its mailing list. Leave the `BENTO_*`
 variables unset; SunnyHome skips Bento when they're empty.

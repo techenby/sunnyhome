@@ -6,7 +6,7 @@
     <body class="min-h-screen bg-white antialiased dark:bg-zinc-800">
         <div class="mx-auto max-w-4xl px-6 py-10">
             <div class="mb-8 flex items-center gap-3">
-                <a href="{{ route('home') }}">
+                <a href="{{ config('sunny.website_url') ?: route('home') }}">
                     <flux:avatar :src="asset('icon.svg')" />
                 </a>
                 <flux:heading size="lg">{{ config('app.name') }}</flux:heading>

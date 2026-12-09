@@ -16,21 +16,39 @@ test('sends signed-in people to their dashboard', function () {
         ->assertRedirect(route('dashboard', ['current_team' => $user->currentTeam->slug]));
 });
 
-test('does not serve the public website', function (string $path) {
-    $this->get($path)->assertNotFound();
-})->with(['/costs', '/alternatives/maple', '/sitemap.xml']);
+test('has no sitemap', function () {
+    $this->get('/sitemap.xml')->assertNotFound();
+});
 
-test('sends the legal pages to the website when it is set', function (string $path) {
+test('sends the old website pages to the website when it is set', function (string $path) {
     config(['sunny.website_url' => 'https://sunnyhome.app']);
 
     $this->get($path)->assertStatus(301)->assertRedirect('https://sunnyhome.app' . $path);
-})->with(['/privacy', '/terms', '/delete-account']);
+})->with(['/privacy', '/terms', '/delete-account', '/costs', '/alternatives/maple']);
 
-test('has no legal pages without a website', function (string $path) {
+test('has no website pages without a website', function (string $path) {
     config(['sunny.website_url' => '']);
 
     $this->get($path)->assertNotFound();
-})->with(['/privacy', '/terms', '/delete-account']);
+})->with(['/privacy', '/terms', '/delete-account', '/costs', '/alternatives/maple']);
+
+test('links the logo to the website when it is set', function () {
+    config(['sunny.website_url' => 'https://sunnyhome.app']);
+
+    $this->get(route('login'))->assertOk()->assertSee('href="https://sunnyhome.app"', false);
+    $this->get(route('recipes.shared', Recipe::factory()->shared()->create()->share_token))
+        ->assertOk()
+        ->assertSee('href="https://sunnyhome.app"', false);
+});
+
+test('links the logo to the app without a website', function () {
+    config(['sunny.website_url' => '']);
+
+    $this->get(route('login'))->assertOk()->assertSee('href="' . route('home') . '"', false);
+    $this->get(route('recipes.shared', Recipe::factory()->shared()->create()->share_token))
+        ->assertOk()
+        ->assertSee('href="' . route('home') . '"', false);
+});
 
 test('links the footer to the website when it is set', function () {
     config(['sunny.website_url' => 'https://sunnyhome.app']);

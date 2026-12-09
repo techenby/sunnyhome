@@ -148,12 +148,12 @@ class Preferences extends Component
 
     public function openPrivacyPolicy(): void
     {
-        $this->openSite('/privacy');
+        $this->openWebsite('/privacy');
     }
 
     public function openTerms(): void
     {
-        $this->openSite('/terms');
+        $this->openWebsite('/terms');
     }
 
     public function confirmLogOut(): void
@@ -211,6 +211,13 @@ class Preferences extends Component
     private function openSite(string $path): void
     {
         if (! Browser::inApp(app(SunnyConnector::class)->siteUrl().$path)) {
+            Toast::error('Unable to open the website. Please try again.');
+        }
+    }
+
+    private function openWebsite(string $path): void
+    {
+        if (! Browser::inApp(config('services.sunny.website_url').$path)) {
             Toast::error('Unable to open the website. Please try again.');
         }
     }
