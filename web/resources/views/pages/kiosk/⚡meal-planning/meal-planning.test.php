@@ -13,14 +13,18 @@ test('renders successfully', function () {
         ->assertOk();
 })->group('smoke');
 
-test('is hidden from the kiosk until meal planning ships', function () {
+test('leaves meals out of the kiosk sidebar until meal planning ships', function () {
     $user = User::factory()->create();
 
     actingAs($user)
         ->get(route('kiosk.calendar'))
         ->assertOk()
-        ->assertSee('Lists')
-        ->assertDontSee('Meals');
+        ->assertSee(route('kiosk.lists'))
+        ->assertDontSee('/kiosk/meal-planning');
+});
+
+test('has no kiosk address until meal planning ships', function () {
+    $user = User::factory()->create();
 
     actingAs($user)
         ->get('/' . $user->currentTeam->slug . '/kiosk/meal-planning')
