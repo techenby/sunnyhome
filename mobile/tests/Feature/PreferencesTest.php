@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Integrations\Sunny\SunnyConnector;
 use App\Http\Integrations\Sunny\SunnyStore;
 use App\Http\Integrations\Sunny\SunnyTeam;
 use App\Models\Recipe;
@@ -81,7 +80,7 @@ it('opens the privacy policy and terms on the SunnyHome website', function (stri
 
     Native::visit('/preferences')->tap($ref)->assertNoNavigation();
 
-    $bridge->assertCalled('Browser.OpenInApp', fn (array $params): bool => $params['url'] === app(SunnyConnector::class)->siteUrl().$path);
+    $bridge->assertCalled('Browser.OpenInApp', fn (array $params): bool => $params['url'] === 'https://sunnyhome.app'.$path);
 })->with([
     ['privacy-policy', '/privacy'],
     ['terms', '/terms'],

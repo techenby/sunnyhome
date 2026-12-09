@@ -30,7 +30,7 @@ content:
     content:
       -
         type: text
-        text: "Your copy is the app only. The sunnyhome.app website, with the docs, privacy policy, terms, and costs pages, isn't part of it. Your site's address opens the login page, or the dashboard once you're signed in, and it asks search engines not to index it."
+        text: "Your copy is the app only. The sunnyhome.app website, with the docs, privacy policy, terms, and costs pages, isn't part of it, and neither is the repository's site folder, which builds that website. Your site's address opens the login page, or the dashboard once you're signed in, and it asks search engines not to index it."
   -
     type: paragraph
     content:
@@ -1191,7 +1191,7 @@ content:
             content:
               -
                 type: text
-                text: 'The address of a website about your copy, if you have one. The footer links to its '
+                text: 'The address of a website about your copy, if you have one. The logo links to it, and the footer links to its '
               -
                 type: text
                 text: /privacy
@@ -1227,7 +1227,7 @@ content:
                     type: code
               -
                 type: text
-                text: ' pages.'
+                text: ' pages. Those addresses on your copy redirect to the website.'
   -
     type: paragraph
     content:

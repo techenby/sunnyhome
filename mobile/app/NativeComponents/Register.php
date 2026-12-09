@@ -4,7 +4,6 @@ namespace App\NativeComponents;
 
 use App\Concerns\NeedsConnection;
 use App\Http\Integrations\Sunny\SunnyAuth;
-use App\Http\Integrations\Sunny\SunnyConnector;
 use App\Support\Offline;
 use App\Support\Toast;
 use Illuminate\Support\Facades\Cache;
@@ -101,12 +100,12 @@ class Register extends Component
 
     public function openTerms(): void
     {
-        $this->openSite('/terms');
+        $this->openWebsite('/terms');
     }
 
     public function openPrivacyPolicy(): void
     {
-        $this->openSite('/privacy');
+        $this->openWebsite('/privacy');
     }
 
     public function render(): View
@@ -166,9 +165,9 @@ class Register extends Component
         };
     }
 
-    private function openSite(string $path): void
+    private function openWebsite(string $path): void
     {
-        if (! Browser::inApp(app(SunnyConnector::class)->siteUrl().$path)) {
+        if (! Browser::inApp(config('services.sunny.website_url').$path)) {
             Toast::error('Unable to open the website. Please try again.');
         }
     }

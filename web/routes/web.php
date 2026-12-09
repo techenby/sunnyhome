@@ -11,6 +11,8 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('privacy', WebsitePageController::class)->name('privacy');
 Route::get('terms', WebsitePageController::class)->name('terms');
 Route::get('delete-account', WebsitePageController::class)->name('delete-account');
+Route::get('costs', WebsitePageController::class)->name('costs');
+Route::get('alternatives/{alternative}', WebsitePageController::class)->name('alternatives.show');
 Route::get('docs/{path?}', DocsController::class)->where('path', '(?!api(\.json)?$).*')->name('docs');
 
 Route::get('.well-known/apple-app-site-association', [AppLinkAssociationController::class, 'apple'])->name('app-links.apple');
