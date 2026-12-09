@@ -1227,7 +1227,7 @@ content:
                     type: code
               -
                 type: text
-                text: " pages. Those addresses on your copy redirect to the website, and search engines may index your copy's docs."
+                text: ' pages. Those addresses on your copy redirect to the website.'
   -
     type: paragraph
     content:

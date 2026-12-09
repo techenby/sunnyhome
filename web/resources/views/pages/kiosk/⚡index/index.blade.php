@@ -2,7 +2,7 @@
     <flux:card class="text-center">
         <flux:heading size="xl">{{ __('Pair this display') }}</flux:heading>
         <flux:text class="mt-2 text-zinc-500 dark:text-zinc-400">
-            {{ __('Scan the QR code with your phone, or visit the URL and enter the code below.') }}
+            {{ __('Scan the QR code with a phone that\'s signed in to SunnyHome, and check it shows the same code.') }}
         </flux:text>
 
         <flux:card class="p-1 mx-auto mt-6 inline-flex">
