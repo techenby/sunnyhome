@@ -140,7 +140,7 @@ class Account extends Component implements HidesTabBar
 
         $saved = app(SunnyStore::class)->profile();
 
-        AsyncTask::dispatch(static fn (): ?array => app(SunnyAccount::class)->refresh($token))
+        AsyncTask::dispatch(static fn (): ?array => app(SunnyAccount::class)->refresh($token, checkNewsletter: true))
             ->finished(function (?array $profile) use ($saved): void {
                 if ($profile === null) {
                     return;

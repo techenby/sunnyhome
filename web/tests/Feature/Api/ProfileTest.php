@@ -1,10 +1,13 @@
 <?php
 
 use App\Models\User;
+use Bentonow\BentoLaravel\Requests\FindSubscriber;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Saloon\Http\Faking\MockResponse;
+use Saloon\Laravel\Facades\Saloon;
 
 test('guests cannot change their profile or password', function () {
     $this->patchJson(route('api.user.update'), ['name' => 'Nami'])->assertUnauthorized();
@@ -282,4 +285,25 @@ test('the newsletter choice must be true or false', function () {
         ->patchJson(route('api.user.update'), ['newsletter' => 'please'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('newsletter');
+});
+
+test('the app can ask the server to check the newsletter with bento', function () {
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['bentonow.secret_key' => 'secret', 'bentonow.publishable_key' => 'publishable']);
+    Saloon::fake([FindSubscriber::class => MockResponse::make(['data' => ['attributes' => ['unsubscribed_at' => '2026-12-01T10:00:00Z']]])]);
+    $user = User::factory()->create(['newsletter_subscribed_at' => now()->subWeek()]);
+
+    $this->actingAs($user)
+        ->getJson(route('api.user'))
+        ->assertOk()
+        ->assertJsonPath('data.newsletter', true);
+
+    Saloon::assertNothingSent();
+
+    $this->actingAs($user)
+        ->getJson(route('api.user', ['check_newsletter' => 1]))
+        ->assertOk()
+        ->assertJsonPath('data.newsletter', false);
+
+    expect($user->fresh()->newsletter_subscribed_at)->toBeNull();
 });

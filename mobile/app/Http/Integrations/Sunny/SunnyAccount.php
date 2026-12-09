@@ -15,9 +15,9 @@ class SunnyAccount
     ) {}
 
     /** @return array{name: string, email: string, verified: bool, newsletter: bool}|null */
-    public function refresh(#[\SensitiveParameter] ?string $token = null): ?array
+    public function refresh(#[\SensitiveParameter] ?string $token = null, bool $checkNewsletter = false): ?array
     {
-        $this->store->rememberProfile($this->auth->authenticatedConnector($token)->send(new GetUserRequest)->json('data'));
+        $this->store->rememberProfile($this->auth->authenticatedConnector($token)->send(new GetUserRequest($checkNewsletter))->json('data'));
 
         return $this->store->profile();
     }

@@ -152,7 +152,8 @@ test('the sign-up form offers the newsletter unticked', function () {
 test('a new account is not added to the newsletter unless the box is ticked', function () {
     app()->detectEnvironment(fn (): string => 'production');
     config(['bentonow.secret_key' => 'secret']);
-    Http::fake();
+    Http::preventStrayRequests();
+    Http::fake(['api.pwnedpasswords.com/range/*' => Http::response()]);
 
     Bento::shouldReceive('addSubscriber')->never();
     Bento::shouldReceive('track')->never();
@@ -170,7 +171,8 @@ test('a new account is not added to the newsletter unless the box is ticked', fu
 test('ticking the box at sign-up sends only the email address to bento', function () {
     app()->detectEnvironment(fn (): string => 'production');
     config(['bentonow.secret_key' => 'secret']);
-    Http::fake();
+    Http::preventStrayRequests();
+    Http::fake(['api.pwnedpasswords.com/range/*' => Http::response()]);
     $this->freezeSecond();
 
     Bento::shouldReceive('addSubscriber')->once()->with('nami@example.com');
@@ -189,7 +191,8 @@ test('ticking the box at sign-up sends only the email address to bento', functio
 test('registration in production skips bento when it is not configured', function () {
     app()->detectEnvironment(fn (): string => 'production');
     config(['bentonow.secret_key' => null]);
-    Http::fake();
+    Http::preventStrayRequests();
+    Http::fake(['api.pwnedpasswords.com/range/*' => Http::response()]);
 
     Bento::shouldReceive('addSubscriber')->never();
 

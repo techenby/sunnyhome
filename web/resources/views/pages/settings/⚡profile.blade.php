@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Actions\Newsletter\UpdateNewsletterSubscription;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Flux\Flux;
@@ -18,8 +19,10 @@ new class extends Component {
     public string $email = '';
     public bool $newsletter = false;
 
-    public function mount(): void
+    public function mount(UpdateNewsletterSubscription $updateNewsletter): void
     {
+        $updateNewsletter->checkWithBento(Auth::user());
+
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
         $this->newsletter = Auth::user()->newsletter_subscribed_at !== null;

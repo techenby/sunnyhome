@@ -8,7 +8,9 @@ use App\Models\User;
 use Bentonow\BentoLaravel\DataTransferObjects\CommandData;
 use Bentonow\BentoLaravel\Enums\Command;
 use Bentonow\BentoLaravel\Facades\Bento;
+use Bentonow\BentoLaravel\Requests\FindSubscriber;
 use Bentonow\BentoLaravel\Requests\SubscriberCommand;
+use Saloon\Exceptions\Request\RequestException;
 
 class UpdateNewsletterSubscription
 {
@@ -36,10 +38,38 @@ class UpdateNewsletterSubscription
         ]))));
     }
 
+    public function checkWithBento(User $user): void
+    {
+        if ($user->newsletter_subscribed_at === null || ! $this->bentoIsOn()) {
+            return;
+        }
+
+        $stillSubscribed = rescue(function () use ($user): bool {
+            try {
+                $subscriber = Bento::send(new FindSubscriber($user->email))->json('data');
+            } catch (RequestException $exception) {
+                throw_unless($exception->getResponse()->status() === 404, $exception);
+
+                return false;
+            }
+
+            return is_array($subscriber) && data_get($subscriber, 'attributes.unsubscribed_at') === null;
+        }, true);
+
+        if (! $stillSubscribed) {
+            $user->update(['newsletter_subscribed_at' => null]);
+        }
+    }
+
     private function tellBento(callable $call): void
     {
-        if (app()->isProduction() && filled(config('bentonow.secret_key'))) {
+        if ($this->bentoIsOn()) {
             rescue($call);
         }
+    }
+
+    private function bentoIsOn(): bool
+    {
+        return app()->isProduction() && filled(config('bentonow.secret_key'));
     }
 }

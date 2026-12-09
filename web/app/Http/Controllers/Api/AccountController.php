@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Actions\Newsletter\UpdateNewsletterSubscription;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\UpdatePasswordRequest;
 use App\Http\Requests\Api\UpdateProfileRequest;
@@ -16,6 +17,15 @@ use Illuminate\Http\Response;
 
 class AccountController extends Controller
 {
+    public function show(Request $request, UpdateNewsletterSubscription $updateNewsletter): UserResource
+    {
+        if ($request->boolean('check_newsletter')) {
+            $updateNewsletter->checkWithBento($request->user());
+        }
+
+        return UserResource::make($request->user());
+    }
+
     public function update(UpdateProfileRequest $request, UpdateUserProfileInformation $updateProfile): UserResource
     {
         $updateProfile->handle($request->user(), $request->validated());

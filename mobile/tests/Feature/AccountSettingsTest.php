@@ -379,4 +379,17 @@ it('shows the newsletter choice saved on the server', function (): void {
 
     Native::visit('/preferences/account', platform: 'ios')
         ->assertSet('newsletter', true);
+
+    Saloon::assertSent(fn (Request $request): bool => $request instanceof GetUserRequest && $request->query()->get('check_newsletter') === 1);
+});
+
+it('shows the newsletter off once the server learns it was turned off from an email', function (): void {
+    rememberAndy();
+    DB::table('sunny_accounts')->update(['newsletter' => true]);
+    Saloon::fake([GetUserRequest::class => MockResponse::make(['data' => sunnyUser(['newsletter' => false])])]);
+
+    Native::visit('/preferences/account', platform: 'ios')
+        ->assertSet('newsletter', false);
+
+    expect(app(SunnyStore::class)->profile()['newsletter'])->toBeFalse();
 });
