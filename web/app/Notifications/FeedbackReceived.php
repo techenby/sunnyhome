@@ -38,7 +38,7 @@ class FeedbackReceived extends Notification implements ShouldQueue
             ->greeting(__('New feedback from the roadmap page'))
             ->line(__('About: :about', ['about' => $this->plain($this->about ?: __('Something not on the list'))]));
 
-        foreach (preg_split('/\R{2,}/', trim($this->message)) as $paragraph) {
+        foreach (Str::of($this->message)->trim()->split('/\R{2,}/') as $paragraph) {
             $mail->line($this->plain($paragraph));
         }
 
