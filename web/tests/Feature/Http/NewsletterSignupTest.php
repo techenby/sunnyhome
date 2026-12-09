@@ -29,7 +29,7 @@ test('signing up from the website creates no account', function () {
 test('signing up from the website with an account’s email turns the newsletter on for that account', function () {
     $this->freezeSecond();
     $nami = User::factory()->create(['email' => 'nami@example.com', 'newsletter_subscribed_at' => null]);
-    Bento::shouldReceive('addSubscriber')->once()->with('Nami@Example.com');
+    Bento::shouldReceive('addSubscriber')->once()->with('nami@example.com');
 
     $this->post(route('newsletter.store'), ['email' => 'Nami@Example.com'])
         ->assertRedirect('https://sunnyhome.app/newsletter/thanks');

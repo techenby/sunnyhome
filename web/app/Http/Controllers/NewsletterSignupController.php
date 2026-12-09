@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Newsletter\UpdateNewsletterSubscription;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
 class NewsletterSignupController extends Controller
 {
@@ -29,15 +27,7 @@ class NewsletterSignupController extends Controller
             return self::backToWebsite('newsletter/try-again');
         }
 
-        $email = $validator->validated()['email'];
-
-        User::query()
-            ->whereRaw('LOWER(email) = ?', [Str::lower($email)])
-            ->whereNull('newsletter_subscribed_at')
-            ->first()
-            ?->update(['newsletter_subscribed_at' => now()]);
-
-        $newsletter->subscribe($email);
+        $newsletter->subscribeEmail($validator->validated()['email']);
 
         return self::backToWebsite('newsletter/thanks');
     }
