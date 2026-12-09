@@ -23,6 +23,6 @@ test('is hidden from the kiosk until meal planning ships', function () {
         ->assertDontSee('Meals');
 
     actingAs($user)
-        ->get('/'.$user->currentTeam->slug.'/kiosk/meal-planning')
+        ->get('/' . $user->currentTeam->slug . '/kiosk/meal-planning')
         ->assertNotFound();
 });
