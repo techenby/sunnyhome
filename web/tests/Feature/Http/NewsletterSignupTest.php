@@ -26,6 +26,28 @@ test('signing up from the website creates no account', function () {
     expect(User::count())->toBe(0);
 });
 
+test('signing up from the website with an account’s email turns the newsletter on for that account', function () {
+    $this->freezeSecond();
+    $nami = User::factory()->create(['email' => 'nami@example.com', 'newsletter_subscribed_at' => null]);
+    Bento::shouldReceive('addSubscriber')->once()->with('Nami@Example.com');
+
+    $this->post(route('newsletter.store'), ['email' => 'Nami@Example.com'])
+        ->assertRedirect('https://sunnyhome.app/newsletter/thanks');
+
+    expect($nami->fresh()->newsletter_subscribed_at)->toEqual(now());
+});
+
+test('signing up again with an account that already gets the newsletter keeps its date and still tells bento', function () {
+    $subscribedAt = now()->subMonth()->startOfSecond();
+    $nami = User::factory()->create(['email' => 'nami@example.com', 'newsletter_subscribed_at' => $subscribedAt]);
+    Bento::shouldReceive('addSubscriber')->once()->with('nami@example.com');
+
+    $this->post(route('newsletter.store'), ['email' => 'nami@example.com'])
+        ->assertRedirect('https://sunnyhome.app/newsletter/thanks');
+
+    expect($nami->fresh()->newsletter_subscribed_at)->toEqual($subscribedAt);
+});
+
 test('a bad address goes back to the try again page', function (array $input) {
     Bento::shouldReceive('addSubscriber')->never();
 
