@@ -10,6 +10,7 @@ use Bentonow\BentoLaravel\Enums\Command;
 use Bentonow\BentoLaravel\Facades\Bento;
 use Bentonow\BentoLaravel\Requests\FindSubscriber;
 use Bentonow\BentoLaravel\Requests\SubscriberCommand;
+use Illuminate\Support\Str;
 use Saloon\Exceptions\Request\RequestException;
 
 class UpdateNewsletterSubscription
@@ -25,6 +26,17 @@ class UpdateNewsletterSubscription
         $this->tellBento(fn () => $subscribed
             ? Bento::addSubscriber($user->email)
             : Bento::removeSubscriber($user->email));
+    }
+
+    public function subscribeEmail(string $email): void
+    {
+        $user = User::query()->whereRaw('LOWER(email) = ?', [Str::lower($email)])->first();
+
+        if ($user?->newsletter_subscribed_at === null) {
+            $user?->update(['newsletter_subscribed_at' => now()]);
+        }
+
+        $this->tellBento(fn () => Bento::addSubscriber($user->email ?? $email));
     }
 
     public function changeEmail(User $user, string $oldEmail): void

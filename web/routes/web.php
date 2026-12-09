@@ -4,6 +4,7 @@ use App\Http\Controllers\AppLinkAssociationController;
 use App\Http\Controllers\DocsController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NewsletterSignupController;
 use App\Http\Controllers\WebsitePageController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -15,6 +16,11 @@ Route::get('terms', WebsitePageController::class)->name('terms');
 Route::get('delete-account', WebsitePageController::class)->name('delete-account');
 Route::get('costs', WebsitePageController::class)->name('costs');
 Route::get('alternatives/{alternative}', WebsitePageController::class)->name('alternatives.show');
+Route::post('newsletter', NewsletterSignupController::class)
+    ->withoutMiddleware(PreventRequestForgery::class)
+    ->middleware('throttle:newsletter')
+    ->name('newsletter.store');
+
 Route::post('feedback', FeedbackController::class)
     ->withoutMiddleware(PreventRequestForgery::class)
     ->middleware('throttle:feedback')

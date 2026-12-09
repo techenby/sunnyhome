@@ -11,6 +11,20 @@ Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 Route::view('roadmap/thanks', 'roadmap.thanks');
 Route::view('roadmap/try-again', 'roadmap.try-again');
 
+Route::statamic('newsletter/thanks', 'newsletter', [
+    'title' => 'You’re on the list',
+    'description' => 'Thanks for signing up for the SunnyHome newsletter.',
+    'text' => 'Thanks for signing up. Look out for one short email a month about what’s new in SunnyHome. Every email has a link to unsubscribe.',
+    'retry' => false,
+]);
+
+Route::statamic('newsletter/try-again', 'newsletter', [
+    'title' => 'That didn’t work',
+    'description' => 'Signing up for the SunnyHome newsletter didn’t work.',
+    'text' => 'We couldn’t sign you up. Check the email address and try again, or wait a few minutes if you’ve tried a few times already.',
+    'retry' => true,
+]);
+
 Route::get('docs/{section}/{path?}', OldDocsRedirectController::class)
     ->whereIn('section', ['users', 'developers'])
     ->where('path', '.*');
