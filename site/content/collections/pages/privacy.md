@@ -29,6 +29,7 @@ We share only what's needed with the services that help us run SunnyHome:
 - **NativeWatch** receives crash reports from the mobile apps when you choose to share them.
 - **Resend** sends account email, like email verification, password resets, team invitations and household download links.
 - **Bento** sends our newsletter. It gets your email address only if you sign up for the newsletter, and no other details. You can leave the newsletter in Settings or with the link in any newsletter email.
+- **Cloudflare Web Analytics** counts visits to this website and its guides: which pages were viewed, which site sent the visitor, and the browser, device type and country. It doesn't use cookies or record the query part of web addresses, and it never runs inside the SunnyHome app.
 - **Mapbox** suggests addresses when you set up a kiosk's weather location.
 - **OpenWeather** receives your kiosk's location to provide the forecast.
 
@@ -38,7 +39,7 @@ Everyone on a team can see the content shared with that team. We may also disclo
 
 ## Cookies
 
-We use cookies to keep you signed in and protect against forged requests.
+We use cookies to keep you signed in and protect against forged requests. This website's analytics doesn't use cookies.
 
 ## Taking your data with you
 

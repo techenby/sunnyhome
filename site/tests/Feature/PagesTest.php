@@ -98,22 +98,39 @@ test('displays the terms of service', function () {
         ->assertSee('href="/privacy"', false);
 });
 
-test('loads fathom in production when it is configured', function () {
+test('loads cloudflare web analytics in production when it is configured', function () {
     app()->detectEnvironment(fn (): string => 'production');
-    config(['services.fathom.site' => 'ABCDEFGH']);
+    config(['services.cloudflare.analytics_token' => 'abc123']);
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('<script src="https://cdn.usefathom.com/script.js" data-site="ABCDEFGH" defer></script>', false);
+        ->assertSee('<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"abc123"}\'></script>', false);
 });
 
-test('leaves analytics out when fathom is not configured', function () {
+test('loads cloudflare web analytics on the docs', function () {
     app()->detectEnvironment(fn (): string => 'production');
-    config(['services.fathom.site' => null]);
+    config(['services.cloudflare.analytics_token' => 'abc123']);
+
+    $this->get('/docs')
+        ->assertOk()
+        ->assertSee('static.cloudflareinsights.com/beacon.min.js', false);
+});
+
+test('leaves analytics out outside production', function () {
+    config(['services.cloudflare.analytics_token' => 'abc123']);
 
     $this->get('/')
         ->assertOk()
-        ->assertDontSee('usefathom.com', false)
+        ->assertDontSee('cloudflareinsights.com', false);
+});
+
+test('leaves analytics out when cloudflare is not configured', function () {
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['services.cloudflare.analytics_token' => null]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertDontSee('cloudflareinsights.com', false)
         ->assertDontSee('bentonow.com', false);
 });
 
