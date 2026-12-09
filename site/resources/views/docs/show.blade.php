@@ -27,8 +27,8 @@
 
         <div @class(['max-w-2xl', 'mt-7' => $crumbs])>
             <div class="flex items-center gap-3.5">
-                <span class="grid size-12 shrink-0 place-items-center rounded-2xl {{ Docs::COLORS[$entry->get('color')] ?? Docs::COLORS['gray'] }}">
-                    <flux:icon :icon="$entry->get('icon') ?? 'document-text'" class="size-6.5" />
+                <span class="grid size-12 shrink-0 place-items-center rounded-2xl {{ Docs::color($entry->get('color')) }}">
+                    <flux:icon :icon="Docs::icon($entry->get('icon'))" class="size-6.5" />
                 </span>
                 <h1 class="text-3xl font-medium tracking-tight text-zinc-800 sm:text-4xl dark:text-white">{{ $entry->get('title') }}</h1>
             </div>
@@ -65,7 +65,7 @@
                     @if ($next = $neighbours['next'])
                         <a href="{{ $next['url'] }}" class="group flex items-center gap-5 rounded-3xl bg-zinc-900 px-7 py-6 text-zinc-50 dark:bg-white/5 dark:ring-1 dark:ring-white/10">
                             <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-amber-200">
-                                <flux:icon :icon="$next['icon'] ?? 'document-text'" class="size-6" />
+                                <flux:icon :icon="$next['icon']" class="size-6" />
                             </span>
                             <span class="min-w-0">
                                 <span class="block text-xs font-medium text-zinc-400">{{ __('Up next') }}</span>

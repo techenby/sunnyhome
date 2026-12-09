@@ -12,7 +12,7 @@ use Statamic\Fields\Values;
 use Statamic\Structures\Page;
 
 /**
- * @phpstan-type NavItem array{id: string, title: string, url: string, description: string, icon: ?string, color: string, children: list<array<string, mixed>>}
+ * @phpstan-type NavItem array{id: string, title: string, url: string, description: string, icon: string, color: string, children: list<array<string, mixed>>}
  * @phpstan-type Heading array{id: string, text: string, level: int}
  */
 final class Docs
@@ -145,6 +145,16 @@ final class Docs
         return ['blocks' => array_values($blocks), 'headings' => $headings];
     }
 
+    public static function color(?string $color): string
+    {
+        return self::COLORS[$color] ?? self::COLORS['gray'];
+    }
+
+    public static function icon(?string $icon): string
+    {
+        return filled($icon) ? $icon : 'document-text';
+    }
+
     public static function navTitle(Entry $entry): string
     {
         return (string) ($entry->get('nav_title') ?: $entry->get('title'));
@@ -165,8 +175,8 @@ final class Docs
             'title' => self::navTitle($entry),
             'url' => (string) $entry->url(),
             'description' => (string) $entry->get('description'),
-            'icon' => $entry->get('icon'),
-            'color' => self::COLORS[$entry->get('color')] ?? self::COLORS['gray'],
+            'icon' => self::icon($entry->get('icon')),
+            'color' => self::color($entry->get('color')),
             'children' => [],
         ];
     }

@@ -75,7 +75,7 @@
                                         @if ($item['id'] === $current) aria-current="page" @endif
                                     >
                                         <span class="grid size-6 shrink-0 place-items-center rounded-md {{ $item['color'] }}">
-                                            <flux:icon :icon="$item['icon'] ?? 'document-text'" variant="micro" class="size-3.5" />
+                                            <flux:icon :icon="$item['icon']" variant="micro" class="size-3.5" />
                                         </span>
                                         {{ $item['title'] }}
                                     </a>
@@ -114,15 +114,9 @@
                 {{ $slot }}
             </main>
 
-            <footer class="mt-16 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-zinc-200 px-6 py-6 text-sm text-zinc-500 lg:px-12 dark:border-white/10 dark:text-zinc-400">
-                <span>{{ __('SunnyHome, your household organized. Free and open source.') }}</span>
-                <nav aria-label="{{ __('Footer') }}" class="flex flex-wrap gap-5 sm:ms-auto">
-                    <a href="/privacy" class="hover:text-zinc-800 dark:hover:text-white">{{ __('Privacy') }}</a>
-                    <a href="/terms" class="hover:text-zinc-800 dark:hover:text-white">{{ __('Terms') }}</a>
-                    <a href="/costs" class="hover:text-zinc-800 dark:hover:text-white">{{ __('What it costs') }}</a>
-                    <a href="{{ config('sunny.github_url') }}" class="hover:text-zinc-800 dark:hover:text-white">{{ __('GitHub') }}</a>
-                </nav>
-            </footer>
+            <div class="mt-16">
+                @include('partials.footer')
+            </div>
         </flux:main>
 
         <flux:modal name="docs-search" :closable="false" class="w-full max-w-2xl">
