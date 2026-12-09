@@ -2,3 +2,4 @@
 .playwright-mcp/
 .codex/
 .amp/portals/*
+solo.yml
