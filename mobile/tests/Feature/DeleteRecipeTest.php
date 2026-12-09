@@ -49,7 +49,7 @@ it('deletes a recipe once confirmed and goes back', function () {
     Native::visit('/recipes')->assertDontSee('Buttermilk Pancakes')->assertSee('Weeknight Chili');
 });
 
-it('sends the deletion to Sunny when the phone is online', function () {
+it('sends the deletion to SunnyHome when the phone is online', function () {
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'saved-token']);
     Saloon::fake([DeleteRecordRequest::class => MockResponse::make([], 204), SyncRequest::class => MockResponse::make([], 503)]);
 
@@ -62,7 +62,7 @@ it('sends the deletion to Sunny when the phone is online', function () {
     expect(Recipe::find(1))->toBeNull()->and(app(LocalChanges::class)->queued(Recipe::class, 1))->toBeNull();
 });
 
-it('keeps an offline deletion queued and the recipe hidden until Sunny can be reached', function () {
+it('keeps an offline deletion queued and the recipe hidden until SunnyHome can be reached', function () {
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'saved-token']);
     Saloon::fake([DeleteRecordRequest::class => MockResponse::make([], 503)]);
 
@@ -78,7 +78,7 @@ it('keeps an offline deletion queued and the recipe hidden until Sunny can be re
     Native::visit('/recipes')->assertDontSee('Buttermilk Pancakes');
 });
 
-it('deletes a recipe that never reached Sunny without queueing anything', function () {
+it('deletes a recipe that never reached SunnyHome without queueing anything', function () {
     $id = app(SunnyOutbox::class)->queue(SyncedKind::Recipes, 1, ['name' => 'Banana Bread']);
 
     Native::visit('/recipes/'.$id)

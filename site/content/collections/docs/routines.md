@@ -1,5 +1,5 @@
 ---
-id: d8f96655-bb3c-4751-aca4-46c2a74f51e0
+id: 389bdcc4-a407-4346-bb97-29a7a1af196f
 blueprint: doc
 title: Routines
 description: 'Checklists that repeat on a schedule, like the morning rush, weekly chores, or monthly upkeep. Check them off on the web, your phone, or the kiosk.'
@@ -423,7 +423,7 @@ content:
     content:
       -
         type: text
-        text: 'Mobile App'
+        text: 'Mobile app'
   -
     type: paragraph
     content:

@@ -28,7 +28,7 @@ class SunnyConnector extends Connector
         throw_if(
             $caBundle !== null && (! is_file($caBundle) || ! is_readable($caBundle)),
             InvalidArgumentException::class,
-            'The configured Sunny development CA bundle must be a readable PEM file.',
+            'The configured SunnyHome development CA bundle must be a readable PEM file.',
         );
     }
 

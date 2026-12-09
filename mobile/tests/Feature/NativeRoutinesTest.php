@@ -155,7 +155,7 @@ it('shows an empty state when nothing is due today', function (): void {
     Native::visit('/today')->assertSee('No routines today');
 });
 
-it('ticks a step off on the phone, then sends it to Sunny', function (): void {
+it('ticks a step off on the phone, then sends it to SunnyHome', function (): void {
     Saloon::fake([UpdateRoutineStepRequest::class => routineStepResponse(12, '2026-09-30T14:00:00.000000Z')]);
 
     Native::visit('/today')
@@ -182,7 +182,7 @@ it('unticks a completed step', function (): void {
     expect(RoutineOccurrenceStep::find(11)->completed_at)->toBeNull();
 });
 
-it('keeps a tick on the phone until Sunny can be reached', function (): void {
+it('keeps a tick on the phone until SunnyHome can be reached', function (): void {
     Saloon::fake([UpdateRoutineStepRequest::class => MockResponse::make([], 500)]);
 
     Native::visit('/today')->tap('routine-step-12');
@@ -196,7 +196,7 @@ it('keeps a tick on the phone until Sunny can be reached', function (): void {
     Saloon::assertSent(fn (UpdateRoutineStepRequest $request): bool => $request->body()->all() === ['completed' => true]);
 });
 
-it('drops a tick Sunny refuses so the next download restores the step', function (int $status): void {
+it('drops a tick SunnyHome refuses so the next download restores the step', function (int $status): void {
     Saloon::fake([UpdateRoutineStepRequest::class => MockResponse::make([], $status)]);
 
     Native::visit('/today')->tap('routine-step-12');
@@ -258,7 +258,7 @@ it('steps forward to tomorrow from what the phone keeps', function (): void {
     Saloon::assertNothingSent();
 });
 
-it('downloads yesterday’s routines from Sunny', function (): void {
+it('downloads yesterday’s routines from SunnyHome', function (): void {
     Saloon::fake([GetRoutineOccurrencesRequest::class => routineDayResponse(now()->subDay()->toDateString())]);
 
     $screen = Native::visit('/today')
@@ -449,7 +449,7 @@ it('ticks a step off on a past day straight away', function (): void {
         ->and(app(SunnySyncCoordinator::class)->isDue())->toBeFalse();
 });
 
-it('sends a past day’s tick to that day once Sunny can be reached', function (): void {
+it('sends a past day’s tick to that day once SunnyHome can be reached', function (): void {
     $yesterday = now()->subDay()->toDateString();
     Saloon::fake([
         GetRoutineOccurrencesRequest::class => routineDayResponse($yesterday),
@@ -732,7 +732,7 @@ it('takes the offline card back to today', function (): void {
         ->assertSee('Get ready');
 });
 
-it('says when Sunny cannot send another day', function (): void {
+it('says when SunnyHome cannot send another day', function (): void {
     Saloon::fake([GetRoutineOccurrencesRequest::class => MockResponse::make([], 500)]);
 
     Native::visit('/today')

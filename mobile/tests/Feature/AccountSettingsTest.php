@@ -88,7 +88,7 @@ it('remembers the name and email from logging in', function (): void {
     fakeSecureStorage();
     Saloon::fake([CreateTokenRequest::class => MockResponse::make([...sunnyUser(['email_verified_at' => null]), 'onboarded_at' => '2026-11-01T00:00:00.000000Z', 'token' => 'new-token'])]);
 
-    app(SunnyAuth::class)->login('andy@swick.family', 'secret', 'Sunny Mobile');
+    app(SunnyAuth::class)->login('andy@swick.family', 'secret', 'SunnyHome Mobile');
 
     expect(app(SunnyStore::class)->profile())->toBe(['name' => 'Andy Swick', 'email' => 'andy@swick.family', 'verified' => false, 'newsletter' => false]);
 });
@@ -125,7 +125,7 @@ it('changes the name', function (): void {
     expect(app(SunnyStore::class)->profile()['name'])->toBe('Andy S.');
 });
 
-it('marks a new email as not verified, says Sunny sent a link, and sends another when asked', function (): void {
+it('marks a new email as not verified, says SunnyHome sent a link, and sends another when asked', function (): void {
     rememberAndy();
     Saloon::fake([
         GetUserRequest::class => MockResponse::make(['data' => sunnyUser()]),
@@ -165,7 +165,7 @@ it('keeps the verification card on the saved email while a different one is bein
         ->assertDontSee('andy@swickhome.com. Tap');
 });
 
-it('hides the verification card once Sunny says the email is verified', function (): void {
+it('hides the verification card once SunnyHome says the email is verified', function (): void {
     rememberAndy(verified: false);
     Saloon::fake([
         GetUserRequest::class => MockResponse::make(['data' => sunnyUser(['email_verified_at' => null])]),
@@ -181,7 +181,7 @@ it('hides the verification card once Sunny says the email is verified', function
     expect(app(SunnyStore::class)->profile()['verified'])->toBeTrue();
 });
 
-it('shows the latest verification state from Sunny when the screen opens', function (): void {
+it('shows the latest verification state from SunnyHome when the screen opens', function (): void {
     rememberAndy(verified: false);
     Saloon::fake([GetUserRequest::class => MockResponse::make(['data' => sunnyUser()])]);
 
@@ -190,7 +190,7 @@ it('shows the latest verification state from Sunny when the screen opens', funct
         ->assertDontSee('Not verified');
 });
 
-it('shows Sunny’s validation errors under the field', function (): void {
+it('shows SunnyHome’s validation errors under the field', function (): void {
     rememberAndy();
     Saloon::fake([
         GetUserRequest::class => MockResponse::make(['data' => sunnyUser()]),
@@ -206,7 +206,7 @@ it('shows Sunny’s validation errors under the field', function (): void {
     expect(app(SunnyStore::class)->profile()['email'])->toBe('andy@swick.family');
 });
 
-it('checks the name and email before contacting Sunny', function (): void {
+it('checks the name and email before contacting SunnyHome', function (): void {
     rememberAndy();
     Saloon::fake([GetUserRequest::class => MockResponse::make(['data' => sunnyUser()])]);
 
@@ -325,7 +325,7 @@ it('shows a wrong current password under that field', function (): void {
         ->assertNoNavigation();
 });
 
-it('checks the new passwords match before contacting Sunny', function (): void {
+it('checks the new passwords match before contacting SunnyHome', function (): void {
     Saloon::fake([UpdatePasswordRequest::class => MockResponse::make([], 204)]);
 
     Native::visit('/preferences/password')

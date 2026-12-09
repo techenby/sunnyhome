@@ -52,7 +52,7 @@ it('keeps a downloaded thumbnail on the phone and shows it in lists', function (
     expect(Native::visit('/dashboard')->get('recentItems')[0]['photo'])->toBe($itemThumb);
 });
 
-it('does not download a thumbnail again when Sunny signs a new URL for the same photo', function (): void {
+it('does not download a thumbnail again when SunnyHome signs a new URL for the same photo', function (): void {
     Http::fake(['cdn.sunny.example/*' => Http::response('thumb-bytes')]);
     ($this->sync)('https://cdn.sunny.example/thumbs/kitchen-a1.jpg?signature=one');
 
@@ -95,7 +95,7 @@ it('falls back to the full photo and retries when a thumbnail fails to download'
     Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'signature=two'));
 });
 
-it('shows a newly chosen photo until Sunny has made its thumbnail', function (): void {
+it('shows a newly chosen photo until SunnyHome has made its thumbnail', function (): void {
     Http::fake(['cdn.sunny.example/*' => Http::response('thumb-bytes')]);
     ($this->sync)('https://cdn.sunny.example/thumbs/kitchen-a1.jpg?signature=one');
 

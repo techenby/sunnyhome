@@ -150,7 +150,7 @@ it('downloads routines and their steps, leaving out deleted ones', function (): 
     Native::visit('/routines')->assertSee('Laundry')->assertDontSee('Get ready');
 });
 
-it('keeps routines and steps that have not reached Sunny through a download', function (): void {
+it('keeps routines and steps that have not reached SunnyHome through a download', function (): void {
     Saloon::fake([SyncRequest::class => MockResponse::make(routineSnapshot([], []))]);
     $outbox = app(SunnyOutbox::class);
     $routine = $outbox->queue(SyncedKind::Routines, 1, ['name' => 'Gym', 'time_of_day' => 'morning', 'frequency' => 'daily', 'weekdays' => null, 'day_of_month' => null, 'is_active' => true]);
@@ -202,7 +202,7 @@ it('keeps a step order queued offline, the latest order replacing an earlier one
     expect(PendingWrite::sole()->only('resource', 'record_id', 'payload', 'error'))->toBe(['resource' => 'routines', 'record_id' => 1, 'payload' => ['step_order' => [12, 13, 11]], 'error' => null]);
 });
 
-it('waits for a new step to reach Sunny before sending an order that includes it', function (): void {
+it('waits for a new step to reach SunnyHome before sending an order that includes it', function (): void {
     $sent = [];
     fakeRoutineSaves($sent);
     $outbox = app(SunnyOutbox::class);

@@ -1,5 +1,5 @@
 ---
-id: 2f65b9e8-5121-4c58-9aac-cd29869085fe
+id: df2c2438-b3c8-4e7a-8b45-9b0fa24e9568
 blueprint: doc
 title: 'Set up a kiosk'
 description: 'Pair a tablet or spare screen with your household, and see how it stays up to date.'

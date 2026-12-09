@@ -1,5 +1,5 @@
 ---
-id: 3ebba3e6-585d-47d7-8f04-3a99ed17e4f8
+id: 01cf4b67-9f03-4197-997b-fd9cf9c7b49f
 blueprint: doc
 title: Kiosk
 description: "Put your household's calendar, routines, lists, and weather on a tablet or screen everyone can see."
@@ -18,23 +18,23 @@ content:
   -
     type: set
     attrs:
-      id: fu1QrMjB
+      id: C4FhvZB1
       values:
         type: cards
         cards:
           -
-            id: EiaaJIDb
+            id: 1uDQU5ud
             page:
-              - 2f65b9e8-5121-4c58-9aac-cd29869085fe
+              - df2c2438-b3c8-4e7a-8b45-9b0fa24e9568
             description: 'Pair a screen with a QR code, and what to do if it stops updating.'
           -
-            id: SX3OtQmv
+            id: Z4crY0GR
             page:
-              - 7ca82ee0-5e2b-4f64-b277-71a877c0953f
+              - 4ea17077-eb58-4bd5-b3af-ae8f4eefd910
             description: 'Choose the calendar view, weather, screensaver, and night mode.'
           -
-            id: Rp8z1x9T
+            id: nJ9eTIbw
             page:
-              - a71422a5-1e9d-4070-b898-bfa2291bcea7
+              - e295a446-5ff8-41d4-9239-86496b8063b7
             description: 'Show your Proton, Google, or other calendars. SunnyHome only reads them.'
 ---

@@ -60,7 +60,7 @@ function fakeSunnyPhotoServer(int $itemId, array &$sent): void
     ]);
 }
 
-it('keeps the photos Sunny sends with each item, in order', function (): void {
+it('keeps the photos SunnyHome sends with each item, in order', function (): void {
     app(SunnyStore::class)->saveRecord(SyncedKind::Items, sunnyItemWithPhotos(3, [sunnyPhoto(502, 3, 1), sunnyPhoto(501, 3, 0)]));
 
     expect(Item::find(3)->photos->pluck('id')->all())->toBe([501, 502])
@@ -106,7 +106,7 @@ it('offers to add a photo when an item has none', function (): void {
         ->assertSee('Add a photo');
 });
 
-it('creates an item with its photos and uploads them once Sunny has the item', function (): void {
+it('creates an item with its photos and uploads them once SunnyHome has the item', function (): void {
     $files = [UploadedFile::fake()->image('front.jpg'), UploadedFile::fake()->image('back.jpg')];
     [$front, $back] = array_map(fn (UploadedFile $file): string => $file->getPathname(), $files);
     Saloon::fake([SaveRecordRequest::class => MockResponse::make([], 500)]);
@@ -190,7 +190,7 @@ it('only sends a new order when it changed', function (): void {
         ->and(PendingWrite::query()->where('resource', 'item_photos')->pluck('deletes')->sort()->values()->all())->toBe([false, true]);
 });
 
-it('holds back a new order until the photos in it are uploaded, and drops ones Sunny refused', function (): void {
+it('holds back a new order until the photos in it are uploaded, and drops ones SunnyHome refused', function (): void {
     app(SunnyStore::class)->saveRecord(SyncedKind::Items, sunnyItemWithPhotos(3, [sunnyPhoto(501, 3, 0)]));
     $outbox = app(SunnyOutbox::class);
     $file = UploadedFile::fake()->image('huge.jpg');

@@ -219,7 +219,7 @@ it('shows the turned-off state when the link stops working before saving', funct
         ->assertSee('This recipe isn’t shared anymore');
 });
 
-it('explains when Sunny refuses to save', function (): void {
+it('explains when SunnyHome refuses to save', function (): void {
     seedSunnyData();
     Saloon::fake([
         GetSharedRecipeRequest::class => MockResponse::make(['data' => sharedRecipePayload()]),

@@ -1,5 +1,5 @@
 ---
-id: 1b4545bb-b465-4712-b7c6-dc3c01faa476
+id: cc63d169-843e-4440-8d8b-6aeb253493b0
 blueprint: doc
 title: 'Getting started'
 description: 'Create your account, set up your home, and find your way around SunnyHome.'

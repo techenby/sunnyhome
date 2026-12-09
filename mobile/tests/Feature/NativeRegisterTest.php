@@ -73,7 +73,7 @@ it('creates the account, signs in and asks the new account to verify its email b
         'email' => 'alex@example.com',
         'password' => 'Correct-Horse-9!',
         'password_confirmation' => 'Correct-Horse-9!',
-        'device_name' => 'Sunny Mobile',
+        'device_name' => 'SunnyHome Mobile',
         'newsletter' => false,
     ]);
     Native::fakeBridge()->assertCalled('SecureStorage.Set', fn (array $params): bool => $params['value'] === 'new-token');
@@ -165,7 +165,7 @@ it('goes back to log in with the email when it came from there', function (): vo
         ->assertSet('email', 'alex@example.com');
 });
 
-it('checks the form before contacting Sunny', function (): void {
+it('checks the form before contacting SunnyHome', function (): void {
     Saloon::fake([RegisterRequest::class => MockResponse::make(registeredUser(), 201)]);
 
     Native::visit('/register')
@@ -206,7 +206,7 @@ it('keeps what was typed when offline and tries again', function (): void {
         ->assertReplacedStackWith('/');
 });
 
-it('does not contact Sunny when the phone knows it is offline', function (): void {
+it('does not contact SunnyHome when the phone knows it is offline', function (): void {
     Native::fakeBridge()->respondTo('Network.Status', ['connected' => false]);
     Saloon::fake([RegisterRequest::class => MockResponse::make(registeredUser(), 201)]);
 

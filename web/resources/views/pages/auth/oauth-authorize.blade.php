@@ -1,8 +1,8 @@
 <x-layouts::auth>
     <div class="flex flex-col gap-6">
         <x-auth-header
-            :title="__('Connect :client to Sunny', ['client' => $client->name])"
-            :description="__('This app is asking to use Sunny on your behalf.')"
+            :title="__('Connect :client to SunnyHome', ['client' => $client->name])"
+            :description="__('This app is asking to use SunnyHome on your behalf.')"
         />
 
         <flux:callout icon="information-circle">

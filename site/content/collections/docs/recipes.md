@@ -1,5 +1,5 @@
 ---
-id: be9094b4-7984-4cb4-a6ae-00d82dca6077
+id: 41b64a75-8a2c-4700-afe0-8386fa09878f
 blueprint: doc
 title: Recipes
 description: 'Keep a family cookbook, import recipes from websites, cook with timers and scaled servings, and share recipes by link.'
@@ -271,7 +271,7 @@ content:
   -
     type: set
     attrs:
-      id: A8bua1dD
+      id: naux3qNR
       values:
         type: callout
         kind: important
@@ -416,7 +416,7 @@ content:
     content:
       -
         type: text
-        text: 'Mobile App'
+        text: 'Mobile app'
   -
     type: bulletList
     content:
@@ -718,7 +718,7 @@ content:
   -
     type: set
     attrs:
-      id: PeXLHekH
+      id: w5sAeIDZ
       values:
         type: callout
         kind: warning

@@ -67,12 +67,12 @@ use Laravel\Mcp\Server\Prompt;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\ToolSearch;
 
-#[Name('Sunny')]
+#[Name('SunnyHome')]
 #[Icon('icon.svg', mimeType: 'image/svg+xml', sizes: ['any'])]
 #[Icon('icon.png', mimeType: 'image/png', sizes: ['256x256'])]
 #[Version('1.0.0')]
 #[Instructions(<<<'MARKDOWN'
-    Sunny is a family dashboard for managing recipes, home inventory, calendars,
+    SunnyHome is a family dashboard for managing recipes, home inventory, calendars,
     lists, and routines.
 
     Finding tools: the everyday tools are listed directly. Everything else (editing
@@ -82,7 +82,7 @@ use Laravel\Mcp\Server\Tools\ToolSearch;
 
     Teams: every tool acts on the authenticated user's current team. Use `list-teams`
     to see the user's teams and `switch-team` to change the current team; switching
-    also changes the current team in the user's Sunny web app. Only the move/copy
+    also changes the current team in the user's SunnyHome web app. Only the move/copy
     tools write to another team, and only to teams the user belongs to.
 
     Recipes: `ingredients` and `instructions` are stored as ordered rows. Pass plain text

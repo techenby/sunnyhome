@@ -26,7 +26,7 @@ it('opens the item on a scanned label once the scanner has closed', function (st
     'contents page' => 'https://sunny.example/family/inventory?parentId=7',
 ]);
 
-it('rejects codes that are not Sunny labels', function (string $code) {
+it('rejects codes that are not SunnyHome labels', function (string $code) {
     Native::visit('/inventory')
         ->emitNative(CodeScanned::class, ['data' => $code, 'format' => 'qr', 'id' => 'item-code'])
         ->assertNoNavigation()
@@ -34,7 +34,7 @@ it('rejects codes that are not Sunny labels', function (string $code) {
 })->with([
     'another site' => 'https://example.com/i/7',
     'a lookalike host' => 'https://sunny.example.evil.com/i/7',
-    'another Sunny page' => 'https://sunny.example/family/recipes/7',
+    'another SunnyHome page' => 'https://sunny.example/family/recipes/7',
     'plain text' => 'hello',
 ]);
 

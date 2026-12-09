@@ -108,7 +108,7 @@ class OpenItemLink extends Component
     }
 
     /**
-     * The app path for a scanned Sunny item URL, or null when it isn't one.
+     * The app path for a scanned SunnyHome item URL, or null when it isn't one.
      */
     public static function pathFor(string $url): ?string
     {

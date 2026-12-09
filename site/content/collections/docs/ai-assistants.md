@@ -1,5 +1,5 @@
 ---
-id: a5f95b2e-d213-44f5-ac9b-46cb3bee5d50
+id: 02561bc7-4884-4d00-8d99-1da130f4dffa
 blueprint: doc
 title: 'Connect an AI assistant'
 description: 'Let Claude, ChatGPT, or another AI assistant look things up and make changes in SunnyHome for you.'
@@ -188,7 +188,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ": plans meals around your calendar using your recipes, then builds a shopping list for the ingredients once you've approved the plan."
+                text: ": plans dinners for the next week (or up to 14 days) around your calendar, using your recipes. Once you confirm the plan, it adds the ingredients to your shopping list, or starts one if you don't have one."
       -
         type: listItem
         content:

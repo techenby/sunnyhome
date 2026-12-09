@@ -1,5 +1,5 @@
 ---
-id: 1b7fa346-09ab-40fd-b8c2-4922b22b5777
+id: 15599fcd-cc61-4764-9330-47e56120c5f9
 blueprint: doc
 title: 'Account and security'
 description: 'Change your name, email, or password, add two-factor authentication or a passkey, pick a theme, or delete your account.'
@@ -167,7 +167,7 @@ content:
   -
     type: set
     attrs:
-      id: RdDg3VFf
+      id: zlx8v56k
       values:
         type: callout
         kind: important
@@ -285,7 +285,7 @@ content:
   -
     type: set
     attrs:
-      id: m7WMvyBt
+      id: 2TOeU9sc
       values:
         type: callout
         kind: tip
@@ -606,7 +606,7 @@ content:
   -
     type: set
     attrs:
-      id: LYyOaCHL
+      id: JBBe0G6A
       values:
         type: callout
         kind: warning
@@ -638,7 +638,7 @@ content:
   -
     type: set
     attrs:
-      id: cIxtZIcm
+      id: sRMPbrUY
       values:
         type: callout
         kind: danger

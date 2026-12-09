@@ -26,7 +26,7 @@ class SunnyWrites
     ) {}
 
     /**
-     * Send every queued change Sunny hasn't refused. A new item waits until the item or list it's inside has been created.
+     * Send every queued change SunnyHome hasn't refused. A new item waits until the item or list it's inside has been created.
      * Pass the token when pushing off the UI thread, where secure storage is not available.
      */
     public function push(#[\SensitiveParameter] ?string $token = null): void
@@ -143,7 +143,7 @@ class SunnyWrites
 
         if (! is_array($record) || ! is_int($record['id'] ?? null) || $record['id'] <= 0
             || ($record[$ownerKey] ?? null) !== $ownerId || (! $write->isCreate() && $record['id'] !== $write->record_id)) {
-            report(new UnexpectedValueException('Sunny returned an invalid saved record.'));
+            report(new UnexpectedValueException('SunnyHome returned an invalid saved record.'));
             $write->update(['error' => 'The server didn’t confirm this change. Edit it to try again.']);
 
             return;
@@ -258,7 +258,7 @@ class SunnyWrites
     }
 
     /**
-     * Why Sunny refused a change for good, or null when it's worth sending again later.
+     * Why SunnyHome refused a change for good, or null when it's worth sending again later.
      */
     private function rejectionMessage(RequestException $exception): ?string
     {

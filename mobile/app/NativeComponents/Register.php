@@ -72,7 +72,7 @@ class Register extends Component
         $passwordConfirmation = $this->passwordConfirmation;
         $newsletter = $this->newsletter;
 
-        $this->async(static fn (): array => app(SunnyAuth::class)->register($name, $email, $password, $passwordConfirmation, 'Sunny Mobile', $newsletter))
+        $this->async(static fn (): array => app(SunnyAuth::class)->register($name, $email, $password, $passwordConfirmation, 'SunnyHome Mobile', $newsletter))
             ->finished(fn (array $result) => $this->registered($result['status'] ?? 0, $result['body'] ?? []))
             ->failed(fn () => $this->registered(500, []));
     }

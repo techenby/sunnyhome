@@ -5,7 +5,7 @@ use Native\Mobile\Plugins\Plugin;
 use Native\Mobile\Plugins\PluginRegistry;
 use Vos\LiveActivities\LiveActivitiesServiceProvider;
 
-it('asks Android only for the permissions Sunny uses', function () {
+it('asks Android only for the permissions SunnyHome uses', function () {
     expect(app(PluginRegistry::class)->androidPermissions())->toEqualCanonicalizing([
         'android.permission.CAMERA',
         'android.permission.POST_NOTIFICATIONS',
@@ -24,7 +24,7 @@ it('adds no Android foreground services', function () {
     expect($services)->toBeEmpty();
 });
 
-it('asks iOS only for the permissions Sunny uses', function () {
+it('asks iOS only for the permissions SunnyHome uses', function () {
     expect(array_keys(app(PluginRegistry::class)->iosInfoPlist()))->toEqualCanonicalizing([
         'NSCameraUsageDescription',
         'NSPhotoLibraryUsageDescription',
@@ -32,7 +32,7 @@ it('asks iOS only for the permissions Sunny uses', function () {
     ]);
 });
 
-it('declares the data Sunny collects in the iOS privacy manifest', function () {
+it('declares the data SunnyHome collects in the iOS privacy manifest', function () {
     $manifest = simplexml_load_file(base_path('vendor/nativephp/mobile/resources/xcode/NativePHP/PrivacyInfo.xcprivacy'));
 
     $linked = collect($manifest->xpath('//key[.="NSPrivacyCollectedDataTypes"]/following-sibling::array[1]/dict'))

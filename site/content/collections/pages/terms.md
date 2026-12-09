@@ -44,7 +44,7 @@ You can delete your account at any time from your profile settings or the mobile
 
 ## Disclaimers
 
-SunnyHome is provided "as is" and "as available", without warranties of any kind. Please keep your own copies of anything important. To the fullest extent allowed by law, TechEnby is not liable for any indirect, incidental, or consequential damages, or for any loss of data, arising from your use of Sunny Home.
+SunnyHome is provided "as is" and "as available", without warranties of any kind. Please keep your own copies of anything important. To the fullest extent allowed by law, TechEnby is not liable for any indirect, incidental, or consequential damages, or for any loss of data, arising from your use of SunnyHome.
 
 ## Contact
 

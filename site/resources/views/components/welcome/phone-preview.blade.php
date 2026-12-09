@@ -20,7 +20,7 @@
 ]) }}>
     <div class="overflow-hidden rounded-[calc(var(--radius)-var(--padding))]">
         <x-welcome.screen width="390" height="844">
-            <div class="flex h-full flex-col bg-(--theme-background) font-[-apple-system,BlinkMacSystemFont,system-ui,sans-serif] text-(--theme-on-surface) [--theme-background:#FAF1EF] [--theme-on-surface-variant:#5D5350] [--theme-on-surface:#0B0808] [--theme-primary:#E85A48] [--theme-surface:#FEF9F7] dark:[--theme-background:#0C0807] dark:[--theme-on-surface-variant:#A89B98] dark:[--theme-on-surface:#FEF9F7] dark:[--theme-primary:#F87966] dark:[--theme-surface:#1A1413]">
+            <div class="flex h-full flex-col bg-(--theme-background) font-[-apple-system,BlinkMacSystemFont,system-ui,sans-serif] text-(--theme-on-surface) [--theme-background:#FAF1EF] [--theme-on-surface-variant:#5D5350] [--theme-on-surface:#0B0808] [--theme-primary:#CC3F2F] [--theme-surface:#FEF9F7] dark:[--theme-background:#0C0807] dark:[--theme-on-surface-variant:#A89B98] dark:[--theme-on-surface:#FEF9F7] dark:[--theme-primary:#F87966] dark:[--theme-surface:#1A1413]">
                 <div class="flex h-14 shrink-0 items-center justify-between px-8 pt-3 text-base font-semibold">
                     <span class="tabular-nums">9:41</span>
                     <span class="h-8 w-28 rounded-full bg-black"></span>

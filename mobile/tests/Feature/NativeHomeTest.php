@@ -8,7 +8,7 @@ beforeEach(function () {
     Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => '']);
 });
 
-it('introduces Sunny with native components', function () {
+it('introduces SunnyHome with native components', function () {
     $iconPath = public_path('images/sunny-icon.png');
 
     expect($iconPath)->toBeFile();
@@ -72,7 +72,7 @@ it('takes every color from the native-ui theme tokens', function () {
 it('uses the Sunset palette and typography', function () {
     expect(config('native-ui.theme.light'))
         ->toMatchArray([
-            'primary' => '#E85A48',
+            'primary' => '#CC3F2F',
             'surface' => '#FEF9F7',
             'background' => '#FAF1EF',
         ])

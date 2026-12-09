@@ -170,7 +170,7 @@ it('leaves no text field in the step rows, only Add a step', function () {
         ->assertElement('bare_text_input', fn (array $node): bool => ($node['ref'] ?? null) === 'routine-new-step');
 });
 
-it('folds a rename into a step that has not reached Sunny yet', function () {
+it('folds a rename into a step that has not reached SunnyHome yet', function () {
     Native::visit('/routines/2')
         ->submit('routine-new-step', 'Story')
         ->tap('routine-step--1-edit')
@@ -210,7 +210,7 @@ it('puts Rename and Delete step in each step’s menu, and renames from it', fun
     $screen->tap('routine-step-22-rename')->assertSet('editingStepId', 22);
 });
 
-it('removes a step that never reached Sunny without queueing anything', function () {
+it('removes a step that never reached SunnyHome without queueing anything', function () {
     Native::visit('/routines/2')->submit('routine-new-step', 'Story')->tap('routine-step--1-remove')->assertDontSee('Story');
 
     expect(RoutineStep::find(-1))->toBeNull()
@@ -456,7 +456,7 @@ it('starts a new routine today by default', function () {
         ->assertDontSee('It’ll show up on Today');
 });
 
-it('picks a later start date for a new routine and sends it to Sunny', function () {
+it('picks a later start date for a new routine and sends it to SunnyHome', function () {
     $this->travelTo('2026-11-16 09:00');
 
     Native::visit('/routines/create')

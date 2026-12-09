@@ -18,7 +18,7 @@ class SunnyThumbnails
     private const CONCURRENCY = 6;
 
     /**
-     * Download the thumbnails this phone doesn't have yet, so lists show photos without going back to Sunny.
+     * Download the thumbnails this phone doesn't have yet, so lists show photos without going back to SunnyHome.
      */
     public function refresh(): void
     {
@@ -77,7 +77,7 @@ class SunnyThumbnails
     }
 
     /**
-     * Sunny signs a new URL on every sync, but the file it points at only changes with the photo.
+     * SunnyHome signs a new URL on every sync, but the file it points at only changes with the photo.
      */
     public static function pathFor(string $url): string
     {

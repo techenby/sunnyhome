@@ -23,9 +23,9 @@ use Illuminate\Validation\ValidationException;
 class SunnyOutbox
 {
     /**
-     * Apply a save to the local record straight away and queue it for Sunny, folding it into any change still waiting for that record.
+     * Apply a save to the local record straight away and queue it for SunnyHome, folding it into any change still waiting for that record.
      *
-     * @return int The local record's id, negative until Sunny confirms a new record.
+     * @return int The local record's id, negative until SunnyHome confirms a new record.
      */
     public function queue(SyncedKind $kind, int $teamId, array $payload, ?int $id = null, ?string $photoPath = null): int
     {
@@ -255,7 +255,7 @@ class SunnyOutbox
     }
 
     /**
-     * Throw away a record's queued change. A record Sunny has never seen goes with it: anything inside it moves to the top level, and a list's items are dropped.
+     * Throw away a record's queued change. A record SunnyHome has never seen goes with it: anything inside it moves to the top level, and a list's items are dropped.
      */
     public function discard(SyncedKind|string $kind, int $id): void
     {
@@ -280,7 +280,7 @@ class SunnyOutbox
     }
 
     /**
-     * Point a new record, its children, and anything queued for them at the id Sunny assigned it.
+     * Point a new record, its children, and anything queued for them at the id SunnyHome assigned it.
      */
     public function adoptServerId(SyncedKind $kind, int $localId, int $serverId): void
     {
@@ -313,7 +313,7 @@ class SunnyOutbox
     }
 
     /**
-     * @return array{error: string|null}|null Null when nothing is waiting to reach Sunny.
+     * @return array{error: string|null}|null Null when nothing is waiting to reach SunnyHome.
      */
     public function status(SyncedKind $kind, int $id): ?array
     {

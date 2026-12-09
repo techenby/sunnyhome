@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
-#[Description('Switch your current team. Every other Sunny tool acts on the current team, so call this before working with another household\'s data. Warning: the current team is shared with the Sunny web app, so this also changes the team you see there. Use the list-teams tool to find team ids.')]
+#[Description('Switch your current team. Every other SunnyHome tool acts on the current team, so call this before working with another household\'s data. Warning: the current team is shared with the SunnyHome web app, so this also changes the team you see there. Use the list-teams tool to find team ids.')]
 class SwitchTeam extends Tool
 {
     use FormatsTeams;

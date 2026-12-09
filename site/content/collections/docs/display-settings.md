@@ -1,5 +1,5 @@
 ---
-id: 7ca82ee0-5e2b-4f64-b277-71a877c0953f
+id: 4ea17077-eb58-4bd5-b3af-ae8f4eefd910
 blueprint: doc
 title: 'Display settings and features'
 description: 'Change how the kiosk looks and behaves, from the calendar view and weather to the screensaver and night mode.'
@@ -551,7 +551,7 @@ content:
   -
     type: set
     attrs:
-      id: o0t6qga9
+      id: uWB0bGWY
       values:
         type: callout
         kind: note
@@ -864,7 +864,7 @@ content:
   -
     type: set
     attrs:
-      id: XiOboeSJ
+      id: g0WiVV22
       values:
         type: callout
         kind: note

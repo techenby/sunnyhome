@@ -1,5 +1,5 @@
 ---
-id: 536b2d92-4bac-4142-815f-0d456c70ccb7
+id: 3e9bc911-e5e8-4ffb-a104-fc3f5b7e30a5
 blueprint: doc
 title: Inventory
 description: 'Keep track of where things are in your home, with photos, extra details, and QR labels.'
@@ -302,7 +302,7 @@ content:
   -
     type: set
     attrs:
-      id: 1tgvJFFu
+      id: lNCqZzZI
       values:
         type: callout
         kind: tip
@@ -532,7 +532,7 @@ content:
     content:
       -
         type: text
-        text: 'Mobile App'
+        text: 'Mobile app'
   -
     type: bulletList
     content:
@@ -832,7 +832,7 @@ content:
   -
     type: set
     attrs:
-      id: od0zBpNO
+      id: qW0XKicR
       values:
         type: callout
         kind: warning

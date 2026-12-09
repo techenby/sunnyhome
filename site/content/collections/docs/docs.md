@@ -1,5 +1,5 @@
 ---
-id: b5587bc8-792b-4d5f-bcee-4e4514636597
+id: a66e9790-fdb5-4cff-9c9e-6fa2ae9b1149
 blueprint: doc
 title: 'SunnyHome docs'
 description: 'How to use SunnyHome to share routines, lists, recipes, calendars, and the things you own with your household, on the web, on your phone, and on a kiosk.'
@@ -19,39 +19,39 @@ content:
   -
     type: set
     attrs:
-      id: VbgZV4im
+      id: x0fC3HsS
       values:
         type: cards
         cards:
           -
-            id: yECWPgmk
+            id: 2f3YmNiw
             page:
-              - 1b4545bb-b465-4712-b7c6-dc3c01faa476
+              - cc63d169-843e-4440-8d8b-6aeb253493b0
             description: 'Create your account, set up your home, and find your way around.'
           -
-            id: 4WKqA83q
+            id: 3JIEZUGi
             page:
-              - d8f96655-bb3c-4751-aca4-46c2a74f51e0
+              - 389bdcc4-a407-4346-bb97-29a7a1af196f
             description: 'Checklists that come back every day, week, or month.'
           -
-            id: YnLzsBOh
+            id: h1kMo4Jd
             page:
-              - 42ca0408-86d0-42cb-91fe-b94e8aa4ed00
+              - 0962ea95-f2e5-4885-8955-1d3ab4d466fe
             description: 'Shared to-do, shopping, and wish lists.'
           -
-            id: T6V3jPuK
+            id: 8btInpwy
             page:
-              - be9094b4-7984-4cb4-a6ae-00d82dca6077
+              - 41b64a75-8a2c-4700-afe0-8386fa09878f
             description: 'Save recipes, cook with timers, and share them.'
           -
-            id: hPPKnN3y
+            id: hYWkWLrc
             page:
-              - 536b2d92-4bac-4142-815f-0d456c70ccb7
+              - 3e9bc911-e5e8-4ffb-a104-fc3f5b7e30a5
             description: 'Keep track of where everything is, with photos and QR labels.'
           -
-            id: mWZpcKYB
+            id: rFFh9ahj
             page:
-              - fd62f3d5-d5e6-4f8e-ab82-aa22a347c5dd
+              - 1626b8ad-e3be-41a9-9ae0-a552ae56af81
             description: 'Invite your household and choose who can do what.'
   -
     type: heading
@@ -64,29 +64,29 @@ content:
   -
     type: set
     attrs:
-      id: FLuw6mET
+      id: nPXt6dXf
       values:
         type: cards
         cards:
           -
-            id: gFgKKRlO
+            id: Os2RZ55F
             page:
-              - f5aef602-3a71-4095-acd3-dc552e24d135
+              - 27267469-0e3c-4ed0-af44-b5687654419b
             description: 'Use SunnyHome on your phone, even without a connection.'
           -
-            id: rV2ZOit9
+            id: xyvPxVeq
             page:
-              - 2f65b9e8-5121-4c58-9aac-cd29869085fe
+              - df2c2438-b3c8-4e7a-8b45-9b0fa24e9568
             description: 'Pair a tablet or screen for the wall or the counter.'
           -
-            id: KeyhBSa4
+            id: HvuO0gaU
             page:
-              - 7ca82ee0-5e2b-4f64-b277-71a877c0953f
+              - 4ea17077-eb58-4bd5-b3af-ae8f4eefd910
             description: 'Choose the calendar view, weather, screensaver, and night mode.'
           -
-            id: gSpjvbqz
+            id: haqilraj
             page:
-              - a71422a5-1e9d-4070-b898-bfa2291bcea7
+              - e295a446-5ff8-41d4-9239-86496b8063b7
             description: 'Show your Proton, Google, or other calendars.'
   -
     type: heading
@@ -99,24 +99,24 @@ content:
   -
     type: set
     attrs:
-      id: d6QgnSWR
+      id: HJvqCyNT
       values:
         type: cards
         cards:
           -
-            id: Yf6OX4ch
+            id: gNmCtFyf
             page:
-              - 1b7fa346-09ab-40fd-b8c2-4922b22b5777
+              - 15599fcd-cc61-4764-9330-47e56120c5f9
             description: 'Your profile, password, two-factor, passkeys, and deleting your account.'
           -
-            id: Sf4Xi7hk
+            id: H49zvzMK
             page:
-              - a5f95b2e-d213-44f5-ac9b-46cb3bee5d50
+              - 02561bc7-4884-4d00-8d99-1da130f4dffa
             description: 'Let Claude, ChatGPT, or another assistant help with your household.'
           -
-            id: pQuA2Bl2
+            id: cTUkJ0Rr
             page:
-              - 44a2e7b7-c0a0-47ff-98b4-fde4d0404592
+              - 863aa2af-714e-4a25-9de3-ff98a1af7ed4
             description: 'Run your own copy of SunnyHome on Laravel Cloud.'
   -
     type: heading

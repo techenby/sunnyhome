@@ -43,7 +43,7 @@ class SunnyAuth
 
         $challenge = $response->json('challenge');
 
-        throw_unless(is_string($challenge) && $challenge !== '', UnexpectedValueException::class, 'Sunny did not return a valid two-factor challenge.');
+        throw_unless(is_string($challenge) && $challenge !== '', UnexpectedValueException::class, 'SunnyHome did not return a valid two-factor challenge.');
 
         return $challenge;
     }
@@ -91,7 +91,7 @@ class SunnyAuth
     {
         $token ??= $this->tokens->get();
 
-        throw_if($token === null || $token === '', AuthenticationException::class, 'Sign in to Sunny first.');
+        throw_if($token === null || $token === '', AuthenticationException::class, 'Sign in to SunnyHome first.');
 
         return (clone $this->connector)->authenticate(new TokenAuthenticator($token));
     }
@@ -153,7 +153,7 @@ class SunnyAuth
     {
         $token = $body['token'] ?? null;
 
-        throw_unless(is_string($token) && trim($token) !== '', UnexpectedValueException::class, 'Sunny did not return a valid authentication token.');
+        throw_unless(is_string($token) && trim($token) !== '', UnexpectedValueException::class, 'SunnyHome did not return a valid authentication token.');
 
         if ($clearLocalData) {
             $userId = $body['id'] ?? null;

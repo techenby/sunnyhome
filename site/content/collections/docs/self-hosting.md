@@ -1,5 +1,5 @@
 ---
-id: 44a2e7b7-c0a0-47ff-98b4-fde4d0404592
+id: 863aa2af-714e-4a25-9de3-ff98a1af7ed4
 blueprint: doc
 title: 'Host your own SunnyHome'
 description: "Run your own copy of SunnyHome on Laravel Cloud, so your household's data lives on a server you control."

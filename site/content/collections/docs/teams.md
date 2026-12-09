@@ -1,5 +1,5 @@
 ---
-id: fd62f3d5-d5e6-4f8e-ab82-aa22a347c5dd
+id: 1626b8ad-e3be-41a9-9ae0-a552ae56af81
 blueprint: doc
 title: 'Teams and households'
 description: "Keep each household's things separate, invite people, choose what they can do, download a copy, and leave or delete a team."
@@ -730,7 +730,7 @@ content:
   -
     type: set
     attrs:
-      id: dSgaio2k
+      id: MEdW9jRh
       values:
         type: callout
         kind: danger

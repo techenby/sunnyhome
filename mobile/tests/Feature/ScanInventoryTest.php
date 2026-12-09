@@ -394,7 +394,7 @@ it('forgets drafts when a different account signs in', function () {
         ->and($photo)->not->toBeFile();
 });
 
-it('adds every item to Sunny under the chosen place with its details and photo', function () {
+it('adds every item to SunnyHome under the chosen place with its details and photo', function () {
     $nextId = 100;
     Saloon::fake([SaveRecordRequest::class => function (PendingRequest $request) use (&$nextId): MockResponse {
         return MockResponse::make(['data' => [
@@ -466,7 +466,7 @@ it('still adds an item whose photo has since been cleared from the phone', funct
     ]);
 });
 
-it('adds every item and flags the one Sunny refuses', function () {
+it('adds every item and flags the one SunnyHome refuses', function () {
     $responses = [
         MockResponse::make(['data' => ['id' => 100, 'team_id' => 1, 'parent_id' => null, 'type' => 'item', 'name' => 'Hammer', 'metadata' => null]], 201),
         MockResponse::make([], 403),

@@ -76,7 +76,7 @@ it('stays on preferences when logging out is cancelled', function () {
         ->assertNoNavigation();
 });
 
-it('opens the privacy policy and terms on the Sunny website', function (string $ref, string $path) {
+it('opens the privacy policy and terms on the SunnyHome website', function (string $ref, string $path) {
     $bridge = Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => ''])->respondTo('Browser.OpenInApp', ['success' => true]);
 
     Native::visit('/preferences')->tap($ref)->assertNoNavigation();

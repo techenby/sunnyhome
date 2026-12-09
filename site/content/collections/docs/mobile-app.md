@@ -1,5 +1,5 @@
 ---
-id: f5aef602-3a71-4095-acd3-dc552e24d135
+id: 27267469-0e3c-4ed0-af44-b5687654419b
 blueprint: doc
 title: 'Mobile app'
 description: "Keep your household's lists, routines, recipes, and inventory on your phone, even when you're offline."

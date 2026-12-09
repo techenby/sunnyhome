@@ -72,7 +72,7 @@ class SunnyTeams
     {
         $invitations = $this->auth->authenticatedConnector($token)->send(new GetTeamInvitationsRequest($team->slug))->json('data');
 
-        throw_unless(is_array($invitations) && array_is_list($invitations), UnexpectedValueException::class, 'Sunny did not return the team’s invitations.');
+        throw_unless(is_array($invitations) && array_is_list($invitations), UnexpectedValueException::class, 'SunnyHome did not return the team’s invitations.');
 
         $team->update(['invitations' => $invitations, 'invitations_fetched_at' => now()]);
 
@@ -103,7 +103,7 @@ class SunnyTeams
     {
         $invitations = $this->auth->authenticatedConnector($token)->send(new GetInvitationsRequest)->json('data');
 
-        throw_unless(is_array($invitations) && array_is_list($invitations), UnexpectedValueException::class, 'Sunny did not return your invitations.');
+        throw_unless(is_array($invitations) && array_is_list($invitations), UnexpectedValueException::class, 'SunnyHome did not return your invitations.');
 
         DB::transaction(function () use ($invitations): void {
             Invitation::query()->where('server', SunnyStore::server())->delete();
@@ -144,7 +144,7 @@ class SunnyTeams
 
     private function saveTeam(mixed $team): Team
     {
-        throw_unless(is_array($team) && is_int($team['id'] ?? null) && is_string($team['name'] ?? null), UnexpectedValueException::class, 'Sunny did not return the team.');
+        throw_unless(is_array($team) && is_int($team['id'] ?? null) && is_string($team['name'] ?? null), UnexpectedValueException::class, 'SunnyHome did not return the team.');
 
         return $this->store->saveTeam($team);
     }

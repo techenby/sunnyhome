@@ -1,5 +1,5 @@
 ---
-id: a71422a5-1e9d-4070-b898-bfa2291bcea7
+id: e295a446-5ff8-41d4-9239-86496b8063b7
 blueprint: doc
 title: 'Calendar feeds'
 description: 'Show events from Proton Calendar, Google Calendar, or any other iCal calendar on the kiosk, the Dashboard, and the mobile app.'
@@ -43,7 +43,7 @@ content:
   -
     type: set
     attrs:
-      id: Ma0fVmgq
+      id: 1sGYeB7f
       values:
         type: callout
         kind: warning
@@ -219,7 +219,7 @@ content:
   -
     type: set
     attrs:
-      id: HgFZGs0P
+      id: YvYaQd3j
       values:
         type: callout
         kind: tip
@@ -578,7 +578,7 @@ content:
   -
     type: set
     attrs:
-      id: lkx3aV6r
+      id: 0M6LqGUa
       values:
         type: callout
         kind: tip

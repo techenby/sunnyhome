@@ -68,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
             ->favicon('/favicons/favicon.svg', type: ImageType::Svg)
             ->link('shortcut icon', '/favicons/favicon.ico')
             ->appleTouchIcon('/favicons/apple-touch-icon.png', sizes: '180x180')
-            ->appleWebAppTitle('Sunny')
+            ->appleWebAppTitle('SunnyHome')
             ->manifest('/favicons/site.webmanifest'));
     }
 

@@ -42,7 +42,7 @@ it('deletes the account, forgets everything on the phone and returns to the welc
         ->and(app(SunnyStore::class)->lastSyncedAt())->toBeNull();
 });
 
-it('asks for the password before contacting Sunny', function (): void {
+it('asks for the password before contacting SunnyHome', function (): void {
     Saloon::fake([DeleteAccountRequest::class => MockResponse::make([], 204)]);
 
     Native::visit('/preferences/delete-account')
@@ -53,7 +53,7 @@ it('asks for the password before contacting Sunny', function (): void {
     Saloon::assertNothingSent();
 });
 
-it('keeps the account and its data when Sunny refuses', function (int $status, array $body, string $message): void {
+it('keeps the account and its data when SunnyHome refuses', function (int $status, array $body, string $message): void {
     Saloon::fake([DeleteAccountRequest::class => MockResponse::make($body, $status)]);
 
     Native::visit('/preferences/delete-account')

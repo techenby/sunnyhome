@@ -65,7 +65,7 @@ class Login extends Component
             if ($this->twoFactor) {
                 $auth->verifyTwoFactor($this->challenge, $this->code, $this->useRecoveryCode);
             } else {
-                $challenge = $auth->login($this->email, $this->password, 'Sunny Mobile');
+                $challenge = $auth->login($this->email, $this->password, 'SunnyHome Mobile');
 
                 if ($challenge !== null) {
                     $this->challenge = $challenge;

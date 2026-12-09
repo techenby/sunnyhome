@@ -1,4 +1,4 @@
-# Sunny
+# SunnyHome
 
 **PHP:** 8.4
 **Laravel:** 13
@@ -36,7 +36,7 @@
 
 ## Documentation
 
-Sunny's user guides live in [`docs/`](docs/index.md) and are served by
+SunnyHome's user guides live in [`docs/`](docs/index.md) and are served by
 Laradocs at `/docs`. Developer guides live at the root of the repository in
 [`../docs`](../docs/README.md).
 

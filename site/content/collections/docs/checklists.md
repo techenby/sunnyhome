@@ -1,5 +1,5 @@
 ---
-id: 42ca0408-86d0-42cb-91fe-b94e8aa4ed00
+id: 0962ea95-f2e5-4885-8955-1d3ab4d466fe
 blueprint: doc
 title: 'Lists and checklists'
 description: 'Shared to-do, shopping, and wish lists that stay put until someone checks things off, on the web, your phone, or the kiosk.'
@@ -282,7 +282,7 @@ content:
     content:
       -
         type: text
-        text: 'Mobile App'
+        text: 'Mobile app'
   -
     type: paragraph
     content:

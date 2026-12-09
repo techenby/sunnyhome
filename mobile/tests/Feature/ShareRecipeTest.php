@@ -147,7 +147,7 @@ it('keeps the link working when turning it off offline', function (): void {
         ->and(Recipe::find(1)->share_url)->toBeNull();
 });
 
-it('explains when Sunny refuses to change the link', function (int $status, string $message): void {
+it('explains when SunnyHome refuses to change the link', function (int $status, string $message): void {
     Saloon::fake([ShareRecipeRequest::class => MockResponse::make(['message' => 'No'], $status)]);
 
     Native::visit('/recipes/1')
@@ -161,7 +161,7 @@ it('explains when Sunny refuses to change the link', function (int $status, stri
     'gone' => [404, 'Buttermilk Pancakes is no longer on the server.'],
 ]);
 
-it('waits for a new recipe to reach Sunny before making a link', function (): void {
+it('waits for a new recipe to reach SunnyHome before making a link', function (): void {
     $id = app(SunnyOutbox::class)->queue(SyncedKind::Recipes, 1, ['name' => 'Fresh Bread']);
 
     Native::visit('/recipes/'.$id)

@@ -403,7 +403,7 @@ it('says when the team was last synced in the phone’s timezone', function (): 
         ->assertSee('This is Family as of Today at 9:05 PM.');
 });
 
-it('turns look-only when a change can’t reach Sunny', function (): void {
+it('turns look-only when a change can’t reach SunnyHome', function (): void {
     signInAs(7);
     Saloon::fake([UpdateTeamMemberRequest::class => offlineTeamResponse()]);
 

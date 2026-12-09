@@ -185,7 +185,7 @@ it('asks for a new set of copies when the number changes after a failed try', fu
         ->and($uuids[0])->not->toBe($uuids[1]);
 });
 
-it('explains when Sunny refuses to make copies', function (int $status, array $body, string $message): void {
+it('explains when SunnyHome refuses to make copies', function (int $status, array $body, string $message): void {
     Saloon::fake([DuplicateItemRequest::class => MockResponse::make($body, $status)]);
 
     Native::visit('/inventory/12')
@@ -232,7 +232,7 @@ it('sends unsent changes before copying, so the copies match', function (): void
         ->and(Item::find(90)->name)->toBe('Christmas decorations');
 });
 
-it('waits while unsent changes can’t reach Sunny', function (): void {
+it('waits while unsent changes can’t reach SunnyHome', function (): void {
     Saloon::fake([
         SaveRecordRequest::class => MockResponse::make([], 500),
         DuplicateItemRequest::class => MockResponse::make(['data' => sunnyCopiesOf(12, 1)], 201),

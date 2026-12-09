@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[IsReadOnly]
-#[Description('List the teams (households) you belong to, with your role on each and which one is your current team. Every other Sunny tool reads and writes data on the current team only; use the switch-team tool to change it.')]
+#[Description('List the teams (households) you belong to, with your role on each and which one is your current team. Every other SunnyHome tool reads and writes data on the current team only; use the switch-team tool to change it.')]
 class ListTeams extends Tool
 {
     use FormatsTeams;
