@@ -62,7 +62,7 @@ final class Docs
     }
 
     /**
-     * @return array{previous: ?NavItem, next: ?NavItem, position: int, total: int}
+     * @return array{previous: ?NavItem, next: ?NavItem}
      */
     public static function neighbours(Entry $entry): array
     {
@@ -75,8 +75,6 @@ final class Docs
         return [
             'previous' => $index > 0 ? self::item($entries[$index - 1]) : null,
             'next' => $index !== false && $index < $entries->count() - 1 ? self::item($entries[$index + 1]) : null,
-            'position' => $index === false ? 0 : $index + 1,
-            'total' => $entries->count(),
         ];
     }
 

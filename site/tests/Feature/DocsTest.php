@@ -53,7 +53,7 @@ test('links to the next and previous guide', function () {
         ->assertOk()
         ->assertSeeInOrder(['Up next', 'Lists and checklists'])
         ->assertSee('Back to Getting started')
-        ->assertSee('2 of 14 in the guide');
+        ->assertDontSee('in the guide');
 });
 
 test('every guide loads', function (string $path) {

@@ -78,15 +78,14 @@
                         </a>
                     @endif
 
-                    <div class="mt-4 flex flex-wrap justify-between gap-2 text-sm text-zinc-500 dark:text-zinc-400">
-                        @if ($previous = $neighbours['previous'])
+                    @if ($previous = $neighbours['previous'])
+                        <div class="mt-4 flex text-sm text-zinc-500 dark:text-zinc-400">
                             <a href="{{ $previous['url'] }}" class="flex items-center gap-1.5 hover:text-zinc-800 dark:hover:text-white">
                                 <flux:icon.arrow-left variant="micro" />
                                 {{ __('Back to :title', ['title' => $previous['title']]) }}
                             </a>
-                        @endif
-                        <span class="ms-auto">{{ __(':position of :total in the guide', ['position' => $neighbours['position'], 'total' => $neighbours['total']]) }}</span>
-                    </div>
+                        </div>
+                    @endif
                 </footer>
             @endunless
         </article>
