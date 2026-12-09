@@ -30,6 +30,7 @@ Run the tests with `vendor/bin/pest`.
 | Fields for each kind of page | `resources/blueprints/collections/` |
 | Templates | `resources/views/` (Blade, not Antlers) |
 | Hosting costs | `resources/data/cloud-costs.json`, copied from `web/` each month by the Web Sync Costs workflow |
+| Monthly sponsor income on /costs | `costs.sponsors_cents` in `config/sunny.php`, updated by hand from [GitHub Sponsors](https://github.com/sponsors/techenby/dashboard) |
 
 Content is flat files in git. Edit it in the control panel at `/cp` on your own machine, or straight in the files, and commit the changes. The production server's files are replaced on every deploy, so changes made in its control panel don't last.
 

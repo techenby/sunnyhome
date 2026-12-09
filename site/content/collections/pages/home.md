@@ -92,7 +92,7 @@ maker_bio: |-
 
   It's not just me, either. My dad uses it to organize his garage, so my mom hears "where's the drill?" a lot less often. My partner checks it every morning to make sure they've finished their routine before work. We all depend on it, so it isn't going anywhere.
 
-  There are no ads, and I'll never sell your data. Because SunnyHome is open source, you don't have to take my word for it: you can read exactly how your data is handled, open an issue when something breaks, or run your own copy.
+  SunnyHome is free for every household. Like public radio, it's paid for by the people who use it and can [chip in](https://github.com/sponsors/techenby). No ads, no paywalls, no selling your data. Because SunnyHome is open source, you don't have to take my word for it: you can read exactly how your data is handled, open an issue when something breaks, or run your own copy.
 maker_links:
   -
     label: 'Report an issue'

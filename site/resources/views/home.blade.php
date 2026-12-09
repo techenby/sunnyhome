@@ -34,8 +34,8 @@
                 </flux:text>
                 <x-welcome.cta-buttons class="mt-10" />
                 <flux:text class="mt-6">
-                    {{ __('Free and open source.') }}
-                    <flux:link :href="config('sunny.github_url')" external>{{ __('View the code on GitHub') }}</flux:link>
+                    {{ __('Free for every household, paid for by sponsors.') }}
+                    <flux:link :href="config('sunny.sponsor_url')" external>{{ __('Sponsor SunnyHome') }}</flux:link>
                 </flux:text>
             </div>
 

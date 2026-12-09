@@ -1,12 +1,12 @@
 @php
-    ['cloud' => $cloud, 'services' => $services, 'totalCents' => $totalCents, 'syncedAt' => $syncedAt] = App\Support\Costs::summary();
+    ['cloud' => $cloud, 'services' => $services, 'totalCents' => $totalCents, 'sponsorsCents' => $sponsorsCents, 'syncedAt' => $syncedAt] = App\Support\Costs::summary();
 @endphp
 
 <x-layouts.guest :title="(string) $title" :description="(string) $description">
     <div class="max-w-2xl">
         <flux:heading size="xl" level="1">{{ (string) $heading ?: $title }}</flux:heading>
 
-        <div class="mt-4 text-base text-zinc-500 dark:text-white/70">
+        <div class="mt-4 text-base text-zinc-500 dark:text-white/70 [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-zinc-950 dark:[&_a:hover]:text-white [&_p+p]:mt-4">
             {!! $content !!}
         </div>
 
@@ -37,6 +37,19 @@
                 </flux:table.row>
             </flux:table.rows>
         </flux:table>
+
+        <flux:text class="mt-4">
+            @if ($sponsorsCents <= 0)
+                {{ __('No one sponsors SunnyHome yet, so I cover all of it myself.') }}
+            @elseif ($sponsorsCents >= $totalCents)
+                {{ __('Sponsors cover all of it. Thank you!') }}
+            @else
+                {{ __('Sponsors cover :amount of that each month (:percent%), and I cover the rest.', [
+                    'amount' => '$' . number_format($sponsorsCents / 100, 2),
+                    'percent' => intdiv($sponsorsCents * 100, max($totalCents, 1)),
+                ]) }}
+            @endif
+        </flux:text>
 
         @if ($syncedAt)
             <flux:text size="sm" class="mt-4">

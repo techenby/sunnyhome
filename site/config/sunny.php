@@ -12,6 +12,7 @@ return [
 
     'costs' => [
         'path' => resource_path('data/cloud-costs.json'),
+        'sponsors_cents' => 0,
         'services' => [
             'Domain (sunnyhome.app)' => null,
             'Resend email' => null,
