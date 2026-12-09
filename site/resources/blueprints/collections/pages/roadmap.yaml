@@ -1,0 +1,77 @@
+title: Roadmap
+hide: true
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              required: true
+              display: Title
+              instructions: 'Used in the browser tab and search results.'
+          -
+            handle: heading
+            field:
+              type: text
+              display: Heading
+              validate:
+                - required
+          -
+            handle: lead
+            field:
+              type: textarea
+              display: Lead
+          -
+            handle: no_dates_heading
+            field:
+              type: text
+              display: 'No dates heading'
+          -
+            handle: no_dates_body
+            field:
+              type: textarea
+              display: 'No dates note'
+              instructions: 'Shown in the box beside the heading. The items themselves are in the Roadmap collection.'
+  feedback:
+    display: Feedback
+    sections:
+      -
+        fields:
+          -
+            handle: feedback_heading
+            field:
+              type: text
+              display: Heading
+              validate:
+                - required
+          -
+            handle: feedback_body
+            field:
+              type: markdown
+              display: Body
+          -
+            handle: feedback_privacy
+            field:
+              type: text
+              display: 'What happens to a message'
+              instructions: 'One line under the form.'
+  sidebar:
+    display: Sidebar
+    sections:
+      -
+        fields:
+          -
+            handle: slug
+            field:
+              type: slug
+              localizable: true
+              validate: 'max:200'
+          -
+            handle: description
+            field:
+              type: textarea
+              display: 'Search description'

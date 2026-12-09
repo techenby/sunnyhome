@@ -74,6 +74,7 @@ comparison_everyday:
     them_text: 'Meal plans, with Instacart ordering'
     us_mark: 'no'
     us_text: "Not built yet. It's planned, on the roadmap"
+    us_link: '/roadmap#next'
   -
     feature: Chores
     them_mark: 'yes'
@@ -86,6 +87,7 @@ comparison_everyday:
     them_text: 'iPhone, Android and web'
     us_mark: part
     us_text: 'Web, iPhone and a wall kiosk. Android is coming'
+    us_link: '/roadmap#next'
 comparison_gains:
   -
     feature: 'Home inventory with QR labels'

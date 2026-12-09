@@ -26,6 +26,7 @@ Run the tests with `vendor/bin/pest`.
 | User guides | `content/collections/docs/*.md`, in the order of `content/trees/collections/docs.yaml` |
 | Screenshots in the guides | `public/assets/docs/` |
 | Comparison pages | `content/collections/alternatives/*.md` |
+| Roadmap items (Now, Next, Later) | `content/collections/roadmap/*.md`, in the order of `content/trees/collections/roadmap.yaml` |
 | Fields for each kind of page | `resources/blueprints/collections/` |
 | Templates | `resources/views/` (Blade, not Antlers) |
 | Hosting costs | `resources/data/cloud-costs.json`, copied from `web/` each month by the Web Sync Costs workflow |

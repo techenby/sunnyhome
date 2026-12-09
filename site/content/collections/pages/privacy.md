@@ -16,10 +16,11 @@ SunnyHome is a family dashboard operated by TechEnby ("we", "us"). This policy e
 - **Technical data:** IP address, browser details, and logs that keep the service running and secure.
 - **Crash reports:** if you turn on Share crash reports in the mobile app, error messages, stack traces, and details about your device and app such as model, operating system version, and app version. This is off unless you choose to share, and you can turn it off at any time in Settings.
 - **Newsletter:** whether you asked for our newsletter, and when. You're only on it if you tick the box when you sign up or turn it on later in Settings.
+- **Feedback:** if you send a message from the [roadmap](/roadmap), the message, the roadmap item you picked, and your email address if you give one. You don't need an account or an email address to send one.
 
 ## How we use it
 
-We use your information to run SunnyHome, keep your account secure, send account emails such as verification, password resets, team invitations, and household download links, send our newsletter if you asked for it, and understand how the app is used so we can improve it. We do not sell your data and we do not show ads.
+We use your information to run SunnyHome, keep your account secure, send account emails such as verification, password resets, team invitations, and household download links, send our newsletter if you asked for it, read and reply to feedback you send, and understand how the app is used so we can improve it. We do not sell your data and we do not show ads.
 
 ## Who we share it with
 
@@ -28,7 +29,7 @@ We share only what's needed with the services that help us run SunnyHome:
 - **Laravel Cloud** hosts the app and its database.
 - **Laravel Nightwatch** collects error and performance monitoring data.
 - **NativeWatch** receives crash reports from the mobile apps when you choose to share them.
-- **Resend** sends account email, like email verification, password resets, team invitations and household download links.
+- **Resend** sends account email, like email verification, password resets, team invitations and household download links. It also delivers feedback from the roadmap page to our inbox.
 - **Bento** sends our newsletter. It gets your email address only if you sign up for the newsletter, and no other details. You can leave the newsletter in Settings or with the link in any newsletter email.
 - **Mapbox** suggests addresses when you set up a kiosk's weather location.
 - **OpenWeather** receives your kiosk's location to provide the forecast.
@@ -48,6 +49,8 @@ Any member of a household can download a copy of it at my.sunnyhome.app under Se
 ## Keeping and deleting your data
 
 We keep your information for as long as your account is active. You can delete your account at any time in the mobile app under Settings → Delete account, or at my.sunnyhome.app under Settings → Profile. Deleting it removes your account, the teams only you use and everything in them, and your own lists and routines in teams you share. Content you added to a shared team stays with that team for its other members.
+
+Feedback you send from the roadmap page stays in our email so we can reply to it. Email us if you'd like yours deleted.
 
 Crash reports are kept by NativeWatch for up to 90 days. Turning off Share crash reports deletes any reports still waiting on your device. To delete reports that were already sent, email us.
 

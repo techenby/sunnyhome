@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+Route::view('roadmap/thanks', 'roadmap.thanks');
+Route::view('roadmap/try-again', 'roadmap.try-again');
 
 Route::get('docs/{section}/{path?}', OldDocsRedirectController::class)
     ->whereIn('section', ['users', 'developers'])

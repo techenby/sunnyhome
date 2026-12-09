@@ -32,9 +32,7 @@
 
             <nav aria-label="{{ __('Site') }}" class="flex items-center gap-1 text-sm font-medium whitespace-nowrap max-xl:hidden">
                 <a href="{{ config('sunny.github_url') }}/blob/main/docs/README.md" class="rounded-lg px-2.5 py-1.5 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-white/10 dark:hover:text-white">{{ __('For developers') }}</a>
-                <a href="{{ config('sunny.suggest_url') }}" class="flex items-center gap-1 rounded-lg px-2.5 py-1.5 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-white/10 dark:hover:text-white">
-                    {{ __('Suggest a feature') }} <flux:icon.arrow-up-right variant="micro" class="text-zinc-400" />
-                </a>
+                <a href="/roadmap" class="rounded-lg px-2.5 py-1.5 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-white/10 dark:hover:text-white">{{ __('Roadmap') }}</a>
                 <a href="{{ config('sunny.github_url') }}" class="flex items-center gap-1 rounded-lg px-2.5 py-1.5 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-white/10 dark:hover:text-white">
                     {{ __('GitHub') }} <flux:icon.arrow-up-right variant="micro" class="text-zinc-400" />
                 </a>
