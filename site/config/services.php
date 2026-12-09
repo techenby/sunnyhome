@@ -14,8 +14,8 @@ return [
     |
     */
 
-    'fathom' => [
-        'site' => env('FATHOM_SITE_ID'),
+    'cloudflare' => [
+        'analytics_token' => env('CLOUDFLARE_ANALYTICS_TOKEN'),
     ],
 
     'postmark' => [
