@@ -12,7 +12,7 @@
 <x-layouts.docs :title="$isHome ? __('Docs') : $entry->get('title')" :description="$entry->get('description')" :current="$entry->id()">
     <section class="border-b border-zinc-200 bg-zinc-50 px-6 pt-8 pb-9 lg:px-12 dark:border-white/10 dark:bg-zinc-950/40">
         @if ($crumbs)
-            <nav aria-label="{{ __('Breadcrumbs') }}" class="flex flex-wrap items-center gap-1.5 text-sm text-zinc-400">
+            <nav aria-label="{{ __('Breadcrumbs') }}" class="flex flex-wrap items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
                 @foreach ($crumbs as $crumb)
                     @if ($crumb['url'])
                         <a href="{{ $crumb['url'] }}" class="text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white">{{ $crumb['label'] }}</a>
@@ -94,7 +94,7 @@
         @if (count($article['headings']) > 1)
             <aside class="w-60 shrink-0 max-xl:hidden" aria-label="{{ __('On this page') }}">
                 <div class="sticky top-22">
-                    <p class="mb-2.5 text-xs font-medium text-zinc-400">{{ __('On this page') }}</p>
+                    <p class="mb-2.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ __('On this page') }}</p>
                     <nav
                         x-data="{ current: null }"
                         x-init="
@@ -112,6 +112,7 @@
                         @foreach ($article['headings'] as $heading)
                             <a
                                 href="#{{ $heading['id'] }}"
+                                x-bind:aria-current="current === @js($heading['id']) ? 'location' : null"
                                 x-bind:class="current === @js($heading['id']) ? 'border-accent font-semibold text-zinc-800 dark:text-white' : 'border-zinc-200 text-zinc-500 hover:text-zinc-800 dark:border-white/10 dark:text-zinc-400 dark:hover:text-white'"
                                 @class([
                                     'border-s-2 border-zinc-200 py-1.5 text-sm text-zinc-500 dark:border-white/10 dark:text-zinc-400',

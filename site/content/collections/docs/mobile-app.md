@@ -1,8 +1,8 @@
 ---
-id: 76868834-f850-4c35-b98f-c6e76f32463f
+id: f5aef602-3a71-4095-acd3-dc552e24d135
 blueprint: doc
 title: 'Mobile app'
-description: 'Use SunnyHome on iOS and Android with offline support, Cook mode timers, bulk photo scanning, and QR label printing.'
+description: "Keep your household's lists, routines, recipes, and inventory on your phone, even when you're offline."
 icon: device-phone-mobile
 color: gray
 group: more
@@ -14,25 +14,16 @@ content:
     content:
       -
         type: text
-        text: "The SunnyHome mobile app brings your household's routines, lists, recipes, calendars, and inventory to iOS and Android phones. It stores a local copy of your household data so you can keep using SunnyHome even when you are offline, such as in a grocery store, basement, or garage."
+        text: "The SunnyHome app puts your household's routines, lists, recipes, calendars, and inventory on your phone. It keeps a copy of everything on the phone, so it still works in a basement, a garage, or a grocery store with no signal."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'The mobile app is designed for phones in portrait orientation and connects to '
+        text: 'The app is made for phones held upright, and it connects to SunnyHome at my.sunnyhome.app. If you run your own copy of SunnyHome, see '
       -
         type: text
-        text: sunnyhome.app
-        marks:
-          -
-            type: code
-      -
-        type: text
-        text: '. If you self-host SunnyHome, see '
-      -
-        type: text
-        text: 'Host Your Own SunnyHome'
+        text: 'Host your own SunnyHome'
         marks:
           -
             type: link
@@ -54,7 +45,7 @@ content:
     content:
       -
         type: text
-        text: 'After signing in (and completing the first-time home setup if your account is new), five tabs appear along the bottom:'
+        text: "Once you've signed in (and set up your home, if your account is new), you'll see five tabs along the bottom:"
   -
     type: bulletList
     content:
@@ -72,7 +63,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' shows pending team invitations, '
+                text: ': team invitations, '
               -
                 type: text
                 text: 'Coming up'
@@ -81,7 +72,25 @@ content:
                     type: bold
               -
                 type: text
-                text: ' events for today and tomorrow, recent recipes, and recent inventory items. Pull down to sync right away, tap the gear icon for '
+                text: ' events for today and tomorrow, '
+              -
+                type: text
+                text: 'Recent recipes'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ', and '
+              -
+                type: text
+                text: 'Recent inventory'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: '. The gear opens '
               -
                 type: text
                 text: Settings
@@ -90,7 +99,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', or use the '
+                text: ', and the '
               -
                 type: text
                 text: +
@@ -99,7 +108,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' menu for quick actions ('
+                text: ' button has '
               -
                 type: text
                 text: 'New recipe'
@@ -117,7 +126,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', '
+                text: ', and '
               -
                 type: text
                 text: 'Bulk add'
@@ -126,7 +135,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ).
+                text: .
       -
         type: listItem
         content:
@@ -141,7 +150,7 @@ content:
                     type: bold
               -
                 type: text
-                text: " shows the day's calendar events and active routines. Use "
+                text: ": the day's events and routines. Use "
               -
                 type: text
                 text: 'Previous day'
@@ -150,16 +159,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', '
-              -
-                type: text
-                text: Today
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', and '
+                text: ' and '
               -
                 type: text
                 text: 'Next day'
@@ -168,7 +168,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to browse up to 7 days back and 8 days forward, or select '
+                text: ' to look up to 7 days back and 8 days ahead. '
               -
                 type: text
                 text: 'All routines'
@@ -177,7 +177,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to create and edit routines and their steps.'
+                text: 'is where you create and edit routines.'
       -
         type: listItem
         content:
@@ -192,7 +192,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' browses '
+                text: ': your '
               -
                 type: text
                 text: 'Places in your home'
@@ -201,7 +201,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' and '
+                text: ', things that are '
               -
                 type: text
                 text: 'Not in a place yet'
@@ -210,7 +210,16 @@ content:
                     type: bold
               -
                 type: text
-                text: ', searches item names and extra detail values, scans QR labels, and opens '
+                text: ', search, '
+              -
+                type: text
+                text: 'Scan label'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ', and '
               -
                 type: text
                 text: 'Recently deleted'
@@ -234,16 +243,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' searches your cookbook, imports recipes from URLs, starts '
-              -
-                type: text
-                text: Cook
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: 'mode, remixes recipes, and shares public links.'
+                text: ': search your cookbook, import a recipe from a website, cook, remix, and share.'
       -
         type: listItem
         content:
@@ -258,7 +258,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' manages '
+                text: ': your '
               -
                 type: text
                 text: To-do
@@ -285,7 +285,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' items with fast inline entry and optional links on wish lists.'
+                text: ' lists.'
   -
     type: heading
     attrs:
@@ -293,13 +293,22 @@ content:
     content:
       -
         type: text
-        text: 'Offline mode and syncing'
+        text: 'Using it offline'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'SunnyHome keeps a local database and thumbnail cache on your phone. Changes you make offline are queued automatically and synced as soon as you have a connection.'
+        text: "Most things work without a connection. Changes you make offline wait on your phone and go to the server once you're back online. To fetch the latest from everyone else, pull down on "
+      -
+        type: text
+        text: Summary
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: .
   -
     type: heading
     attrs:
@@ -319,25 +328,7 @@ content:
             content:
               -
                 type: text
-                text: 'Viewing synced teams, recipes, inventory items and photos, lists, routines, '
-              -
-                type: text
-                text: Today
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' and '
-              -
-                type: text
-                text: Tomorrow
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' routine schedules, and the last synced calendar events.'
+                text: "Looking at everything that's already on your phone, including photos, routines for today and tomorrow, and the last calendar events you loaded."
       -
         type: listItem
         content:
@@ -346,19 +337,19 @@ content:
             content:
               -
                 type: text
-                text: 'Creating, editing, deleting, moving, and reordering inventory items and photos, restoring or permanently deleting items in '
+                text: 'Adding, editing, moving, and deleting inventory and photos, using '
               -
                 type: text
-                text: 'Recently deleted'
+                text: 'Bulk add'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ', and using '
+                text: ', and restoring or deleting things in '
               -
                 type: text
-                text: 'Bulk add'
+                text: 'Recently deleted'
                 marks:
                   -
                     type: bold
@@ -373,16 +364,7 @@ content:
             content:
               -
                 type: text
-                text: 'Creating, editing, remixing, and deleting recipes, and using '
-              -
-                type: text
-                text: Cook
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' mode.'
+                text: 'Adding, editing, remixing, and deleting recipes, and cooking.'
       -
         type: listItem
         content:
@@ -391,7 +373,7 @@ content:
             content:
               -
                 type: text
-                text: 'Creating, editing, checking off, unchecking all, and deleting list items and lists.'
+                text: 'Everything on your lists.'
       -
         type: listItem
         content:
@@ -400,7 +382,7 @@ content:
             content:
               -
                 type: text
-                text: 'Creating, editing, and reordering routines and steps, and checking off steps for today or past days.'
+                text: 'Creating and editing routines and checking off steps for today or earlier days.'
       -
         type: listItem
         content:
@@ -409,7 +391,7 @@ content:
             content:
               -
                 type: text
-                text: 'Generating inventory QR code labels.'
+                text: 'Showing an inventory QR label.'
   -
     type: heading
     attrs:
@@ -417,7 +399,7 @@ content:
     content:
       -
         type: text
-        text: 'What requires a connection'
+        text: 'What needs a connection'
   -
     type: bulletList
     content:
@@ -429,7 +411,7 @@ content:
             content:
               -
                 type: text
-                text: 'Signing in, registering, verifying your email, or resetting your password.'
+                text: 'Signing in, registering, checking your email, or resetting your password.'
       -
         type: listItem
         content:
@@ -438,7 +420,7 @@ content:
             content:
               -
                 type: text
-                text: 'Changing your profile, password, or deleting your account.'
+                text: 'Changing your name, email, or password, or deleting your account.'
       -
         type: listItem
         content:
@@ -447,7 +429,7 @@ content:
             content:
               -
                 type: text
-                text: 'Team management (creating or renaming a team, changing timezone or week start, inviting members, accepting or declining invitations, changing roles, or leaving a team).'
+                text: 'Managing teams: creating or renaming one, changing its settings, inviting people, answering invitations, changing roles, or leaving.'
       -
         type: listItem
         content:
@@ -456,16 +438,13 @@ content:
             content:
               -
                 type: text
-                text: 'Importing a recipe from a URL, turning a public recipe link on or off, saving a shared recipe, or copying a recipe to another team.'
+                text: "Importing a recipe from a website, turning a recipe's public link on or off, saving a shared recipe, or copying a recipe to another team."
       -
         type: listItem
         content:
           -
             type: paragraph
             content:
-              -
-                type: text
-                text: 'Inventory '
               -
                 type: text
                 text: 'Make copies'
@@ -483,7 +462,7 @@ content:
                     type: bold
               -
                 type: text
-                text: .
+                text: ' in inventory.'
       -
         type: listItem
         content:
@@ -492,45 +471,13 @@ content:
             content:
               -
                 type: text
-                text: 'Adding, editing, or removing calendar feeds, refreshing calendar events, and viewing routine days beyond today and tomorrow.'
-  -
-    type: heading
-    attrs:
-      level: 3
-    content:
-      -
-        type: text
-        text: 'When syncing happens'
+                text: 'Adding or changing calendar feeds, loading new events, and looking at routines further ahead than tomorrow.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'The app syncs automatically when you open a screen with stale data, every 60 seconds while active, right after you save a change, and periodically in the background. Pull down on '
-      -
-        type: text
-        text: Summary
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' (or '
-      -
-        type: text
-        text: Calendar
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ') whenever you want to force a sync.'
-  -
-    type: paragraph
-    content:
-      -
-        type: text
-        text: 'If the server rejects a change that was saved while you were offline—for example, because an item was deleted on another device—a '
+        text: "If the server can't take a change you made offline (say, someone deleted that item on another device), you'll see a "
       -
         type: text
         text: 'Not saved'
@@ -539,7 +486,7 @@ content:
             type: bold
       -
         type: text
-        text: ' card appears on that record explaining why. You can edit the record to try again or select '
+        text: ' card on it that says why. Edit it to try again, or choose '
       -
         type: text
         text: 'Discard change'
@@ -548,7 +495,7 @@ content:
             type: bold
       -
         type: text
-        text: ' to revert it.'
+        text: .
   -
     type: heading
     attrs:
@@ -568,7 +515,7 @@ content:
             type: bold
       -
         type: text
-        text: ' lets you photograph several belongings in a row and file them into the same place or storage container at once:'
+        text: ' lets you photograph a shelf or box of things in a row and add them all to the same place at once.'
   -
     type: orderedList
     content:
@@ -580,7 +527,7 @@ content:
             content:
               -
                 type: text
-                text: 'Open '
+                text: 'On '
               -
                 type: text
                 text: Inventory
@@ -589,25 +536,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' and select '
-              -
-                type: text
-                text: '+ → Bulk add'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' (or '
-              -
-                type: text
-                text: '+ → Bulk add'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' from '
+                text: ' or '
               -
                 type: text
                 text: Summary
@@ -616,19 +545,19 @@ content:
                     type: bold
               -
                 type: text
-                text: ).
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
+                text: ', tap '
               -
                 type: text
-                text: 'Choose where the items belong under '
+                text: +
+                marks:
+                  -
+                    type: bold
               -
                 type: text
-                text: 'Adding to'
+                text: ' and choose '
+              -
+                type: text
+                text: 'Bulk add'
                 marks:
                   -
                     type: bold
@@ -643,25 +572,16 @@ content:
             content:
               -
                 type: text
-                text: 'Select '
+                text: 'Under '
               -
                 type: text
-                text: 'Take photos'
+                text: 'Adding to'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' or '
-              -
-                type: text
-                text: 'Choose photos'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' (up to 5 photos at a time from your library).'
+                text: ', pick where the things go.'
       -
         type: listItem
         content:
@@ -670,13 +590,40 @@ content:
             content:
               -
                 type: text
-                text: "Review each item's name and quantity, edit anything that needs adjustment, and confirm to add them all."
+                text: 'Tap '
+              -
+                type: text
+                text: 'Take photos'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ', or '
+              -
+                type: text
+                text: 'Choose photos'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ' to pick up to 5 from your library.'
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: "Check each name and quantity, fix anything that's off, and add them."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Your work stays saved as a draft per team until you submit it or choose '
+        text: 'Your batch is saved as a draft until you add it or tap '
       -
         type: text
         text: 'Start over'
@@ -687,74 +634,53 @@ content:
         type: text
         text: .
   -
-    type: bulletList
+    type: paragraph
     content:
       -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: 'Continuous camera (iOS):'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' Taking photos keeps the camera open between shots and includes a '
-              -
-                type: text
-                text: '+1'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' button to add another copy of the item you just photographed without taking a second photo.'
+        type: text
+        text: 'On iPhone, the camera stays open between photos. Tap '
       -
-        type: listItem
-        content:
+        type: text
+        text: '+1'
+        marks:
           -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: 'Optional name suggestions (iOS 27 with Apple Intelligence):'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' Off unless you turn on '
-              -
-                type: text
-                text: 'Suggest names from photos'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' in '
-              -
-                type: text
-                text: 'Settings → Privacy'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ". The setting only appears on iPhones that support it. When it's on, SunnyHome runs on-device to suggest a name, category, and quantity for each photo. Photos never leave your device for identification. You can also add an optional hint under "
-              -
-                type: text
-                text: 'What are you scanning?'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: " to improve suggestions. When it's off, you name each item yourself."
+            type: bold
+      -
+        type: text
+        text: ' to count another of the thing you just photographed without taking a new picture.'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: "On iPhones with Apple Intelligence and iOS 27, SunnyHome can suggest a name and quantity for each photo. It's off until you turn on "
+      -
+        type: text
+        text: 'Suggest names from photos'
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ' in '
+      -
+        type: text
+        text: Settings
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ". The suggestions are made on your phone, and your photos aren't sent anywhere to be identified. A short note under "
+      -
+        type: text
+        text: 'What are you scanning?'
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: 'helps it guess better.'
   -
     type: heading
     attrs:
@@ -768,7 +694,7 @@ content:
     content:
       -
         type: text
-        text: 'Every synced inventory entry has its own scannable QR label:'
+        text: 'Each thing in your inventory has its own QR label.'
   -
     type: bulletList
     content:
@@ -786,7 +712,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' Open an inventory entry, open the '
+                text: ' open the thing, tap '
               -
                 type: text
                 text: 'More (…)'
@@ -795,7 +721,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' menu, and select '
+                text: ', and choose '
               -
                 type: text
                 text: 'Print label'
@@ -804,25 +730,7 @@ content:
                     type: bold
               -
                 type: text
-                text: '. From there you can '
-              -
-                type: text
-                text: 'Copy name'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', '
-              -
-                type: text
-                text: 'Copy link'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', or '
+                text: '. Use '
               -
                 type: text
                 text: 'Share for printing'
@@ -831,16 +739,25 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to send the QR image to a label printer app (such as Niimbot) or AirPrint. New items created offline show '
+                text: ' to send the label to a label printer app such as Niimbot, or to AirPrint. '
               -
                 type: text
-                text: 'Print label'
+                text: 'Copy name'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' once they have synced.'
+                text: ' and '
+              -
+                type: text
+                text: 'Copy link'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: 'help if your printer app wants the text instead. Something you added offline can be printed once it has reached the server.'
       -
         type: listItem
         content:
@@ -855,7 +772,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' Tap '
+                text: ' tap '
               -
                 type: text
                 text: 'Scan label'
@@ -864,7 +781,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' in the '
+                text: ' on '
               -
                 type: text
                 text: Inventory
@@ -873,7 +790,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' search bar and point your camera at a SunnyHome QR label. SunnyHome switches to the right team automatically and opens the entry. If the item was moved to '
+                text: " and point your camera at the label. SunnyHome switches to the right team and opens the thing. If it's been deleted, you'll get a shortcut to "
               -
                 type: text
                 text: 'Recently deleted'
@@ -882,7 +799,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', SunnyHome tells you and offers a shortcut to open it there.'
+                text: .
   -
     type: heading
     attrs:
@@ -896,7 +813,7 @@ content:
     content:
       -
         type: text
-        text: 'Open any recipe with ingredients or instructions and select '
+        text: 'Open a recipe and tap '
       -
         type: text
         text: Cook
@@ -905,7 +822,7 @@ content:
             type: bold
       -
         type: text
-        text: ' to launch a hands-free cooking view:'
+        text: .
   -
     type: bulletList
     content:
@@ -917,16 +834,7 @@ content:
             content:
               -
                 type: text
-                text: 'Your screen stays awake automatically ('
-              -
-                type: text
-                text: 'Screen stays on'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ') until you leave Cook mode, and your progress is saved locally for 12 hours.'
+                text: 'The screen stays on while you cook, and your place is saved for 12 hours.'
       -
         type: listItem
         content:
@@ -941,7 +849,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' lets you adjust '
+                text: ' lists the ingredients. Change '
               -
                 type: text
                 text: Servings
@@ -950,7 +858,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to scale ingredient amounts and check off ingredients as you gather them.'
+                text: ' to scale the amounts, and check things off as you gather them.'
       -
         type: listItem
         content:
@@ -965,7 +873,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' steps through instructions one at a time and automatically detects durations (up to 4 hours) to offer one-tap '
+                text: ' shows one step at a time. When a step mentions a time (up to 4 hours), tap '
               -
                 type: text
                 text: 'Start timer'
@@ -974,7 +882,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' buttons.'
+                text: .
       -
         type: listItem
         content:
@@ -983,25 +891,7 @@ content:
             content:
               -
                 type: text
-                text: 'Running timers schedule a local notification when time is up—tapping the notification returns you to Cook mode. On '
-              -
-                type: text
-                text: iOS
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', running timers also appear as a '
-              -
-                type: text
-                text: 'Live Activity'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' countdown on your Lock Screen and Dynamic Island.'
+                text: "When a timer ends you get a notification, even if you've left the app. Tap it to go back to the recipe."
   -
     type: heading
     attrs:
@@ -1033,31 +923,31 @@ content:
             type: bold
       -
         type: text
-        text: ' to open the '
-      -
-        type: text
-        text: Calendar
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: " agenda, which shows the next six weeks (42 days) of events from your team's connected iCal feeds."
+        text: " to see the next six weeks of events from your team's calendar feeds."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Open '
+        text: 'To add, change, or remove a feed, tap '
       -
         type: text
-        text: 'More (…) → Calendars'
+        text: 'More (…)'
         marks:
           -
             type: bold
       -
         type: text
-        text: ' to add, edit, or remove calendar feeds directly from your phone. Like on the kiosk, calendar events in SunnyHome are read-only.'
+        text: ' and choose '
+      -
+        type: text
+        text: Calendars
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: '. As on the kiosk, you can see events in SunnyHome but not edit them.'
   -
     type: heading
     attrs:
@@ -1065,13 +955,13 @@ content:
     content:
       -
         type: text
-        text: 'Settings, appearance, and privacy'
+        text: Settings
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Tap the gear icon on '
+        text: 'Tap the gear on '
       -
         type: text
         text: Summary
@@ -1089,7 +979,7 @@ content:
             type: bold
       -
         type: text
-        text: ':'
+        text: '. There you can:'
   -
     type: bulletList
     content:
@@ -1101,7 +991,7 @@ content:
             content:
               -
                 type: text
-                text: 'Switch teams, accept or decline pending invitations, create a '
+                text: 'Switch teams, answer invitations, or create a '
               -
                 type: text
                 text: 'New team'
@@ -1110,7 +1000,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ", or open your current team's settings (rename, timezone, week start, members, and invitations)."
+                text: .
       -
         type: listItem
         content:
@@ -1119,16 +1009,16 @@ content:
             content:
               -
                 type: text
-                text: 'Update your '
+                text: "Open your team's settings to rename it, change its timezone or the day the week starts, invite people, or download a copy of its data."
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
               -
                 type: text
-                text: Account
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' name or email, change your '
+                text: 'Change your name, email, or '
               -
                 type: text
                 text: Password
@@ -1173,7 +1063,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', choose whether to '
+                text: ', turn '
               -
                 type: text
                 text: 'Suggest names from photos'
@@ -1182,7 +1072,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' in Bulk add (on supported iPhones) and whether to '
+                text: ' (on iPhones that support it) and '
               -
                 type: text
                 text: 'Share crash reports'
@@ -1191,16 +1081,13 @@ content:
                     type: bold
               -
                 type: text
-                text: '. Both are off by default.'
+                text: ' on or off. Both start off.'
+  -
+    type: paragraph
+    content:
       -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: "The app automatically follows your phone's system light or dark appearance."
+        type: text
+        text: "The app follows your phone's light or dark mode."
   -
     type: heading
     attrs:
@@ -1208,13 +1095,13 @@ content:
     content:
       -
         type: text
-        text: 'What still requires the website'
+        text: 'What you do on the website'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'A few account and household tasks open the SunnyHome website in an in-app browser or must be done on the web:'
+        text: 'A few things open SunnyHome in your browser instead:'
   -
     type: bulletList
     content:
@@ -1226,34 +1113,7 @@ content:
             content:
               -
                 type: text
-                text: 'Setting up or managing '
-              -
-                type: text
-                text: 'Two-factor authentication'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', '
-              -
-                type: text
-                text: Passkeys
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', and '
-              -
-                type: text
-                text: 'API tokens / AI assistants'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' (linked via '
+                text: 'Two-factor authentication, passkeys, and connecting an AI assistant, from '
               -
                 type: text
                 text: 'Settings → Security settings'
@@ -1262,7 +1122,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ).
+                text: .
       -
         type: listItem
         content:
@@ -1271,34 +1131,16 @@ content:
             content:
               -
                 type: text
-                text: 'Transferring team ownership ('
+                text: "Making someone else a team's owner or deleting a team, from your team's settings → "
               -
                 type: text
-                text: 'Make owner'
+                text: 'Open team page'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ') or '
-              -
-                type: text
-                text: 'deleting a team'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' (linked via '
-              -
-                type: text
-                text: 'Team Settings → Open team page'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ).
+                text: .
       -
         type: listItem
         content:
@@ -1307,10 +1149,10 @@ content:
             content:
               -
                 type: text
-                text: 'Pairing and configuring a '
+                text: 'Pairing and setting up a '
               -
                 type: text
-                text: 'kiosk display'
+                text: kiosk
                 marks:
                   -
                     type: link

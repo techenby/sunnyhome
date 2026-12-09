@@ -1,8 +1,8 @@
 ---
-id: b1cb2a77-9338-44ff-b4de-e57f2289126f
+id: 536b2d92-4bac-4142-815f-0d456c70ccb7
 blueprint: doc
 title: Inventory
-description: 'Organize household belongings by place, storage, and thing, with photos, extra details, and QR codes.'
+description: 'Keep track of where things are in your home, with photos, extra details, and QR labels.'
 icon: archive-box
 color: blue
 group: house
@@ -15,7 +15,7 @@ content:
     content:
       -
         type: text
-        text: 'Inventory helps a team record where household belongings are stored. Entries can be nested inside one another, creating paths such as '
+        text: 'Inventory is where your household writes down where things live. Things can sit inside other things, so you get paths like '
       -
         type: text
         text: 'Garage → Blue Bin → Extension Cord'
@@ -30,7 +30,7 @@ content:
     content:
       -
         type: text
-        text: 'At the top level, SunnyHome groups entries into '
+        text: 'The top of your inventory has two groups: '
       -
         type: text
         text: 'Places in your home'
@@ -56,13 +56,13 @@ content:
     content:
       -
         type: text
-        text: 'Choose an entry type'
+        text: 'Choose what kind it is'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Every entry has one of three types:'
+        text: 'Everything in your inventory is one of three kinds:'
   -
     type: bulletList
     content:
@@ -80,7 +80,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' for a room or area, such as a garage, closet, pantry, or shed.'
+                text: ': a room or area, like a garage, closet, pantry, or shed.'
       -
         type: listItem
         content:
@@ -95,7 +95,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' for something that holds things, such as a shelf, box, tote, or drawer.'
+                text: ': something that holds things, like a shelf, box, tote, or drawer.'
       -
         type: listItem
         content:
@@ -110,22 +110,22 @@ content:
                     type: bold
               -
                 type: text
-                text: ' for an object you want to find later.'
+                text: ': anything you want to find later.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'The type supplies a recognizable icon and can be used as a filter. '
+        text: 'The kind sets the icon and lets you filter by it. Not sure? Leave it as a '
       -
         type: text
-        text: 'Where does it go?'
+        text: Thing
         marks:
           -
             type: bold
       -
         type: text
-        text: ' determines where the entry sits in the hierarchy.'
+        text: .
   -
     type: heading
     attrs:
@@ -133,7 +133,7 @@ content:
     content:
       -
         type: text
-        text: 'Add an inventory entry'
+        text: 'Add something'
   -
     type: orderedList
     content:
@@ -154,7 +154,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' from the main sidebar.'
+                text: ' from the sidebar.'
       -
         type: listItem
         content:
@@ -163,7 +163,7 @@ content:
             content:
               -
                 type: text
-                text: 'Navigate into the place or storage container where the entry belongs, if needed.'
+                text: 'If you like, open the place or storage it belongs in first.'
       -
         type: listItem
         content:
@@ -190,34 +190,22 @@ content:
             content:
               -
                 type: text
-                text: 'Enter a name and choose '
+                text: 'Fill in '
               -
                 type: text
-                text: Place
+                text: 'What is it called?'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ', '
+                text: ' and '
               -
                 type: text
-                text: Storage
+                text: 'What kind is it?'
                 marks:
                   -
                     type: bold
-              -
-                type: text
-                text: ', or '
-              -
-                type: text
-                text: Thing
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: .
       -
         type: listItem
         content:
@@ -226,7 +214,7 @@ content:
             content:
               -
                 type: text
-                text: 'Confirm '
+                text: 'Check '
               -
                 type: text
                 text: 'Where does it go?'
@@ -235,7 +223,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', or choose '
+                text: ' Leave it empty to put it at the top, under '
               -
                 type: text
                 text: Home
@@ -244,7 +232,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' / '
+                text: ' for a place or '
               -
                 type: text
                 text: 'Not in a place yet'
@@ -253,7 +241,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to put it at the top level.'
+                text: ' for anything else.'
       -
         type: listItem
         content:
@@ -262,7 +250,7 @@ content:
             content:
               -
                 type: text
-                text: "Optionally add a JPG or PNG photo up to 10 MB. You can add more photos from the entry's page once it is saved."
+                text: 'Add a photo if you want (JPG or PNG, up to 10 MB). You can add more photos later from its page.'
       -
         type: listItem
         content:
@@ -274,13 +262,13 @@ content:
                 text: 'Add any '
               -
                 type: text
-                text: 'Extra details'
+                text: 'Extra details (optional)'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' you want (up to 50 key/value pairs), such as serial number, purchase date, size, or warranty information.'
+                text: ', like a serial number, size, or warranty date. You can add up to 50.'
       -
         type: listItem
         content:
@@ -304,35 +292,17 @@ content:
     content:
       -
         type: text
-        text: 'Select an entry with contents inside it to browse its contents, or select a leaf entry to open its page. Use the breadcrumbs to move back up the hierarchy.'
+        text: 'Select something that holds other things to look inside it, or select anything else to open its page. Use the breadcrumbs to go back up.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'When you open an empty '
-      -
-        type: text
-        text: Place
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ', SunnyHome offers one-click '
-      -
-        type: text
-        text: Storage
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: 'suggestions tailored to that room so you can set up common shelves and bins quickly.'
+        text: 'When you open an empty place, SunnyHome suggests storage that suits the room, like shelves or bins. Add one with a single click.'
   -
     type: set
     attrs:
-      id: l41x277z
+      id: 1tgvJFFu
       values:
         type: callout
         kind: tip
@@ -342,7 +312,7 @@ content:
             content:
               -
                 type: text
-                text: 'Adding a whole shelf or box at once? Use '
+                text: 'Adding a whole shelf or box? Use '
               -
                 type: text
                 text: 'Bulk add'
@@ -362,10 +332,19 @@ content:
                       href: '/docs/mobile-app#bulk-add-to-inventory'
               -
                 type: text
-                text: ' to photograph several belongings in a row. On supported iPhones it can also suggest names from the photos, which is off until you turn it on in '
+                text: " to photograph several things in a row. On supported iPhones it can also suggest names from the photos. That's off until you turn on "
               -
                 type: text
-                text: 'Settings → Privacy'
+                text: 'Suggest names from photos'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ' in '
+              -
+                type: text
+                text: Settings
                 marks:
                   -
                     type: bold
@@ -379,13 +358,13 @@ content:
     content:
       -
         type: text
-        text: 'View an entry'
+        text: 'Look at one thing'
   -
     type: paragraph
     content:
       -
         type: text
-        text: "An entry's page shows its type, "
+        text: 'Its page shows what kind it is, '
       -
         type: text
         text: 'Where it is'
@@ -394,7 +373,7 @@ content:
             type: bold
       -
         type: text
-        text: ' (with clickable parent links and a '
+        text: ' (with a '
       -
         type: text
         text: Move
@@ -430,7 +409,7 @@ content:
             type: bold
       -
         type: text
-        text: ' (or '
+        text: ' or '
       -
         type: text
         text: 'Put something inside'
@@ -439,7 +418,13 @@ content:
             type: bold
       -
         type: text
-        text: ') to create a new entry already placed inside it. Use '
+        text: ' to add something already placed inside it.'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'From the inventory list, choose '
       -
         type: text
         text: View
@@ -448,7 +433,7 @@ content:
             type: bold
       -
         type: text
-        text: " in an entry's menu to open its page from the inventory list."
+        text: " in a row's menu to open its page."
   -
     type: heading
     attrs:
@@ -462,7 +447,7 @@ content:
     content:
       -
         type: text
-        text: "An entry can hold up to 10 photos (up to 10 MB each). The first photo is the primary one shown as the thumbnail in lists and next to the entry's name."
+        text: 'Each thing can have up to 10 photos, up to 10 MB each. The first photo is the one you see in lists.'
   -
     type: heading
     attrs:
@@ -482,13 +467,13 @@ content:
             content:
               -
                 type: text
-                text: 'Manage photos:'
+                text: Photos
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: " On an entry's page, select a thumbnail to view it larger or step through with the arrows. Select "
+                text: ': on its page, select a photo to see it bigger, and use the arrows to step through. Select '
               -
                 type: text
                 text: 'Add photo'
@@ -506,7 +491,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to move a photo to the front, drag thumbnails to reorder, or use the trash button to delete a photo.'
+                text: ' to move a photo to the front, or the trash button to delete one. Drag photos to reorder them.'
       -
         type: listItem
         content:
@@ -515,13 +500,13 @@ content:
             content:
               -
                 type: text
-                text: 'QR codes:'
+                text: 'QR codes'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' Select '
+                text: ': choose '
               -
                 type: text
                 text: 'QR code'
@@ -530,7 +515,7 @@ content:
                     type: bold
               -
                 type: text
-                text: " from an entry's page or menu to show a scannable QR code and short link ("
+                text: ' on its page or in its menu. You get a code to scan and a short link ('
               -
                 type: text
                 text: /i/<id>
@@ -539,7 +524,7 @@ content:
                     type: code
               -
                 type: text
-                text: "). Scanning it opens the entry's contents if it holds other entries, or its detail page otherwise."
+                text: "). Scanning it opens what's inside, or the thing's own page if nothing is."
   -
     type: heading
     attrs:
@@ -559,13 +544,13 @@ content:
             content:
               -
                 type: text
-                text: 'Manage photos:'
+                text: Photos
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: " Open an entry's "
+                text: ': open '
               -
                 type: text
                 text: Edit
@@ -574,7 +559,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' screen to take or choose photos, '
+                text: ' to take or choose photos, pick the '
               -
                 type: text
                 text: 'Make main photo'
@@ -583,7 +568,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', move photos up or down, or delete them (works offline).'
+                text: ', move photos up or down, or delete them. This works offline too.'
       -
         type: listItem
         content:
@@ -592,22 +577,22 @@ content:
             content:
               -
                 type: text
-                text: 'Print a label:'
+                text: 'Print a label'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: " Open an entry's "
+                text: ': open the '
               -
                 type: text
-                text: 'More (…)'
+                text: More
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' menu and select '
+                text: ' menu and choose '
               -
                 type: text
                 text: 'Print label'
@@ -616,7 +601,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to copy the name/link or '
+                text: '. Copy the name or link, or choose '
               -
                 type: text
                 text: 'Share for printing'
@@ -625,7 +610,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to a label printer app or AirPrint.'
+                text: ' to send it to a label printer app or AirPrint.'
       -
         type: listItem
         content:
@@ -634,22 +619,13 @@ content:
             content:
               -
                 type: text
-                text: 'Scan a label:'
+                text: 'Scan a label'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' Tap '
-              -
-                type: text
-                text: 'Scan label'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' in the '
+                text: ': tap the scan button in the '
               -
                 type: text
                 text: Inventory
@@ -658,7 +634,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' search bar to scan a SunnyHome QR label and jump straight to the entry (automatically switching teams if needed).'
+                text: " search bar and point it at a SunnyHome QR label. It opens that thing, and switches teams for you if it's in another one."
   -
     type: heading
     attrs:
@@ -666,40 +642,13 @@ content:
     content:
       -
         type: text
-        text: 'Search, filter, and update inventory'
+        text: 'Find, filter, and change things'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Use the search field to find entries anywhere in the inventory by '
-      -
-        type: text
-        text: name
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' or by '
-      -
-        type: text
-        text: 'extra detail values'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: '. Each result shows any matched detail and the full path under '
-      -
-        type: text
-        text: 'Where it is'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: '. The filter menu can limit results to '
+        text: 'Search finds things anywhere in your inventory, by name or by the value of an extra detail. Each result shows where it is. The filter menu narrows results to '
       -
         type: text
         text: Place
@@ -726,7 +675,7 @@ content:
             type: bold
       -
         type: text
-        text: ', and can turn on '
+        text: ', and '
       -
         type: text
         text: 'Show deleted'
@@ -735,13 +684,13 @@ content:
             type: bold
       -
         type: text
-        text: ' to inspect deleted entries.'
+        text: " shows what's been deleted."
   -
     type: paragraph
     content:
       -
         type: text
-        text: "An entry's menu provides these actions:"
+        text: "Each row's menu has:"
   -
     type: bulletList
     content:
@@ -759,7 +708,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' changes its name, type, location, or extra details.'
+                text: ' to change its name, kind, place, or extra details.'
       -
         type: listItem
         content:
@@ -774,7 +723,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' creates a scannable link back to the entry.'
+                text: ' for a code that links back to it.'
       -
         type: listItem
         content:
@@ -789,7 +738,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' creates up to 25 copies, useful for similar containers or repeated household items.'
+                text: ' to add up to 25 copies, handy for matching boxes or repeated items. Copies go in the same place as the original.'
       -
         type: listItem
         content:
@@ -804,7 +753,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' transfers the entry (and everything inside it) to another team you belong to.'
+                text: ' to send it, and everything inside it, to another team you belong to.'
       -
         type: listItem
         content:
@@ -819,7 +768,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' moves the entry into the deleted-items view. Any entries that were inside it move to '
+                text: ' to move it to the deleted list. Anything inside it moves to '
               -
                 type: text
                 text: 'Not in a place yet'
@@ -834,7 +783,7 @@ content:
     content:
       -
         type: text
-        text: 'Select multiple entries using their checkboxes to '
+        text: 'Select several rows to '
       -
         type: text
         text: Move
@@ -852,7 +801,7 @@ content:
             type: bold
       -
         type: text
-        text: ' them together. In the '
+        text: ' them together. With '
       -
         type: text
         text: 'Show deleted'
@@ -861,7 +810,7 @@ content:
             type: bold
       -
         type: text
-        text: ' view, use '
+        text: ' on, choose '
       -
         type: text
         text: Restore
@@ -870,7 +819,7 @@ content:
             type: bold
       -
         type: text
-        text: ' (individually or in bulk) to return entries, or '
+        text: ' to bring things back, or '
       -
         type: text
         text: 'Delete forever'
@@ -879,11 +828,11 @@ content:
             type: bold
       -
         type: text
-        text: ' to remove an entry permanently.'
+        text: ' to remove one for good.'
   -
     type: set
     attrs:
-      id: 3RmMbDcB
+      id: od0zBpNO
       values:
         type: callout
         kind: warning
@@ -899,5 +848,5 @@ content:
                     type: bold
               -
                 type: text
-                text: ' cannot be undone.'
+                text: " can't be undone."
 ---

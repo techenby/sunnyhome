@@ -1,8 +1,8 @@
 ---
-id: a53076d0-7991-4dca-9577-c250c4be288f
+id: 44a2e7b7-c0a0-47ff-98b4-fde4d0404592
 blueprint: doc
 title: 'Host your own SunnyHome'
-description: 'Run your own copy of SunnyHome on Laravel Cloud instead of using sunnyhome.app.'
+description: "Run your own copy of SunnyHome on Laravel Cloud, so your household's data lives on a server you control."
 nav_title: 'Host your own'
 icon: server-stack
 color: gray
@@ -13,7 +13,7 @@ content:
     content:
       -
         type: text
-        text: "SunnyHome is open source, so you don't have to keep your household on sunnyhome.app. This guide walks through running your own copy on "
+        text: "SunnyHome is open source, so your household doesn't have to live on my.sunnyhome.app. This guide sets up your own copy on "
       -
         type: text
         text: 'Laravel Cloud'
@@ -24,13 +24,13 @@ content:
               href: 'https://cloud.laravel.com'
       -
         type: text
-        text: ', the same host sunnyhome.app uses.'
+        text: ', the same host my.sunnyhome.app uses.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: "Your copy is just the app. The sunnyhome.app website, with its landing page, privacy policy, terms, and costs page, isn't part of it. Your site's address takes people to the login page, or to their dashboard once they're signed in, and it asks search engines not to index it."
+        text: "Your copy is the app only. The sunnyhome.app website, with the docs, privacy policy, terms, and costs pages, isn't part of it. Your site's address opens the login page, or the dashboard once you're signed in, and it asks search engines not to index it."
   -
     type: paragraph
     content:
@@ -48,7 +48,7 @@ content:
             content:
               -
                 type: text
-                text: 'A GitHub account to fork the repository.'
+                text: 'A GitHub account, to fork the repository.'
       -
         type: listItem
         content:
@@ -77,7 +77,7 @@ content:
                       href: 'https://fluxui.dev'
               -
                 type: text
-                text: " license. SunnyHome's interface is built with Flux Pro, and the build can't install it without a license."
+                text: " license. SunnyHome's screens are built with Flux Pro, and the build can't install it without one."
       -
         type: listItem
         content:
@@ -86,7 +86,7 @@ content:
             content:
               -
                 type: text
-                text: "A domain name, if you don't want to use the address Cloud gives you."
+                text: "A domain name, if you don't want the address Cloud gives you."
       -
         type: listItem
         content:
@@ -95,16 +95,16 @@ content:
             content:
               -
                 type: text
-                text: 'An email provider that supports SMTP, such as Resend, Postmark, or Amazon SES, so invitations and password resets reach people.'
+                text: 'An email provider with SMTP, such as Resend, Postmark, or Amazon SES, so invitations and password resets reach people.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'If you want to run SunnyHome on your own computer to change the code, see '
+        text: 'To run SunnyHome on your own computer and change the code, see '
       -
         type: text
-        text: 'Local Development'
+        text: 'Local development'
         marks:
           -
             type: link
@@ -112,7 +112,7 @@ content:
               href: 'https://github.com/techenby/sunnyhome/blob/main/docs/local-development.md'
       -
         type: text
-        text: ' instead.'
+        text: instead.
   -
     type: heading
     attrs:
@@ -137,13 +137,13 @@ content:
               href: 'https://github.com/techenby/sunnyhome'
       -
         type: text
-        text: ' on GitHub. Cloud deploys from your fork, so you choose when to take new changes.'
+        text: ' on GitHub. Cloud deploys from your fork, so you decide when to take new changes.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'The repository holds two apps. The web app, which is everything this guide sets up, lives in the '
+        text: 'The repository has three folders: '
       -
         type: text
         text: web
@@ -152,7 +152,34 @@ content:
             type: code
       -
         type: text
-        text: ' folder.'
+        text: ' is the app, '
+      -
+        type: text
+        text: mobile
+        marks:
+          -
+            type: code
+      -
+        type: text
+        text: ' is the phone app, and '
+      -
+        type: text
+        text: site
+        marks:
+          -
+            type: code
+      -
+        type: text
+        text: ' is the sunnyhome.app website. This guide only sets up '
+      -
+        type: text
+        text: web
+        marks:
+          -
+            type: code
+      -
+        type: text
+        text: .
   -
     type: heading
     attrs:
@@ -172,7 +199,7 @@ content:
             content:
               -
                 type: text
-                text: "In Laravel Cloud, create an application from your fork's repository."
+                text: 'In Laravel Cloud, create an application from your fork.'
       -
         type: listItem
         content:
@@ -252,7 +279,7 @@ content:
     content:
       -
         type: text
-        text: "Serverless Postgres can scale to zero, so you only pay for the time it's awake. sunnyhome.app uses a 60-second sleep timer. See "
+        text: "Serverless Postgres can sleep when nobody's using it, so you only pay while it's awake. my.sunnyhome.app uses a 60-second sleep timer. A kiosk changes this; see "
       -
         type: text
         text: 'keep costs down'
@@ -263,7 +290,7 @@ content:
               href: '#keep-costs-down'
       -
         type: text
-        text: ' for how a kiosk affects this.'
+        text: .
   -
     type: heading
     attrs:
@@ -277,7 +304,7 @@ content:
     content:
       -
         type: text
-        text: "Photos of recipes and inventory items are stored as files, and Cloud's servers don't keep files between deployments. Select "
+        text: "Photos of recipes and inventory are stored as files, and Cloud's servers don't keep files between deployments. Select "
       -
         type: text
         text: 'Add bucket'
@@ -342,7 +369,7 @@ content:
             type: code
       -
         type: text
-        text: ' and the database, storage, and queue variables itself, and variables you add take priority over the ones it sets.'
+        text: ' and the database, storage, and queue variables for you. Anything you add here wins over what Cloud sets.'
   -
     type: table
     content:
@@ -384,7 +411,7 @@ content:
                     type: code
               -
                 type: text
-                text: ", or whatever you'd like the app to be called."
+                text: ", or whatever you'd like to call it."
       -
         type: tableRow
         content:
@@ -664,7 +691,100 @@ content:
     content:
       -
         type: text
-        text: "If the environment doesn't already have an "
+        text: 'Why some of these matter:'
+  -
+    type: bulletList
+    content:
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: SESSION_DRIVER
+                marks:
+                  -
+                    type: code
+              -
+                type: text
+                text: ' has to be '
+              -
+                type: text
+                text: database
+                marks:
+                  -
+                    type: code
+              -
+                type: text
+                text: '. With cookie sessions, the page where you let an AI assistant connect stores more than a cookie can hold, and '
+              -
+                type: text
+                text: 'Allow access'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ' fails.'
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK
+                marks:
+                  -
+                    type: code
+              -
+                type: text
+                text: " keeps a photo in the bucket between choosing it and saving the form, so it isn't lost if Cloud swaps the server in between."
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: 'With Resend, you can skip the SMTP settings: set '
+              -
+                type: text
+                text: MAIL_MAILER
+                marks:
+                  -
+                    type: code
+              -
+                type: text
+                text: ' to '
+              -
+                type: text
+                text: resend
+                marks:
+                  -
+                    type: code
+              -
+                type: text
+                text: 'and '
+              -
+                type: text
+                text: RESEND_API_KEY
+                marks:
+                  -
+                    type: code
+              -
+                type: text
+                text: ' to your Resend API key.'
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'If the environment has no '
       -
         type: text
         text: APP_KEY
@@ -673,7 +793,7 @@ content:
             type: code
       -
         type: text
-        text: ', create one by running '
+        text: ' yet, run '
       -
         type: text
         text: 'php artisan key:generate --show'
@@ -682,7 +802,7 @@ content:
             type: code
       -
         type: text
-        text: ' in a local copy of SunnyHome and add the result as '
+        text: 'in a local copy of SunnyHome and add the result as '
       -
         type: text
         text: APP_KEY
@@ -691,13 +811,13 @@ content:
             type: code
       -
         type: text
-        text: ". Keep it the same from then on: SunnyHome uses it to encrypt two-factor secrets and calendar feed addresses, so a new key on its own can't read them."
+        text: ". Don't change it afterwards. SunnyHome uses it to encrypt two-factor secrets and calendar feed addresses, and a new key can't read them."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'If you do need a new key, move the old one into '
+        text: 'If you ever have to replace the key, put the old one in '
       -
         type: text
         text: APP_PREVIOUS_KEYS
@@ -706,7 +826,7 @@ content:
             type: code
       -
         type: text
-        text: ' (a comma-separated list) when you set the new '
+        text: '(a comma-separated list) when you set the new '
       -
         type: text
         text: APP_KEY
@@ -716,81 +836,6 @@ content:
       -
         type: text
         text: '. SunnyHome can then still read everything saved with the old key.'
-  -
-    type: paragraph
-    content:
-      -
-        type: text
-        text: LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK
-        marks:
-          -
-            type: code
-      -
-        type: text
-        text: " keeps a photo in the bucket between choosing it and saving the form, so it isn't lost if Cloud replaces the server in between."
-  -
-    type: paragraph
-    content:
-      -
-        type: text
-        text: SESSION_DRIVER
-        marks:
-          -
-            type: code
-      -
-        type: text
-        text: ' must be '
-      -
-        type: text
-        text: database
-        marks:
-          -
-            type: code
-      -
-        type: text
-        text: '. With cookie sessions, the page where you allow an AI assistant to connect stores more than a browser cookie can hold, and selecting '
-      -
-        type: text
-        text: 'Allow access'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' fails.'
-  -
-    type: paragraph
-    content:
-      -
-        type: text
-        text: 'If you use Resend, you can skip the SMTP settings: set '
-      -
-        type: text
-        text: MAIL_MAILER
-        marks:
-          -
-            type: code
-      -
-        type: text
-        text: ' to '
-      -
-        type: text
-        text: resend
-        marks:
-          -
-            type: code
-      -
-        type: text
-        text: ' and '
-      -
-        type: text
-        text: RESEND_API_KEY
-        marks:
-          -
-            type: code
-      -
-        type: text
-        text: ' to your Resend API key instead.'
   -
     type: heading
     attrs:
@@ -804,10 +849,7 @@ content:
     content:
       -
         type: text
-        text: 'The '
-      -
-        type: text
-        text: 'AI assistant connection'
+        text: 'AI assistants'
         marks:
           -
             type: link
@@ -815,7 +857,7 @@ content:
               href: /docs/ai-assistants
       -
         type: text
-        text: ' signs its tokens with a pair of keys. Without them, every assistant request fails.'
+        text: ' sign in with tokens that need a pair of keys. Without them, every assistant request fails.'
   -
     type: paragraph
     content:
@@ -854,7 +896,7 @@ content:
             type: code
       -
         type: text
-        text: '. Copy the full contents of each file, including the first and last lines, into '
+        text: ". Copy each file's full contents, including the first and last lines, into "
       -
         type: text
         text: PASSPORT_PRIVATE_KEY
@@ -910,7 +952,7 @@ content:
             type: code
       -
         type: text
-        text: " file during the build but doesn't make them available to the build's shell, so the build reads the Flux license from that file before installing anything. Replace the build commands with the ones sunnyhome.app uses:"
+        text: " file during the build, but the build's shell can't see them. So the first command reads the Flux license from that file before anything is installed. Replace the build commands with the ones my.sunnyhome.app uses:"
   -
     type: codeBlock
     attrs:
@@ -968,7 +1010,7 @@ content:
                     type: bold
               -
                 type: text
-                text: '. It refreshes connected calendar feeds every 15 minutes, and each night it prepares the next week of routines, clears expired sign-in tokens, and removes expired team invitations. Cloud wakes a sleeping app to run it.'
+                text: '. It refreshes calendar feeds every 15 minutes. Each night it prepares the next week of routines and clears out expired sign-in tokens, team invitations, and kiosk pairing codes. Cloud wakes a sleeping app to run it.'
       -
         type: listItem
         content:
@@ -986,13 +1028,13 @@ content:
                     type: bold
               -
                 type: text
-                text: " and choose a Flex size. Team invitation emails and household downloads are sent from the queue, so they won't go out without it. Cloud points SunnyHome at the queue for you. A household download can take up to about 3 minutes, so keep the queue's visibility timeout at 180 seconds or more."
+                text: " and choose a Flex size. Invitation emails and household downloads go out through the queue, so they won't be sent without it. Cloud connects SunnyHome to the queue for you. A household download can take up to about 3 minutes, so keep the queue's visibility timeout at 180 seconds or more."
   -
     type: paragraph
     content:
       -
         type: text
-        text: "A managed queue runs on its own compute, sleeps when there's nothing to do, and wakes when a job arrives, so invitations go out even while the app is asleep. Cloud bills it separately for worker time and queue operations."
+        text: "A managed queue runs on its own and sleeps when there's nothing to do, so invitations still go out while the app is asleep. Cloud bills it separately."
   -
     type: heading
     attrs:
@@ -1006,7 +1048,7 @@ content:
     content:
       -
         type: text
-        text: 'Deploy the environment. When it finishes, open your site and select '
+        text: "Deploy the environment. When it's done, open your site and select "
       -
         type: text
         text: Register
@@ -1015,10 +1057,10 @@ content:
             type: bold
       -
         type: text
-        text: ' to create your account. Everyone in your household registers on your site the same way, and you can invite them to your team from '
+        text: ' to create your account. Everyone in your household registers on your site the same way, and you can invite them to your team; see '
       -
         type: text
-        text: 'Teams and Households'
+        text: 'Teams and households'
         marks:
           -
             type: link
@@ -1055,7 +1097,7 @@ content:
     content:
       -
         type: text
-        text: 'These features turn on when their keys are set. Everything else works without them.'
+        text: 'These turn on when you set their keys. Everything else works without them.'
   -
     type: table
     content:
@@ -1191,7 +1233,7 @@ content:
     content:
       -
         type: text
-        text: 'sunnyhome.app also uses Bento for its mailing list. Leave the '
+        text: 'my.sunnyhome.app also uses Bento for its newsletter. Leave the '
       -
         type: text
         text: 'BENTO_*'
@@ -1200,7 +1242,7 @@ content:
             type: code
       -
         type: text
-        text: "variables unset; SunnyHome skips Bento when they're empty."
+        text: 'variables empty and SunnyHome skips it.'
   -
     type: heading
     attrs:
@@ -1223,16 +1265,16 @@ content:
             type: bold
       -
         type: text
-        text: " for the App cluster and keep the database's sleep timer short so both sleep when nobody is using SunnyHome."
+        text: " for the App cluster and keep the database's sleep timer short, so both sleep when nobody is using SunnyHome."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'A kiosk display keeps things awake. It refreshes its data every ten minutes, which wakes the app and the database each time. On sunnyhome.app, the kiosk is the biggest part of the bill. See '
+        text: 'A kiosk keeps them awake. It refreshes every ten minutes, which wakes the app and the database each time. On my.sunnyhome.app, kiosks are the biggest part of the bill. See '
       -
         type: text
-        text: 'what sunnyhome.app costs'
+        text: 'what SunnyHome costs'
         marks:
           -
             type: link
@@ -1254,10 +1296,10 @@ content:
     content:
       -
         type: text
-        text: 'AI assistants connect to your site the same way they connect to sunnyhome.app. Follow '
+        text: 'AI assistants connect to your site the same way they connect to my.sunnyhome.app. Follow '
       -
         type: text
-        text: 'Connect an AI Assistant'
+        text: 'Connect an AI assistant'
         marks:
           -
             type: link
@@ -1265,22 +1307,22 @@ content:
               href: /docs/ai-assistants
       -
         type: text
-        text: "and use the MCP server address shown on your site's "
+        text: "and use the MCP server address on your site's "
       -
         type: text
-        text: 'Settings → API tokens'
+        text: 'Settings → API Tokens'
         marks:
           -
             type: bold
       -
         type: text
-        text: page.
+        text: ' page.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: "The SunnyHome mobile app can't connect to your site. The copy we publish only talks to sunnyhome.app, and there's no setting to change that. To use the mobile app with your own server, you'd need to build it yourself from the "
+        text: "The SunnyHome app from the App Store can't connect to your site. It only talks to my.sunnyhome.app, and there's no setting to change that. To use the phone app with your own server, build it yourself from the "
       -
         type: text
         text: mobile

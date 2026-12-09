@@ -1,8 +1,8 @@
 ---
-id: ce0c5dff-bbf4-416f-aae3-4aa6c592cc30
+id: 2f65b9e8-5121-4c58-9aac-cd29869085fe
 blueprint: doc
 title: 'Set up a kiosk'
-description: 'Pair a shared display with SunnyHome and understand how it refreshes, recovers, and records changes.'
+description: 'Pair a tablet or spare screen with your household, and see how it stays up to date.'
 icon: qr-code
 color: violet
 platforms:
@@ -14,7 +14,7 @@ content:
     content:
       -
         type: text
-        text: 'A kiosk is a shared SunnyHome display for calendars, routines, lists, and weather—ideal for a wall-mounted tablet or countertop screen.'
+        text: "A kiosk is a shared screen for your household's calendar, routines, and lists. A tablet on the wall or a screen on the kitchen counter works well."
   -
     type: heading
     attrs:
@@ -34,7 +34,7 @@ content:
             content:
               -
                 type: text
-                text: "Open SunnyHome's "
+                text: "On the screen you want to use, open SunnyHome's "
               -
                 type: text
                 text: /kiosk
@@ -43,7 +43,7 @@ content:
                     type: code
               -
                 type: text
-                text: ' page on the device that will be used as the display.'
+                text: ' page. It shows a QR code and a pairing code.'
       -
         type: listItem
         content:
@@ -52,7 +52,7 @@ content:
             content:
               -
                 type: text
-                text: 'Scan the QR code with a phone or computer where you are signed in to SunnyHome. You can also open the displayed pairing URL manually. Each pairing code lasts 15 minutes and rotates automatically if it expires before you scan it.'
+                text: "Scan the QR code with a phone where you're signed in to SunnyHome. The code lasts 15 minutes, and the screen shows a new one when it runs out."
       -
         type: listItem
         content:
@@ -61,7 +61,25 @@ content:
             content:
               -
                 type: text
-                text: 'Give the display an optional name, choose the team it should show, and select '
+                text: 'Give the display a name if you like, such as "Kitchen display". If you''re on more than one team, pick the team under '
+              -
+                type: text
+                text: 'Pair to team'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: .
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
+              -
+                type: text
+                text: 'Select '
               -
                 type: text
                 text: 'Pair display'
@@ -70,49 +88,46 @@ content:
                     type: bold
               -
                 type: text
-                text: .
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: 'After the display loads, use the kiosk sidebar to switch between '
-              -
-                type: text
-                text: Calendar
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', '
-              -
-                type: text
-                text: Routines
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', and '
-              -
-                type: text
-                text: Lists
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: .
+                text: '. The kiosk opens on the calendar.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Actions performed on the kiosk are credited to the SunnyHome account that paired the display. If that account later loses access to the team, the kiosk is unpaired automatically.'
+        text: 'Use the kiosk sidebar to switch between '
+      -
+        type: text
+        text: Calendar
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ', '
+      -
+        type: text
+        text: Routines
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ', and '
+      -
+        type: text
+        text: Lists
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: .
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'Anything done on the kiosk, like checking off a step, is recorded as the person who paired it. If that person leaves the team, the kiosk unpairs itself.'
   -
     type: heading
     attrs:
@@ -120,13 +135,13 @@ content:
     content:
       -
         type: text
-        text: 'Refresh and automatic recovery'
+        text: 'Keeping it up to date'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Kiosk pages refresh their data automatically every ten minutes. Select '
+        text: 'The kiosk reloads its data every ten minutes. To see a change straight away, select '
       -
         type: text
         text: Refresh
@@ -135,13 +150,13 @@ content:
             type: bold
       -
         type: text
-        text: ' at the bottom of the kiosk sidebar when you want to load a change immediately.'
+        text: ' at the bottom of the kiosk sidebar.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'If the display loses its network connection or encounters repeated errors, the kiosk automatically attempts to reload and recover once connectivity returns.'
+        text: 'If the network drops or the kiosk keeps hitting errors, it reloads itself once it can reach SunnyHome again.'
   -
     type: heading
     attrs:
@@ -155,16 +170,25 @@ content:
     content:
       -
         type: text
-        text: 'Team owners and admins can disconnect a paired display at any time from '
+        text: 'Team owners and admins can unpair a display. In the web app, open '
       -
         type: text
-        text: 'Kiosk → Settings → Paired displays'
+        text: Kiosk
         marks:
           -
             type: bold
       -
         type: text
-        text: ' in the main app by selecting '
+        text: ', then '
+      -
+        type: text
+        text: Settings
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ', and select '
       -
         type: text
         text: Forget
@@ -173,7 +197,16 @@ content:
             type: bold
       -
         type: text
-        text: '. The display returns to the QR pairing screen.'
+        text: ' next to the display under '
+      -
+        type: text
+        text: 'Paired displays'
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: '. The display goes back to the pairing screen.'
   -
     type: heading
     attrs:
@@ -193,7 +226,7 @@ content:
             content:
               -
                 type: text
-                text: 'Customize display settings, weather, screensaver, and night mode'
+                text: 'Change how the kiosk looks'
                 marks:
                   -
                     type: link
@@ -221,7 +254,7 @@ content:
             content:
               -
                 type: text
-                text: 'Complete scheduled routines'
+                text: 'Check off routines'
                 marks:
                   -
                     type: link
@@ -235,7 +268,7 @@ content:
             content:
               -
                 type: text
-                text: 'Use shared lists and checklists'
+                text: 'Use shared lists'
                 marks:
                   -
                     type: link

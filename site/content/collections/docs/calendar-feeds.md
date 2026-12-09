@@ -1,8 +1,8 @@
 ---
-id: fac36310-0ece-43c3-90a1-92dca77bb654
+id: a71422a5-1e9d-4070-b898-bfa2291bcea7
 blueprint: doc
 title: 'Calendar feeds'
-description: 'Add Proton Calendar, Google Calendar, or other iCal feeds to your kiosk, Dashboard, and mobile app.'
+description: 'Show events from Proton Calendar, Google Calendar, or any other iCal calendar on the kiosk, the Dashboard, and the mobile app.'
 icon: calendar-days
 color: violet
 platforms:
@@ -15,34 +15,7 @@ content:
     content:
       -
         type: text
-        text: 'Calendar feeds display events from an external calendar across SunnyHome—on your kiosk '
-      -
-        type: text
-        text: Calendar
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ', the kiosk screensaver ('
-      -
-        type: text
-        text: 'Next up'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: '), the main app '
-      -
-        type: text
-        text: Dashboard
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' ('
+        text: 'A calendar feed brings events from a calendar you already use into SunnyHome. They show on the kiosk calendar and screensaver, in '
       -
         type: text
         text: 'Coming up'
@@ -51,16 +24,7 @@ content:
             type: bold
       -
         type: text
-        text: '), and the '
-      -
-        type: text
-        text: 'mobile app'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: '. Each feed needs an iCalendar ('
+        text: " on the Dashboard, and in the mobile app. All you need is the calendar's iCal ("
       -
         type: text
         text: .ics
@@ -69,17 +33,17 @@ content:
             type: code
       -
         type: text
-        text: ') URL from your calendar provider.'
+        text: ') link.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Calendar feeds are read-only. Changes made in SunnyHome do not update the original calendar. SunnyHome refreshes feeds every 15 minutes, so new or edited events may take a short time to appear. Each team can connect up to 25 calendar feeds.'
+        text: "Feeds only go one way: SunnyHome shows the events but can't change them. It checks each feed every 15 minutes, so a new event can take a little while to appear. A team can have up to 25 feeds."
   -
     type: set
     attrs:
-      id: XLktpgip
+      id: Ma0fVmgq
       values:
         type: callout
         kind: warning
@@ -89,7 +53,7 @@ content:
             content:
               -
                 type: text
-                text: 'Treat a calendar feed URL like a password. Anyone with the URL may be able to view your calendar. Do not paste it into email, chat, or other public places.'
+                text: "Keep a feed's link private, like a password. Anyone who has it can see that calendar."
   -
     type: heading
     attrs:
@@ -109,7 +73,7 @@ content:
             content:
               -
                 type: text
-                text: 'Open '
+                text: 'In the web app, open '
               -
                 type: text
                 text: Kiosk
@@ -118,16 +82,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' from the sidebar.'
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: 'Select '
+                text: ' from the sidebar, then '
               -
                 type: text
                 text: Calendar
@@ -136,7 +91,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' in the Kiosk configuration sidebar.'
+                text: .
       -
         type: listItem
         content:
@@ -155,40 +110,96 @@ content:
               -
                 type: text
                 text: .
-  -
-    type: set
-    attrs:
-      id: lxZYlAtY
-      values:
-        type: callout
-        kind: tip
-        text:
+      -
+        type: listItem
+        content:
           -
             type: paragraph
             content:
               -
                 type: text
-                text: 'You can also add, edit, or remove calendar feeds from the '
+                text: 'Fill in the form:'
+          -
+            type: bulletList
+            content:
               -
-                type: text
-                text: 'mobile app'
-                marks:
+                type: listItem
+                content:
                   -
-                    type: link
-                    attrs:
-                      href: '/docs/mobile-app#calendar-on-mobile'
+                    type: paragraph
+                    content:
+                      -
+                        type: text
+                        text: Name
+                        marks:
+                          -
+                            type: bold
+                      -
+                        type: text
+                        text: ': something you''ll recognize, like "Family" or "Work".'
+              -
+                type: listItem
+                content:
+                  -
+                    type: paragraph
+                    content:
+                      -
+                        type: text
+                        text: URL
+                        marks:
+                          -
+                            type: bold
+                      -
+                        type: text
+                        text: ': the iCal link from your calendar. A '
+                      -
+                        type: text
+                        text: 'webcal://'
+                        marks:
+                          -
+                            type: code
+                      -
+                        type: text
+                        text: ' link works too.'
+              -
+                type: listItem
+                content:
+                  -
+                    type: paragraph
+                    content:
+                      -
+                        type: text
+                        text: Color
+                        marks:
+                          -
+                            type: bold
+                      -
+                        type: text
+                        text: ": the color for this calendar's events."
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
               -
                 type: text
-                text: ' under '
+                text: 'Select '
               -
                 type: text
-                text: 'Calendar → More (…) → Calendars'
+                text: Create
                 marks:
                   -
                     type: bold
               -
                 type: text
                 text: .
+  -
+    type: paragraph
+    content:
+      -
+        type: text
+        text: 'Repeat for each calendar you want to show.'
   -
     type: paragraph
     content:
@@ -201,133 +212,62 @@ content:
     type: paragraph
     content:
       -
-        type: text
-        text: 'Enter the following details:'
-  -
-    type: bulletList
-    content:
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: Name
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ': A recognizable name, such as '
-              -
-                type: text
-                text: Personal
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ', '
-              -
-                type: text
-                text: Family
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ', or '
-              -
-                type: text
-                text: Work
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: .
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: URL
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ': The iCalendar URL copied from Proton Calendar, Google Calendar, or another calendar provider. You can paste a '
-              -
-                type: text
-                text: 'webcal://'
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ' or '
-              -
-                type: text
-                text: 'webcals://'
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ' link as it is; SunnyHome saves it as '
-              -
-                type: text
-                text: 'https://'
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: .
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: Color
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ": The color used for this feed's events on the kiosk."
-  -
-    type: paragraph
-    content:
-      -
         type: image
         attrs:
           src: 'asset::assets::docs/kiosk/calendar-feeds/kiosk-add-feed.png'
           alt: 'The Add Feed form with fields for a name, URL, and color.'
   -
-    type: paragraph
-    content:
-      -
-        type: text
-        text: 'Select '
-      -
-        type: text
-        text: Create
-        marks:
+    type: set
+    attrs:
+      id: HgFZGs0P
+      values:
+        type: callout
+        kind: tip
+        text:
           -
-            type: bold
-      -
-        type: text
-        text: ' to add the feed. Repeat these steps for each calendar you want to display.'
+            type: paragraph
+            content:
+              -
+                type: text
+                text: 'In the '
+              -
+                type: text
+                text: 'mobile app'
+                marks:
+                  -
+                    type: link
+                    attrs:
+                      href: '/docs/mobile-app#calendar-on-mobile'
+              -
+                type: text
+                text: ', you can manage feeds too: open '
+              -
+                type: text
+                text: Calendar
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ', then the '
+              -
+                type: text
+                text: More
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ' menu, then '
+              -
+                type: text
+                text: Calendars
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: .
   -
     type: heading
     attrs:
@@ -336,12 +276,6 @@ content:
       -
         type: text
         text: 'Get your calendar URL'
-  -
-    type: paragraph
-    content:
-      -
-        type: text
-        text: 'Choose your calendar provider below for step-by-step instructions.'
   -
     type: heading
     attrs:
@@ -355,7 +289,7 @@ content:
     content:
       -
         type: text
-        text: "Sharing a Proton calendar by link needs a paid Proton plan and the Proton Calendar web app. Proton's guide, "
+        text: "Sharing a Proton calendar by link needs a paid Proton plan and the Proton Calendar website. Proton's own guide, "
       -
         type: text
         text: 'How to share a calendar with anyone via a link'
@@ -366,7 +300,7 @@ content:
               href: 'https://proton.me/support/share-calendar-via-link'
       -
         type: text
-        text: ', shows each step.'
+        text: ', has pictures of each step.'
   -
     type: orderedList
     content:
@@ -407,7 +341,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', open the menu next to the calendar you want to add.'
+                text: ', open the menu next to the calendar.'
       -
         type: listItem
         content:
@@ -425,16 +359,7 @@ content:
                     type: bold
               -
                 type: text
-                text: .
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: 'Select '
+                text: ', then '
               -
                 type: text
                 text: 'Share with anyone'
@@ -452,7 +377,7 @@ content:
             content:
               -
                 type: text
-                text: 'Choose the access level for the feed. '
+                text: 'Choose what the link shows. '
               -
                 type: text
                 text: 'Full view'
@@ -461,7 +386,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' includes event details; use a more limited option if the kiosk should only show availability.'
+                text: " includes event details. Pick a more limited option if the kiosk should only show when you're busy."
       -
         type: listItem
         content:
@@ -470,7 +395,7 @@ content:
             content:
               -
                 type: text
-                text: 'Optionally enter a label so you can identify the link later.'
+                text: 'Add a label if you like, so you can find the link later.'
       -
         type: listItem
         content:
@@ -488,16 +413,7 @@ content:
                     type: bold
               -
                 type: text
-                text: .
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: 'Select '
+                text: ', then '
               -
                 type: text
                 text: 'Copy link'
@@ -512,16 +428,7 @@ content:
     content:
       -
         type: text
-        text: "Return to SunnyHome's "
-      -
-        type: text
-        text: 'Add Feed'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' form, paste the link into '
+        text: 'Back in SunnyHome, paste the link into '
       -
         type: text
         text: URL
@@ -530,16 +437,16 @@ content:
             type: bold
       -
         type: text
-        text: ', choose a name and color, and select '
+        text: ' on the '
       -
         type: text
-        text: Create
+        text: 'Add Feed'
         marks:
           -
             type: bold
       -
         type: text
-        text: .
+        text: ' form.'
   -
     type: paragraph
     content:
@@ -561,7 +468,7 @@ content:
     content:
       -
         type: text
-        text: "Google Calendar must be opened in a desktop browser to copy an iCal address. Google's guide, "
+        text: "You'll need Google Calendar on a computer for this, not the phone app. Google's own guide, "
       -
         type: text
         text: 'Sync your calendar with another computer application'
@@ -572,7 +479,7 @@ content:
               href: 'https://support.google.com/calendar/answer/37648'
       -
         type: text
-        text: ', shows each step.'
+        text: ', has more detail.'
   -
     type: orderedList
     content:
@@ -613,7 +520,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', open the menu next to the calendar you want to add.'
+                text: ', open the menu next to the calendar.'
       -
         type: listItem
         content:
@@ -640,7 +547,7 @@ content:
             content:
               -
                 type: text
-                text: 'Scroll to '
+                text: 'Scroll down to '
               -
                 type: text
                 text: 'Integrate calendar'
@@ -671,7 +578,7 @@ content:
   -
     type: set
     attrs:
-      id: 2IyeU1cE
+      id: lkx3aV6r
       values:
         type: callout
         kind: tip
@@ -681,31 +588,13 @@ content:
             content:
               -
                 type: text
-                text: 'Use the '
-              -
-                type: text
-                text: 'Secret address in iCal format'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' unless you intentionally made the calendar public. The public iCal address does not work for a private calendar.'
+                text: "Use the secret address. The public address only works if you've made the calendar public."
   -
     type: paragraph
     content:
       -
         type: text
-        text: "Return to SunnyHome's "
-      -
-        type: text
-        text: 'Add Feed'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' form, paste the address into '
+        text: 'Back in SunnyHome, paste the address into '
       -
         type: text
         text: URL
@@ -714,16 +603,16 @@ content:
             type: bold
       -
         type: text
-        text: ', choose a name and color, and select '
+        text: ' on the '
       -
         type: text
-        text: Create
+        text: 'Add Feed'
         marks:
           -
             type: bold
       -
         type: text
-        text: .
+        text: ' form.'
   -
     type: heading
     attrs:
@@ -731,13 +620,13 @@ content:
     content:
       -
         type: text
-        text: 'Troubleshoot failing feeds'
+        text: 'If a feed stops working'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'If SunnyHome cannot fetch a feed, it displays a '
+        text: "When SunnyHome can't load a feed, it shows a "
       -
         type: text
         text: Failing
@@ -746,7 +635,7 @@ content:
             type: bold
       -
         type: text
-        text: ' badge and error message on the '
+        text: ' badge on the feed in '
       -
         type: text
         text: 'Kiosk → Calendar'
@@ -755,7 +644,7 @@ content:
             type: bold
       -
         type: text
-        text: ' configuration page (as well as a warning indicator in the kiosk calendar header and mobile Calendar view). Common causes include:'
+        text: '. A warning also shows on the kiosk calendar and in the mobile app. The usual causes are:'
   -
     type: bulletList
     content:
@@ -767,16 +656,7 @@ content:
             content:
               -
                 type: text
-                text: "Using Google Calendar's public iCal URL instead of the "
-              -
-                type: text
-                text: 'Secret address in iCal format'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' for a private calendar.'
+                text: 'A Google calendar added with its public address instead of the secret one.'
       -
         type: listItem
         content:
@@ -785,13 +665,13 @@ content:
             content:
               -
                 type: text
-                text: 'A revoked or expired sharing link in your calendar provider.'
+                text: 'A sharing link that was turned off or reset in Proton or Google.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Edit the feed to paste a fresh URL, or remove the feed if you no longer use it.'
+        text: "Edit the feed and paste a fresh link, or remove the feed if you don't need it."
   -
     type: heading
     attrs:
@@ -805,5 +685,5 @@ content:
     content:
       -
         type: text
-        text: 'Removing a feed stops SunnyHome from displaying it, but does not invalidate the feed URL. If a URL was exposed or should no longer work, revoke or reset it in Proton Calendar or Google Calendar as well.'
+        text: 'Removing a feed hides it from SunnyHome, but the link itself still works. If someone else might have the link, turn it off or reset it in Proton Calendar or Google Calendar too.'
 ---

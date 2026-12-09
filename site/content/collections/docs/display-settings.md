@@ -1,8 +1,8 @@
 ---
-id: 6114b6ff-d7ee-4df8-874e-b323a1f945f5
+id: 7ca82ee0-5e2b-4f64-b277-71a877c0953f
 blueprint: doc
 title: 'Display settings and features'
-description: 'Customize kiosk appearance, calendar views, weather, rotation, screensaver, night mode, and paired displays.'
+description: 'Change how the kiosk looks and behaves, from the calendar view and weather to the screensaver and night mode.'
 nav_title: 'Display settings'
 icon: cog-6-tooth
 color: violet
@@ -15,10 +15,10 @@ content:
     content:
       -
         type: text
-        text: 'Once you have '
+        text: "Once you've "
       -
         type: text
-        text: 'paired a kiosk display'
+        text: 'paired a kiosk'
         marks:
           -
             type: link
@@ -26,7 +26,7 @@ content:
               href: /docs/kiosk/set-up
       -
         type: text
-        text: ', you can preview how it fits your screen and customize how it looks and behaves from '
+        text: ', you can change how it looks and behaves from '
       -
         type: text
         text: Kiosk
@@ -35,7 +35,7 @@ content:
             type: bold
       -
         type: text
-        text: ' in the main sidebar.'
+        text: " in the web app's sidebar."
   -
     type: heading
     attrs:
@@ -49,16 +49,13 @@ content:
     content:
       -
         type: text
-        text: 'Open '
-      -
-        type: text
         text: 'Kiosk → Preview'
         marks:
           -
             type: bold
       -
         type: text
-        text: ' to test your kiosk layout from any computer before mounting a tablet or monitor:'
+        text: " shows the kiosk at your screen's size, so you can check the layout before you mount a tablet."
   -
     type: bulletList
     content:
@@ -70,7 +67,7 @@ content:
             content:
               -
                 type: text
-                text: "Enter the display's "
+                text: "Enter the screen's "
               -
                 type: text
                 text: Width
@@ -88,25 +85,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' in pixels (defaults to '
-              -
-                type: text
-                text: '1020'
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ' by '
-              -
-                type: text
-                text: '600'
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ).
+                text: ' in pixels. It starts at 1020 by 600.'
       -
         type: listItem
         content:
@@ -115,7 +94,7 @@ content:
             content:
               -
                 type: text
-                text: 'Use the swap button beside the size fields to switch between landscape and portrait dimensions.'
+                text: 'The button beside the sizes swaps them, to switch between landscape and portrait.'
       -
         type: listItem
         content:
@@ -124,7 +103,22 @@ content:
             content:
               -
                 type: text
-                text: 'The badge next to '
+                text: "If the preview is too big for your window, it's scaled down, and "
+              -
+                type: text
+                text: 'Shown at'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: 'tells you by how much.'
+      -
+        type: listItem
+        content:
+          -
+            type: paragraph
+            content:
               -
                 type: text
                 text: 'Open preview'
@@ -133,25 +127,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' shows the current zoom percentage when the preview is scaled down to fit your browser window.'
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: 'Select '
-              -
-                type: text
-                text: 'Open preview'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' to open the live kiosk view in a new browser tab.'
+                text: ' opens the real kiosk view in a new tab.'
   -
     type: heading
     attrs:
@@ -159,7 +135,7 @@ content:
     content:
       -
         type: text
-        text: 'Configure kiosk settings'
+        text: 'Change kiosk settings'
   -
     type: paragraph
     content:
@@ -174,7 +150,7 @@ content:
             type: bold
       -
         type: text
-        text: ' and select '
+        text: ', make your changes, and select '
       -
         type: text
         text: Save
@@ -183,75 +159,40 @@ content:
             type: bold
       -
         type: text
-        text: ' after making changes.'
+        text: .
   -
-    type: heading
-    attrs:
-      level: 3
+    type: paragraph
     content:
       -
         type: text
-        text: 'Who can change which settings'
-  -
-    type: bulletList
-    content:
+        text: 'Owners and admins can change everything. Members can change '
       -
-        type: listItem
-        content:
+        type: text
+        text: Screensaver
+        marks:
           -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: 'Owners and Admins'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' can change all kiosk settings, including timezone, week start, appearance, calendar view, event style, rotation, weather address, and paired displays.'
+            type: bold
       -
-        type: listItem
-        content:
+        type: text
+        text: ', '
+      -
+        type: text
+        text: 'Return to calendar'
+        marks:
           -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: Members
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' can change '
-              -
-                type: text
-                text: Screensaver
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', '
-              -
-                type: text
-                text: 'Return to calendar'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', and '
-              -
-                type: text
-                text: 'Night mode'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: .
+            type: bold
+      -
+        type: text
+        text: ', and '
+      -
+        type: text
+        text: 'Night mode'
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: .
   -
     type: heading
     attrs:
@@ -277,7 +218,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' controls the kiosk clock, when daily routines roll over at midnight, and calendar event times.'
+                text: ' sets the kiosk clock, event times, and when daily routines start over at midnight.'
       -
         type: listItem
         content:
@@ -292,25 +233,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' sets the first day of the week ('
-              -
-                type: text
-                text: Sunday
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ' through '
-              -
-                type: text
-                text: Saturday
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ') for the kiosk calendar.'
+                text: ' picks the first day of the week on the kiosk calendar.'
       -
         type: listItem
         content:
@@ -325,7 +248,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' sets the kiosk theme to '
+                text: ' sets the kiosk to '
               -
                 type: text
                 text: Light
@@ -343,7 +266,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' (default), or '
+                text: ', or '
               -
                 type: text
                 text: System
@@ -352,7 +275,16 @@ content:
                     type: bold
               -
                 type: text
-                text: ', independent of your personal browser appearance setting.'
+                text: '. It starts on '
+              -
+                type: text
+                text: Dark
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ", and it doesn't change your own appearance setting."
   -
     type: heading
     attrs:
@@ -360,7 +292,7 @@ content:
     content:
       -
         type: text
-        text: 'Calendar layout and event style'
+        text: 'Calendar view and event style'
   -
     type: bulletList
     content:
@@ -378,79 +310,61 @@ content:
                     type: bold
               -
                 type: text
-                text: ' chooses the default calendar view when the kiosk loads:'
-          -
-            type: bulletList
-            content:
+                text: ' picks the view the kiosk starts on. '
               -
-                type: listItem
-                content:
+                type: text
+                text: Automatic
+                marks:
                   -
-                    type: paragraph
-                    content:
-                      -
-                        type: text
-                        text: Automatic
-                        marks:
-                          -
-                            type: bold
-                      -
-                        type: text
-                        text: ' opens '
-                      -
-                        type: text
-                        text: Month
-                        marks:
-                          -
-                            type: bold
-                      -
-                        type: text
-                        text: ' on large displays (at least 1280px wide) and '
-                      -
-                        type: text
-                        text: Week
-                        marks:
-                          -
-                            type: bold
-                      -
-                        type: text
-                        text: ' on smaller screens.'
+                    type: bold
               -
-                type: listItem
-                content:
+                type: text
+                text: ' shows '
+              -
+                type: text
+                text: Month
+                marks:
                   -
-                    type: paragraph
-                    content:
-                      -
-                        type: text
-                        text: 'Choose '
-                      -
-                        type: text
-                        text: Day
-                        marks:
-                          -
-                            type: bold
-                      -
-                        type: text
-                        text: ', '
-                      -
-                        type: text
-                        text: Week
-                        marks:
-                          -
-                            type: bold
-                      -
-                        type: text
-                        text: ', or '
-                      -
-                        type: text
-                        text: Month
-                        marks:
-                          -
-                            type: bold
-                      -
-                        type: text
-                        text: ' to always open in that view.'
+                    type: bold
+              -
+                type: text
+                text: ' on large screens (1280 pixels wide or more) and '
+              -
+                type: text
+                text: Week
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ' on smaller ones. Pick '
+              -
+                type: text
+                text: Day
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ', '
+              -
+                type: text
+                text: Week
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ', or '
+              -
+                type: text
+                text: Month
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ' to always start there.'
       -
         type: listItem
         content:
@@ -465,7 +379,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' controls how calendar event cards are colored:'
+                text: ' sets how events are colored:'
           -
             type: bulletList
             content:
@@ -483,7 +397,7 @@ content:
                             type: bold
                       -
                         type: text
-                        text: ' shows a neutral card with a colored left border.'
+                        text: ': a plain card with a colored edge.'
               -
                 type: listItem
                 content:
@@ -498,7 +412,7 @@ content:
                             type: bold
                       -
                         type: text
-                        text: ' adds a soft color wash matching the feed color.'
+                        text: ": a light wash of the feed's color."
               -
                 type: listItem
                 content:
@@ -513,7 +427,7 @@ content:
                             type: bold
                       -
                         type: text
-                        text: ' fills the entire card with the feed color and adjusts text contrast automatically.'
+                        text: ": the whole card in the feed's color."
   -
     type: paragraph
     content:
@@ -568,16 +482,7 @@ content:
     content:
       -
         type: text
-        text: 'If your tablet or wall display ignores browser or operating-system orientation settings, choose '
-      -
-        type: text
-        text: 0°
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ', '
+        text: "Some tablets ignore the screen's orientation. If yours shows the kiosk sideways, pick "
       -
         type: text
         text: 90°
@@ -613,7 +518,7 @@ content:
             type: bold
       -
         type: text
-        text: ' to rotate the entire kiosk interface inside the browser.'
+        text: ' to turn the whole kiosk.'
   -
     type: heading
     attrs:
@@ -627,7 +532,7 @@ content:
     content:
       -
         type: text
-        text: 'Enter a location under '
+        text: 'Enter your address under '
       -
         type: text
         text: 'Address for weather'
@@ -636,17 +541,17 @@ content:
             type: bold
       -
         type: text
-        text: ' (address, city, state, and ZIP) to show current temperature, weather conditions, and daily high and low temperatures in the kiosk sidebar and on the screensaver. Weather refreshes every 30 minutes.'
+        text: " to show the temperature, conditions, and the day's high and low in the kiosk sidebar and on the screensaver. Pick your address from the suggestions as you type, so the kiosk can find it. Weather updates every 30 minutes."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Pick the address from the suggestions that appear as you type, so the kiosk can find its location. The address is optional: leave it blank, or clear it, to hide the weather.'
+        text: 'To hide the weather, leave the address empty.'
   -
     type: set
     attrs:
-      id: C3er0CVi
+      id: o0t6qga9
       values:
         type: callout
         kind: note
@@ -656,7 +561,7 @@ content:
             content:
               -
                 type: text
-                text: 'If you self-host SunnyHome, the weather tile requires '
+                text: 'If you host your own SunnyHome, weather needs '
               -
                 type: text
                 text: OPENWEATHER_API_KEY
@@ -665,7 +570,7 @@ content:
                     type: code
               -
                 type: text
-                text: 'and address autocomplete requires '
+                text: ' and address suggestions need '
               -
                 type: text
                 text: MAPBOX_API_KEY
@@ -677,7 +582,7 @@ content:
                 text: '. See '
               -
                 type: text
-                text: 'Host Your Own SunnyHome'
+                text: 'Host your own SunnyHome'
                 marks:
                   -
                     type: link
@@ -693,7 +598,7 @@ content:
     content:
       -
         type: text
-        text: 'Screensaver, Return to calendar, and Night mode'
+        text: 'Screensaver, return to calendar, and night mode'
   -
     type: bulletList
     content:
@@ -711,16 +616,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' dims into a full-screen clock, date, weather summary, and '
-              -
-                type: text
-                text: 'Next up'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' calendar event after the chosen idle period ('
+                text: ' shows a large clock, the date, the weather, and the next event after the kiosk has been idle for a while. It starts at 5 minutes, or pick '
               -
                 type: text
                 text: Never
@@ -729,16 +625,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', or 1 to 30 minutes; default '
-              -
-                type: text
-                text: '5 minutes'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: '). The display shifts slightly every minute to help reduce screen burn-in. Tap anywhere to wake it.'
+                text: '. The clock moves slightly every minute to protect the screen. Tap anywhere to wake it.'
       -
         type: listItem
         content:
@@ -753,7 +640,7 @@ content:
                     type: bold
               -
                 type: text
-                text: " switches the kiosk back to today's calendar after the chosen idle time ("
+                text: " takes the kiosk back to today's calendar after it's been idle. It starts at 10 minutes, or pick "
               -
                 type: text
                 text: Never
@@ -762,16 +649,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', or 5 to 60 minutes; default '
-              -
-                type: text
-                text: '10 minutes'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ).
+                text: .
       -
         type: listItem
         content:
@@ -780,40 +658,7 @@ content:
             content:
               -
                 type: text
-                text: 'In-progress routine hold:'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' While the kiosk '
-              -
-                type: text
-                text: Routines
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' board has a routine that is partway done, both '
-              -
-                type: text
-                text: Screensaver
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' and '
-              -
-                type: text
-                text: 'Return to calendar'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: 'wait 30 minutes instead so the screen stays up while someone finishes their steps.'
+                text: 'While someone is partway through a routine on the kiosk, both wait 30 minutes instead, so the screen stays put while they finish.'
       -
         type: listItem
         content:
@@ -828,7 +673,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' replaces the regular screensaver with a dim red clock on a pure black background between the '
+                text: ' swaps the screensaver for a dim red clock on black overnight. Turn it on and set when it '
               -
                 type: text
                 text: Starts
@@ -846,25 +691,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' times you set (defaults to '
-              -
-                type: text
-                text: '22:00'
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ' to '
-              -
-                type: text
-                text: '06:00'
-                marks:
-                  -
-                    type: code
-              -
-                type: text
-                text: ).
+                text: ' (10 PM to 6 AM unless you change them).'
   -
     type: paragraph
     content:
@@ -892,7 +719,13 @@ content:
     content:
       -
         type: text
-        text: 'At the bottom of '
+        text: 'Paired displays'
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ', at the bottom of '
       -
         type: text
         text: 'Kiosk → Settings'
@@ -901,16 +734,7 @@ content:
             type: bold
       -
         type: text
-        text: ', '
-      -
-        type: text
-        text: 'Paired displays'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' lists every device currently paired with the team along with when it was paired and last seen. Team owners and admins can select '
+        text: ', lists every screen paired with your team, with when it was paired and last seen. Owners and admins can select '
       -
         type: text
         text: Forget
@@ -919,7 +743,7 @@ content:
             type: bold
       -
         type: text
-        text: ' on any display to disconnect it and send it back to the QR pairing screen.'
+        text: ' to unpair one. It goes back to the pairing screen.'
   -
     type: heading
     attrs:
@@ -933,7 +757,7 @@ content:
     content:
       -
         type: text
-        text: 'On the display, select '
+        text: 'On the kiosk, select '
       -
         type: text
         text: Calendar
@@ -942,7 +766,7 @@ content:
             type: bold
       -
         type: text
-        text: ' in the kiosk sidebar:'
+        text: ' in the sidebar.'
   -
     type: bulletList
     content:
@@ -981,7 +805,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' views, or use the arrows and '
+                text: ', or use the arrows and '
               -
                 type: text
                 text: Today
@@ -990,7 +814,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to move through dates.'
+                text: ' to move around.'
       -
         type: listItem
         content:
@@ -999,7 +823,7 @@ content:
             content:
               -
                 type: text
-                text: 'Open the feed filter menu in the header to temporarily hide or show individual calendar feeds.'
+                text: 'Use the feed filter in the header to hide or show a calendar for now.'
       -
         type: listItem
         content:
@@ -1008,16 +832,7 @@ content:
             content:
               -
                 type: text
-                text: "When a calendar feed matches a team member's email address as an attendee, invitations awaiting a response appear with a dashed outline, and declined events appear crossed out (and are hidden from the screensaver's "
-              -
-                type: text
-                text: 'Next up'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: preview).
+                text: "If a feed lists someone on your team as a guest, invitations they haven't answered have a dashed edge. Events they've declined are crossed out, and don't show as the screensaver's next event."
       -
         type: listItem
         content:
@@ -1026,10 +841,10 @@ content:
             content:
               -
                 type: text
-                text: 'If one or more feeds fail to refresh, a warning icon appears in the calendar header listing the affected feeds. See '
+                text: "If a feed can't be loaded, a warning icon in the header says which one. See "
               -
                 type: text
-                text: 'Calendar Feeds'
+                text: 'Calendar feeds'
                 marks:
                   -
                     type: link
@@ -1037,7 +852,7 @@ content:
                       href: /docs/kiosk/calendar-feeds
               -
                 type: text
-                text: ' to troubleshoot or update the feed URL.'
+                text: ' to fix it.'
   -
     type: paragraph
     content:
@@ -1049,7 +864,7 @@ content:
   -
     type: set
     attrs:
-      id: d2OhcJVN
+      id: XiOboeSJ
       values:
         type: callout
         kind: note
@@ -1059,14 +874,11 @@ content:
             content:
               -
                 type: text
-                text: 'The '
-              -
-                type: text
                 text: Meals
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' item in the kiosk sidebar is a placeholder for upcoming meal planning features.'
+                text: ' in the kiosk sidebar is a placeholder for meal planning, which is still to come.'
 ---

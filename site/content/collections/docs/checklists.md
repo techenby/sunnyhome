@@ -1,8 +1,8 @@
 ---
-id: b6a12c86-982b-40c3-a603-7ad96889a787
+id: 42ca0408-86d0-42cb-91fe-b94e8aa4ed00
 blueprint: doc
 title: 'Lists and checklists'
-description: 'Create persistent checklists and keep them updated from the main app, mobile app, or a kiosk.'
+description: 'Shared to-do, shopping, and wish lists that stay put until someone checks things off, on the web, your phone, or the kiosk.'
 icon: list-bullet
 color: green
 group: house
@@ -16,22 +16,13 @@ content:
     content:
       -
         type: text
-        text: 'SunnyHome calls checklists '
-      -
-        type: text
-        text: Lists
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' in the navigation. Lists remain available until someone updates them, which makes them useful for groceries, errands, wish lists, and other shared collections.'
+        text: "Lists are for things that stay on the list until someone deals with them: groceries, errands, gift ideas. Unlike routines, they don't reset on a schedule."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Lists belong to the current team and are shared with everyone on that team. Assigning a list to a person helps the household see who it belongs to, but does not make it private or prevent another team member from updating it.'
+        text: "Everyone on the team can see and change every list. Giving a list to a person shows who it's for, but it doesn't hide it from anyone else."
   -
     type: heading
     attrs:
@@ -39,7 +30,7 @@ content:
     content:
       -
         type: text
-        text: 'Create a list in the main app'
+        text: 'Create a list in the web app'
   -
     type: orderedList
     content:
@@ -60,16 +51,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' from the main sidebar.'
-      -
-        type: listItem
-        content:
-          -
-            type: paragraph
-            content:
-              -
-                type: text
-                text: 'Select '
+                text: ' in the sidebar and select '
               -
                 type: text
                 text: 'Add list'
@@ -87,7 +69,16 @@ content:
             content:
               -
                 type: text
-                text: 'Enter a name and choose '
+                text: 'Give it a name and pick a '
+              -
+                type: text
+                text: Type
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': '
               -
                 type: text
                 text: To-do
@@ -114,34 +105,7 @@ content:
                     type: bold
               -
                 type: text
-                text: '. The type supplies a recognizable label and icon; '
-              -
-                type: text
-                text: To-do
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' and '
-              -
-                type: text
-                text: Shopping
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: " lists can also appear on the Dashboard's "
-              -
-                type: text
-                text: 'Open lists'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' card.'
+                text: '. To-do and shopping lists also show up on the Dashboard.'
       -
         type: listItem
         content:
@@ -150,7 +114,7 @@ content:
             content:
               -
                 type: text
-                text: 'Set '
+                text: 'Under '
               -
                 type: text
                 text: 'Belongs to'
@@ -159,7 +123,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to the whole '
+                text: ', pick '
               -
                 type: text
                 text: Household
@@ -168,7 +132,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' or to a specific team member.'
+                text: ' or one person.'
       -
         type: listItem
         content:
@@ -195,22 +159,22 @@ content:
             content:
               -
                 type: text
-                text: 'Add items using the field at the bottom of the list.'
+                text: 'Add items with the '
+              -
+                type: text
+                text: 'Add an item'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ' field at the bottom of the list.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'On a '
-      -
-        type: text
-        text: 'Wish list'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ', you can also paste a link, such as a product page, into the '
+        text: 'On a wish list you can paste a link, like a product page, into '
       -
         type: text
         text: 'Link (optional)'
@@ -219,7 +183,7 @@ content:
             type: bold
       -
         type: text
-        text: ' field when adding an item. Items with a link show a button that opens it in a new tab.'
+        text: ' when you add an item. The item then gets a button that opens the link.'
   -
     type: heading
     attrs:
@@ -227,7 +191,7 @@ content:
     content:
       -
         type: text
-        text: 'Work with lists'
+        text: 'Use your lists'
   -
     type: heading
     attrs:
@@ -247,7 +211,7 @@ content:
             content:
               -
                 type: text
-                text: 'Tap an item to check or uncheck it. SunnyHome records who checked it and shows their name beside the completed item.'
+                text: 'Tap an item to check it off, or tap it again to undo it. A checked item shows who checked it.'
       -
         type: listItem
         content:
@@ -256,7 +220,7 @@ content:
             content:
               -
                 type: text
-                text: 'Use the pencil button beside an item to rename it ('
+                text: 'Use the pencil button to rename an item ('
               -
                 type: text
                 text: Save
@@ -265,16 +229,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' / Enter to apply, '
-              -
-                type: text
-                text: Cancel
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' / Escape to discard), or the trash button to remove it.'
+                text: ', or press Enter), or the trash button to remove it.'
       -
         type: listItem
         content:
@@ -283,7 +238,7 @@ content:
             content:
               -
                 type: text
-                text: 'Once a list contains completed items, open its menu to '
+                text: "Once something is checked off, the list's menu has "
               -
                 type: text
                 text: 'Uncheck all'
@@ -292,7 +247,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' or '
+                text: ' and '
               -
                 type: text
                 text: 'Delete done items'
@@ -301,7 +256,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' (after confirmation).'
+                text: .
       -
         type: listItem
         content:
@@ -310,34 +265,7 @@ content:
             content:
               -
                 type: text
-                text: 'On the '
-              -
-                type: text
-                text: Dashboard
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ', up to three active '
-              -
-                type: text
-                text: To-do
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' or '
-              -
-                type: text
-                text: Shopping
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' lists belonging to the household or to you appear in '
+                text: "The Dashboard's "
               -
                 type: text
                 text: 'Open lists'
@@ -346,25 +274,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' so you can check off items without opening the full list. '
-              -
-                type: text
-                text: 'Wish lists'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' stay on the '
-              -
-                type: text
-                text: Lists
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' page.'
+                text: ' card shows up to three to-do and shopping lists, for the household or for you, so you can check things off without opening them.'
   -
     type: heading
     attrs:
@@ -398,7 +308,7 @@ content:
               href: /docs/mobile-app
       -
         type: text
-        text: '. Everything works offline and syncs when you reconnect:'
+        text: '. Lists work without a connection.'
   -
     type: bulletList
     content:
@@ -410,7 +320,7 @@ content:
             content:
               -
                 type: text
-                text: 'Use the inline '
+                text: 'Type in the '
               -
                 type: text
                 text: 'Add an item'
@@ -419,16 +329,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' bar at the bottom for rapid entry (wish lists include an optional '
-              -
-                type: text
-                text: Link
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' field).'
+                text: ' bar at the bottom. On wish lists you can add a link too.'
       -
         type: listItem
         content:
@@ -437,7 +338,7 @@ content:
             content:
               -
                 type: text
-                text: 'Tap an item to check or uncheck it, or open its '
+                text: 'Tap an item to check it off. Its '
               -
                 type: text
                 text: …
@@ -446,7 +347,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' menu to '
+                text: ' menu has '
               -
                 type: text
                 text: Edit
@@ -455,7 +356,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' (name or link), '
+                text: ', '
               -
                 type: text
                 text: 'Open link'
@@ -464,7 +365,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', or '
+                text: ', and '
               -
                 type: text
                 text: Delete
@@ -482,16 +383,16 @@ content:
             content:
               -
                 type: text
-                text: "Open the list's "
+                text: "The list's "
               -
                 type: text
-                text: 'More (…)'
+                text: …
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' menu to '
+                text: ' menu has '
               -
                 type: text
                 text: Edit
@@ -518,19 +419,28 @@ content:
                     type: bold
               -
                 type: text
-                text: ' (with an '
+                text: ', and '
               -
                 type: text
-                text: Undo
+                text: 'Delete list'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' option), or '
+                text: '. After '
               -
                 type: text
-                text: 'Delete list'
+                text: 'Uncheck all'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ', you can tap '
+              -
+                type: text
+                text: Undo
                 marks:
                   -
                     type: bold
@@ -550,10 +460,10 @@ content:
     content:
       -
         type: text
-        text: 'After '
+        text: "Once you've "
       -
         type: text
-        text: 'setting up a kiosk display'
+        text: 'set up a kiosk'
         marks:
           -
             type: link
@@ -570,7 +480,7 @@ content:
             type: bold
       -
         type: text
-        text: " in the kiosk sidebar and use the list buttons across the top to switch between the team's lists:"
+        text: ' in its sidebar. Switch lists with the buttons across the top.'
   -
     type: bulletList
     content:
@@ -582,7 +492,7 @@ content:
             content:
               -
                 type: text
-                text: 'Add an item with the input at the top of the selected list.'
+                text: 'Add an item with the field at the top of the list.'
       -
         type: listItem
         content:
@@ -591,7 +501,7 @@ content:
             content:
               -
                 type: text
-                text: 'Tap an item to check or uncheck it, or use the '
+                text: 'Tap an item to check it off, or use '
               -
                 type: text
                 text: ×
@@ -600,7 +510,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' button to remove it.'
+                text: ' to remove it.'
       -
         type: listItem
         content:
@@ -609,16 +519,13 @@ content:
             content:
               -
                 type: text
-                text: 'Select '
-              -
-                type: text
                 text: 'Uncheck all'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' to make every item active again, or '
+                text: ' puts every item back, and '
               -
                 type: text
                 text: 'Clear completed'
@@ -627,11 +534,11 @@ content:
                     type: bold
               -
                 type: text
-                text: 'to remove all checked items.'
+                text: ' removes the checked ones.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: "The kiosk can update items, but cannot create or delete an entire list or change a list's name, type, or owner. Make those changes from the web or mobile app."
+        text: "The kiosk can't create, rename, or delete a list. Do that on the web or in the mobile app."
 ---

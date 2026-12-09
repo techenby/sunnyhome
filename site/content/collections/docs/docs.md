@@ -1,8 +1,8 @@
 ---
-id: 7070e45e-dd94-4d52-9398-d2e4707ccddf
+id: b5587bc8-792b-4d5f-bcee-4e4514636597
 blueprint: doc
 title: 'SunnyHome docs'
-description: 'SunnyHome helps a household share routines, lists, calendars, recipes, and belongings in one place—on the web, on your phone, and on a shared wall kiosk.'
+description: 'How to use SunnyHome to share routines, lists, recipes, calendars, and the things you own with your household, on the web, on your phone, and on a kiosk.'
 nav_title: Welcome
 icon: home
 color: coral
@@ -15,44 +15,44 @@ content:
     content:
       -
         type: text
-        text: 'Household essentials'
+        text: 'Around the house'
   -
     type: set
     attrs:
-      id: MP3RD2Yd
+      id: VbgZV4im
       values:
         type: cards
         cards:
           -
-            id: BazxeHbD
+            id: yECWPgmk
             page:
-              - 6dfc1f50-6b2e-4335-a854-0fd33f1661d5
-            description: 'Create your account, set up your home, and learn the Dashboard.'
+              - 1b4545bb-b465-4712-b7c6-dc3c01faa476
+            description: 'Create your account, set up your home, and find your way around.'
           -
-            id: 1HfVngT5
+            id: 4WKqA83q
             page:
-              - 6ad83dfe-9278-4741-aefb-8052f77f81fb
-            description: 'Build repeating schedules and check off steps on any device.'
+              - d8f96655-bb3c-4751-aca4-46c2a74f51e0
+            description: 'Checklists that come back every day, week, or month.'
           -
-            id: oPWMvYmg
+            id: YnLzsBOh
             page:
-              - b6a12c86-982b-40c3-a603-7ad96889a787
-            description: 'Keep shared to-do, shopping, and wish lists up to date everywhere.'
+              - 42ca0408-86d0-42cb-91fe-b94e8aa4ed00
+            description: 'Shared to-do, shopping, and wish lists.'
           -
-            id: 9tkKTqn3
+            id: T6V3jPuK
             page:
-              - 473895fe-42c8-47bd-a7bd-ec1a2a2c350d
-            description: 'Import recipes, cook with timers and scaling, remix, and share.'
+              - be9094b4-7984-4cb4-a6ae-00d82dca6077
+            description: 'Save recipes, cook with timers, and share them.'
           -
-            id: s9fslNMx
+            id: hPPKnN3y
             page:
-              - b1cb2a77-9338-44ff-b4de-e57f2289126f
-            description: 'Track belongings by place, storage, and thing with photos and QR codes.'
+              - 536b2d92-4bac-4142-815f-0d456c70ccb7
+            description: 'Keep track of where everything is, with photos and QR labels.'
           -
-            id: TXpPm36E
+            id: mWZpcKYB
             page:
-              - 9ff96e7a-7259-4721-805e-96cfa8c5e624
-            description: 'Create shared workspaces, invite family members, and manage roles.'
+              - fd62f3d5-d5e6-4f8e-ab82-aa22a347c5dd
+            description: 'Invite your household and choose who can do what.'
   -
     type: heading
     attrs:
@@ -60,34 +60,34 @@ content:
     content:
       -
         type: text
-        text: 'Phones and wall displays'
+        text: 'On your phone and the wall'
   -
     type: set
     attrs:
-      id: RwKJumie
+      id: FLuw6mET
       values:
         type: cards
         cards:
           -
-            id: 0amjXTum
+            id: gFgKKRlO
             page:
-              - 76868834-f850-4c35-b98f-c6e76f32463f
-            description: 'Use SunnyHome offline with bulk photo scanning and Cook mode timers.'
+              - f5aef602-3a71-4095-acd3-dc552e24d135
+            description: 'Use SunnyHome on your phone, even without a connection.'
           -
-            id: AkinqmPX
+            id: rV2ZOit9
             page:
-              - ce0c5dff-bbf4-416f-aae3-4aa6c592cc30
-            description: 'Pair a shared wall or countertop display with your household.'
+              - 2f65b9e8-5121-4c58-9aac-cd29869085fe
+            description: 'Pair a tablet or screen for the wall or the counter.'
           -
-            id: DDDIYcez
+            id: KeyhBSa4
             page:
-              - 6114b6ff-d7ee-4df8-874e-b323a1f945f5
-            description: 'Customize calendar views, weather, rotation, screensaver, and night mode.'
+              - 7ca82ee0-5e2b-4f64-b277-71a877c0953f
+            description: 'Choose the calendar view, weather, screensaver, and night mode.'
           -
-            id: i9GCkRLh
+            id: gSpjvbqz
             page:
-              - fac36310-0ece-43c3-90a1-92dca77bb654
-            description: 'Connect Proton Calendar, Google Calendar, or other iCal feeds.'
+              - a71422a5-1e9d-4070-b898-bfa2291bcea7
+            description: 'Show your Proton, Google, or other calendars.'
   -
     type: heading
     attrs:
@@ -95,29 +95,29 @@ content:
     content:
       -
         type: text
-        text: 'Account, AI, and self-hosting'
+        text: 'Your account and more'
   -
     type: set
     attrs:
-      id: CuovKmfH
+      id: d6QgnSWR
       values:
         type: cards
         cards:
           -
-            id: VAEgCPaq
+            id: Yf6OX4ch
             page:
-              - 1446eb40-5bfb-49d2-ac3d-e12e00462f65
-            description: 'Manage your profile, password, 2FA, passkeys, and account deletion.'
+              - 1b7fa346-09ab-40fd-b8c2-4922b22b5777
+            description: 'Your profile, password, two-factor, passkeys, and deleting your account.'
           -
-            id: AFxSMrjk
+            id: Sf4Xi7hk
             page:
-              - c77354ce-5ad9-4a67-9ac5-81de87989129
-            description: 'Let Claude, ChatGPT, or another assistant work with your household.'
+              - a5f95b2e-d213-44f5-ac9b-46cb3bee5d50
+            description: 'Let Claude, ChatGPT, or another assistant help with your household.'
           -
-            id: aB31ZSow
+            id: pQuA2Bl2
             page:
-              - a53076d0-7991-4dca-9577-c250c4be288f
-            description: 'Deploy and run your own copy of SunnyHome on Laravel Cloud.'
+              - 44a2e7b7-c0a0-47ff-98b4-fde4d0404592
+            description: 'Run your own copy of SunnyHome on Laravel Cloud.'
   -
     type: heading
     attrs:
@@ -131,7 +131,7 @@ content:
     content:
       -
         type: text
-        text: 'Developer guides live in the repository, in the '
+        text: 'Developer guides are in the '
       -
         type: text
         text: docs

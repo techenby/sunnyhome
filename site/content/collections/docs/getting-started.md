@@ -1,8 +1,8 @@
 ---
-id: 6dfc1f50-6b2e-4335-a854-0fd33f1661d5
+id: 1b4545bb-b465-4712-b7c6-dc3c01faa476
 blueprint: doc
 title: 'Getting started'
-description: 'Set up your SunnyHome account, complete the home setup wizard, and learn your way around the Dashboard.'
+description: 'Create your account, set up your home, and find your way around SunnyHome.'
 icon: rocket-launch
 color: coral
 group: start
@@ -15,7 +15,7 @@ content:
     content:
       -
         type: text
-        text: "SunnyHome keeps your household's routines, lists, recipes, calendars, and inventory in one shared workspace. You can use it in a web browser, in the "
+        text: "SunnyHome keeps your household's routines, lists, recipes, calendars, and belongings in one place that everyone shares. Use it in a web browser, in the "
       -
         type: text
         text: 'mobile app'
@@ -26,10 +26,10 @@ content:
               href: /docs/mobile-app
       -
         type: text
-        text: ', and on a paired '
+        text: ', or on a '
       -
         type: text
-        text: 'kiosk display'
+        text: kiosk
         marks:
           -
             type: link
@@ -37,7 +37,7 @@ content:
               href: /docs/kiosk/set-up
       -
         type: text
-        text: .
+        text: ' on the wall.'
   -
     type: heading
     attrs:
@@ -84,13 +84,13 @@ content:
             content:
               -
                 type: text
-                text: 'Verify your email address using the link sent to your inbox.'
+                text: 'Open the link in the email we send you to confirm your address.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Every account starts with a personal team. If someone invited you to join an existing household, register or sign in with the email address the invitation was sent to so you can accept it.'
+        text: 'Your account comes with its own team, named after you. If someone invited you to their household, sign up with the email address the invitation went to, so you can accept it.'
   -
     type: heading
     attrs:
@@ -104,16 +104,7 @@ content:
     content:
       -
         type: text
-        text: 'The first time you open SunnyHome, a short setup screen asks '
-      -
-        type: text
-        text: "What's in your home?"
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: " so you don't have to start from a blank workspace:"
+        text: "The first time you open SunnyHome, it asks what's in your home, so you don't start with a blank page."
   -
     type: orderedList
     content:
@@ -134,7 +125,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', keep or toggle starter rooms such as '
+                text: ', pick the rooms and areas you use, like '
               -
                 type: text
                 text: 'Kitchen pantry'
@@ -152,7 +143,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', and '
+                text: ', or '
               -
                 type: text
                 text: 'Hall closet'
@@ -161,7 +152,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', or select '
+                text: '. Select '
               -
                 type: text
                 text: 'Add your own'
@@ -170,7 +161,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to enter custom places.'
+                text: 'for anything missing.'
       -
         type: listItem
         content:
@@ -188,7 +179,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ', choose any optional starters you want:'
+                text: ", pick any examples you'd like:"
           -
             type: bulletList
             content:
@@ -206,7 +197,7 @@ content:
                             type: bold
                       -
                         type: text
-                        text: ' creates a shared Shopping list with six common staples.'
+                        text: ': a shared shopping list with six staples.'
               -
                 type: listItem
                 content:
@@ -221,7 +212,7 @@ content:
                             type: bold
                       -
                         type: text
-                        text: ' creates a daily evening routine.'
+                        text: ': a routine for every evening.'
               -
                 type: listItem
                 content:
@@ -236,7 +227,7 @@ content:
                             type: bold
                       -
                         type: text
-                        text: ' creates a weekday morning routine.'
+                        text: ': a routine for weekday mornings.'
               -
                 type: listItem
                 content:
@@ -251,7 +242,7 @@ content:
                             type: bold
                       -
                         type: text
-                        text: ' adds an example recipe so you can try the cookbook and cook mode right away.'
+                        text: ': a recipe to try the cookbook and cook mode with.'
       -
         type: listItem
         content:
@@ -269,7 +260,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to create what you picked, or '
+                text: ', or '
               -
                 type: text
                 text: 'Start empty instead'
@@ -278,13 +269,13 @@ content:
                     type: bold
               -
                 type: text
-                text: ' to skip setup.'
+                text: ' to skip it.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Everything the setup screen creates is ordinary SunnyHome data that you can rename, edit, or delete at any time.'
+        text: 'You can rename, change, or delete anything it creates later.'
   -
     type: heading
     attrs:
@@ -292,7 +283,7 @@ content:
     content:
       -
         type: text
-        text: 'Use the Dashboard'
+        text: 'The Dashboard'
   -
     type: paragraph
     content:
@@ -307,7 +298,7 @@ content:
             type: bold
       -
         type: text
-        text: ' gives you a daily overview of the current team. Each card shows what needs attention right now and links to the full section:'
+        text: " shows what's happening today for your current team. Each card links to the full page."
   -
     type: bulletList
     content:
@@ -325,7 +316,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' shows the next three days of events from your connected '
+                text: ': events from your '
               -
                 type: text
                 text: 'calendar feeds'
@@ -336,7 +327,7 @@ content:
                       href: /docs/kiosk/calendar-feeds
               -
                 type: text
-                text: '. Declined events appear crossed out.'
+                text: " for the next three days. Events you've declined are crossed out."
       -
         type: listItem
         content:
@@ -351,16 +342,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' shows up to three active routines due today that belong to the whole '
-              -
-                type: text
-                text: Household
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' or to you. You can check off steps directly from the card.'
+                text: ': up to three routines due today, for the whole household or for you. Check off steps right on the card.'
       -
         type: listItem
         content:
@@ -375,34 +357,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' shows up to three active '
-              -
-                type: text
-                text: To-do
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' or '
-              -
-                type: text
-                text: Shopping
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' lists belonging to the household or to you, with up to three unchecked items each. Check off items right from the card without opening the full list. '
-              -
-                type: text
-                text: 'Wish lists'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' stay under '
+                text: ': up to three to-do or shopping lists, for the household or for you, with their first few unchecked items. Check items off right on the card. Wish lists only show on the '
               -
                 type: text
                 text: Lists
@@ -411,7 +366,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' rather than appearing on the Dashboard.'
+                text: ' page.'
       -
         type: listItem
         content:
@@ -426,7 +381,7 @@ content:
                     type: bold
               -
                 type: text
-                text: " shows up to five recent recipes from your team's cookbook."
+                text: ': the five newest recipes.'
       -
         type: listItem
         content:
@@ -441,22 +396,13 @@ content:
                     type: bold
               -
                 type: text
-                text: " shows up to five recent entries from your team's inventory and where each one is stored."
+                text: ': the five newest things in your inventory, and where they are.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'If someone has invited you to another household, a '
-      -
-        type: text
-        text: 'Pending team invitations'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: 'dialog appears automatically on the Dashboard so you can accept or decline it.'
+        text: 'If someone has invited you to their household, the Dashboard asks whether you want to join.'
   -
     type: heading
     attrs:
@@ -464,13 +410,13 @@ content:
     content:
       -
         type: text
-        text: 'Move around SunnyHome'
+        text: 'Find your way around'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Use the main sidebar to switch between sections:'
+        text: 'The sidebar takes you everywhere:'
   -
     type: bulletList
     content:
@@ -482,16 +428,7 @@ content:
             content:
               -
                 type: text
-                text: 'The '
-              -
-                type: text
-                text: 'team switcher'
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' at the top switches between your personal team and any shared households you belong to.'
+                text: "The team menu at the top switches between your own team and any households you've joined."
       -
         type: listItem
         content:
@@ -551,7 +488,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' open the features for the currently selected team.'
+                text: " show that part of SunnyHome for the team you're on."
       -
         type: listItem
         content:
@@ -566,7 +503,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' near the bottom opens team management, and your account menu opens '
+                text: ', near the bottom, is where you manage teams. Your account menu has '
               -
                 type: text
                 text: Settings
@@ -592,7 +529,7 @@ content:
     content:
       -
         type: text
-        text: 'Next steps'
+        text: "What's next"
   -
     type: bulletList
     content:
@@ -604,7 +541,7 @@ content:
             content:
               -
                 type: text
-                text: 'Set up repeating routines'
+                text: 'Set up routines'
                 marks:
                   -
                     type: link
@@ -618,7 +555,7 @@ content:
             content:
               -
                 type: text
-                text: 'Create shared lists and checklists'
+                text: 'Make shared lists'
                 marks:
                   -
                     type: link
@@ -632,7 +569,7 @@ content:
             content:
               -
                 type: text
-                text: 'Build your cookbook and use Cook mode'
+                text: 'Add recipes and try cook mode'
                 marks:
                   -
                     type: link
@@ -646,7 +583,7 @@ content:
             content:
               -
                 type: text
-                text: 'Organize your home inventory'
+                text: 'Keep track of your things'
                 marks:
                   -
                     type: link
@@ -660,7 +597,7 @@ content:
             content:
               -
                 type: text
-                text: 'Invite your household to a shared team'
+                text: 'Invite your household'
                 marks:
                   -
                     type: link
@@ -674,7 +611,7 @@ content:
             content:
               -
                 type: text
-                text: 'Set up a wall kiosk display'
+                text: 'Set up a kiosk'
                 marks:
                   -
                     type: link
@@ -688,7 +625,7 @@ content:
             content:
               -
                 type: text
-                text: 'Use SunnyHome on your phone'
+                text: 'Get the mobile app'
                 marks:
                   -
                     type: link

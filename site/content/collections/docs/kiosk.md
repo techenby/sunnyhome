@@ -1,8 +1,8 @@
 ---
-id: 308ca2bf-842b-47be-a5ca-114bf1fbc9e8
+id: 3ebba3e6-585d-47d7-8f04-3a99ed17e4f8
 blueprint: doc
 title: Kiosk
-description: 'Pair a shared household display, customize its layout and screensaver, and connect external calendars.'
+description: "Put your household's calendar, routines, lists, and weather on a tablet or screen everyone can see."
 icon: tv
 color: violet
 group: wall
@@ -14,27 +14,27 @@ content:
     content:
       -
         type: text
-        text: "Turn a wall-mounted tablet or countertop screen into a live household hub for your team's calendar, routines, lists, and weather."
+        text: "A kiosk is a tablet or screen on the wall or the kitchen counter that shows your team's calendar, routines, lists, and weather. Anyone walking past can check what's on today and check things off."
   -
     type: set
     attrs:
-      id: A2cKe73Z
+      id: fu1QrMjB
       values:
         type: cards
         cards:
           -
-            id: 1E7cwMxg
+            id: EiaaJIDb
             page:
-              - ce0c5dff-bbf4-416f-aae3-4aa6c592cc30
-            description: 'Pair a display with a QR code and learn how refresh and recovery work.'
+              - 2f65b9e8-5121-4c58-9aac-cd29869085fe
+            description: 'Pair a screen with a QR code, and what to do if it stops updating.'
           -
-            id: VJL9zSkf
+            id: SX3OtQmv
             page:
-              - 6114b6ff-d7ee-4df8-874e-b323a1f945f5
-            description: 'Preview sizes and tune weather, rotation, screensaver, and night mode.'
+              - 7ca82ee0-5e2b-4f64-b277-71a877c0953f
+            description: 'Choose the calendar view, weather, screensaver, and night mode.'
           -
-            id: tBrFSbAT
+            id: Rp8z1x9T
             page:
-              - fac36310-0ece-43c3-90a1-92dca77bb654
-            description: 'Connect read-only Proton Calendar, Google Calendar, or other iCal feeds.'
+              - a71422a5-1e9d-4070-b898-bfa2291bcea7
+            description: 'Show your Proton, Google, or other calendars. SunnyHome only reads them.'
 ---

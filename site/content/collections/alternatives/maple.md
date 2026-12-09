@@ -34,7 +34,7 @@ move_steps:
     body: 'Events, lists, tasks and meal plans that were only in Maple need copying by hand. Chores work well as routines.'
     tag: 'By hand'
     link_label: 'Set up a routine'
-    link_url: '/docs/routines#create-a-routine-in-the-main-app'
+    link_url: '/docs/routines#create-a-routine-in-the-web-app'
 comparison_heading: 'Maple and SunnyHome, feature by feature'
 comparison_as_of: 'As of December 2026'
 comparison_everyday:

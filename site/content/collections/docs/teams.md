@@ -1,8 +1,8 @@
 ---
-id: 9ff96e7a-7259-4721-805e-96cfa8c5e624
+id: fd62f3d5-d5e6-4f8e-ab82-aa22a347c5dd
 blueprint: doc
 title: 'Teams and households'
-description: 'Separate household data, invite people, manage roles, transfer ownership, download a copy, and leave or delete teams.'
+description: "Keep each household's things separate, invite people, choose what they can do, download a copy, and leave or delete a team."
 icon: users
 color: gray
 group: people
@@ -15,7 +15,7 @@ content:
     content:
       -
         type: text
-        text: 'A team is a shared SunnyHome workspace. Recipes, inventory, routines, lists, calendar feeds, and kiosk settings belong to a team so different households or groups can keep their information separate.'
+        text: "A team is a household's shared space in SunnyHome. Recipes, inventory, routines, lists, calendar feeds, and kiosk settings all belong to a team, so different households keep their things apart."
   -
     type: paragraph
     content:
@@ -30,7 +30,7 @@ content:
             type: bold
       -
         type: text
-        text: ' team. You can also create or join other teams (each account can own up to 10 teams).'
+        text: ' team. You can also make or join other teams, and own up to 10.'
   -
     type: heading
     attrs:
@@ -44,13 +44,13 @@ content:
     content:
       -
         type: text
-        text: "Use the team switcher near the top of the main sidebar, then select the team you want to use. SunnyHome updates the page to show that team's information."
+        text: "Use the team switcher at the top of the sidebar and pick a team. SunnyHome shows that team's things."
   -
     type: paragraph
     content:
       -
         type: text
-        text: "Always check the current team before adding or editing shared information. API and MCP actions also use the account's currently selected team unless their documentation says otherwise. If you ask a connected AI assistant to switch teams, your current team in the web app changes too; see "
+        text: "Check which team you're on before you add or change anything. The HTTP API and connected AI assistants use your current team too. If you ask an assistant to switch teams, your team in the web app switches as well. See "
       -
         type: text
         text: 'Connect an AI Assistant'
@@ -75,7 +75,7 @@ content:
     content:
       -
         type: text
-        text: 'You can create a team from the team switcher or from '
+        text: 'Start from the team switcher or from '
       -
         type: text
         text: 'Settings → Teams'
@@ -138,7 +138,7 @@ content:
     content:
       -
         type: text
-        text: "The creator becomes the team's "
+        text: "You become the team's "
       -
         type: text
         text: Owner
@@ -147,7 +147,7 @@ content:
             type: bold
       -
         type: text
-        text: ' and SunnyHome switches to the new team.'
+        text: ', and SunnyHome switches you to it.'
   -
     type: heading
     attrs:
@@ -185,7 +185,7 @@ content:
             content:
               -
                 type: text
-                text: 'Open the team you manage.'
+                text: 'Open your team.'
       -
         type: listItem
         content:
@@ -212,7 +212,7 @@ content:
             content:
               -
                 type: text
-                text: "Enter the person's email address and choose "
+                text: 'Enter their email address and choose '
               -
                 type: text
                 text: Admin
@@ -254,7 +254,7 @@ content:
     content:
       -
         type: text
-        text: "Invitations expire after three days. The recipient must sign in with the same email address that received the invitation and verify it. Pending invitations appear automatically on the recipient's "
+        text: "Invitations last three days. The person has to sign in with the email address you invited, and verify it. They'll see the invitation on their "
       -
         type: text
         text: Dashboard
@@ -263,7 +263,7 @@ content:
             type: bold
       -
         type: text
-        text: " (and in the mobile app's "
+        text: ', or in the mobile app on '
       -
         type: text
         text: Summary
@@ -272,7 +272,7 @@ content:
             type: bold
       -
         type: text
-        text: ' and '
+        text: ' and in '
       -
         type: text
         text: Settings
@@ -281,13 +281,13 @@ content:
             type: bold
       -
         type: text
-        text: ' screens), where they can accept or decline. After accepting, SunnyHome switches their account to the joined team.'
+        text: ', where they can accept or decline it. Once they accept, SunnyHome switches them to your team.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: "A pending invitation can be cancelled from the team's settings page."
+        text: "To take back an invitation that hasn't been accepted, cancel it on the team's settings page."
   -
     type: heading
     attrs:
@@ -295,7 +295,7 @@ content:
     content:
       -
         type: text
-        text: 'Understand roles'
+        text: Roles
   -
     type: table
     content:
@@ -313,7 +313,7 @@ content:
             content:
               -
                 type: text
-                text: Access
+                text: 'What they can do'
       -
         type: tableRow
         content:
@@ -328,7 +328,7 @@ content:
             content:
               -
                 type: text
-                text: 'Full control: manage member roles, transfer ownership, remove members, manage all kiosk settings and paired displays, and delete the team.'
+                text: 'Everything: change roles, hand over ownership, remove members, manage the kiosk and its paired displays, and delete the team.'
       -
         type: tableRow
         content:
@@ -343,7 +343,7 @@ content:
             content:
               -
                 type: text
-                text: 'Can rename the team, create or cancel invitations, and manage all kiosk settings and paired displays.'
+                text: 'Rename the team, send and cancel invitations, and manage the kiosk and its paired displays.'
       -
         type: tableRow
         content:
@@ -358,22 +358,13 @@ content:
             content:
               -
                 type: text
-                text: 'Can use all shared household features (recipes, inventory, routines, lists, calendar feeds) and adjust kiosk screensaver, return-to-calendar, and night mode settings. Cannot manage team settings or members.'
+                text: "Use everything the household shares (recipes, inventory, routines, lists, calendar feeds), and change the kiosk's screensaver, return-to-calendar, and night mode settings. Members can't change the team or who's in it."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Only the '
-      -
-        type: text
-        text: Owner
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: " role is protected from reassignment or removal. Owners can change another person's role or remove them from the team."
+        text: "The owner can change anyone else's role or remove them. Nobody can change or remove the owner."
   -
     type: heading
     attrs:
@@ -381,22 +372,13 @@ content:
     content:
       -
         type: text
-        text: 'Transfer ownership'
+        text: 'Hand over ownership'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'On a non-personal team, the current '
-      -
-        type: text
-        text: Owner
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: " can transfer ownership to another member from the team's settings page by choosing "
+        text: 'On any team except your personal one, the owner can choose '
       -
         type: text
         text: 'Make owner'
@@ -405,7 +387,7 @@ content:
             type: bold
       -
         type: text
-        text: ' for that member. The new owner gains full control, and the previous owner becomes an '
+        text: " next to another member on the team's settings page. That person becomes the owner, and you become an "
       -
         type: text
         text: Admin
@@ -420,7 +402,7 @@ content:
     content:
       -
         type: text
-        text: 'If you want to '
+        text: 'To '
       -
         type: text
         text: 'delete your account'
@@ -431,7 +413,7 @@ content:
               href: '/docs/account-and-security#delete-your-account'
       -
         type: text
-        text: 'while you are the owner of a shared team that still has other members, you must transfer ownership or remove the remaining members first.'
+        text: 'while you own a shared team with other members in it, hand over ownership or remove those members first.'
   -
     type: heading
     attrs:
@@ -445,7 +427,7 @@ content:
     content:
       -
         type: text
-        text: 'Any member can download a copy of everything in a team:'
+        text: 'Anyone on a team can download a copy of everything in it:'
   -
     type: orderedList
     content:
@@ -508,13 +490,13 @@ content:
     content:
       -
         type: text
-        text: "SunnyHome prepares a zip file in the background and emails you a link when it's ready. The link only works while you're signed in, lasts 7 days, and then the file is deleted. You can ask for up to 3 downloads of a team a day. If something goes wrong, SunnyHome emails you instead, and that try doesn't count."
+        text: "SunnyHome builds a zip file and emails you a link when it's ready. The link only works while you're signed in, and it lasts 7 days before the file is deleted. You can ask for up to 3 downloads of a team a day. If something goes wrong, SunnyHome emails you, and that try doesn't count."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'The zip contains:'
+        text: 'The zip holds:'
   -
     type: table
     content:
@@ -657,7 +639,7 @@ content:
     content:
       -
         type: text
-        text: 'Every list and routine is included, with the person it belongs to. Calendars are listed by name and color only: the private feed addresses are left out. Recently deleted recipes and things are not included.'
+        text: "Every list and routine is included, with who it belongs to. Calendars only appear by name and color; their private feed addresses are left out. Recently deleted recipes and things aren't included."
   -
     type: paragraph
     content:
@@ -674,7 +656,7 @@ content:
               href: /docs/ai-assistants
       -
         type: text
-        text: ' to start a download. The link still comes to your email.'
+        text: ' to start a download. The link still goes to your email.'
   -
     type: heading
     attrs:
@@ -688,7 +670,16 @@ content:
     content:
       -
         type: text
-        text: 'Members and Admins on a non-personal team can leave it from '
+        text: 'Admins and members can leave any team except their personal one. Use '
+      -
+        type: text
+        text: 'Leave team'
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: ' in '
       -
         type: text
         text: 'Settings → Teams'
@@ -697,22 +688,31 @@ content:
             type: bold
       -
         type: text
-        text: '(or from '
+        text: ', or in the mobile app open the team in '
       -
         type: text
-        text: 'Team Settings'
+        text: Settings
         marks:
           -
             type: bold
       -
         type: text
-        text: ' in the mobile app). Leaving switches your account back to your personal team and removes your access to the shared team.'
+        text: ' and choose '
+      -
+        type: text
+        text: Leave
+        marks:
+          -
+            type: bold
+      -
+        type: text
+        text: '. You go back to your personal team and lose access to the one you left.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Personal teams cannot be left or deleted.'
+        text: "You can't leave or delete your personal team."
   -
     type: heading
     attrs:
@@ -726,11 +726,11 @@ content:
     content:
       -
         type: text
-        text: "Team owners can delete a non-personal team from its settings page on the website. Type the team's exact name to confirm. Deleting a team permanently removes its shared data and deletes its memberships. Anyone who was actively using that team is switched to another available team, usually their personal team."
+        text: "The owner can delete any team except their personal one, from its settings page in the web app. Type the team's exact name to confirm. Everything the team shared is deleted, and everyone's membership ends. Anyone using the team at the time is moved to another of their teams, usually their personal one."
   -
     type: set
     attrs:
-      id: stjTKDhx
+      id: dSgaio2k
       values:
         type: callout
         kind: danger
@@ -740,5 +740,5 @@ content:
             content:
               -
                 type: text
-                text: 'Team deletion is destructive and cannot be undone. Review the confirmation carefully before continuing.'
+                text: "Deleting a team can't be undone. Read the confirmation carefully before you go ahead."
 ---

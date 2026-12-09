@@ -1,8 +1,8 @@
 ---
-id: 1446eb40-5bfb-49d2-ac3d-e12e00462f65
+id: 1b7fa346-09ab-40fd-b8c2-4922b22b5777
 blueprint: doc
 title: 'Account and security'
-description: 'Update your profile, change your password, set up two-factor authentication or passkeys, choose a theme, and delete your account.'
+description: 'Change your name, email, or password, add two-factor authentication or a passkey, pick a theme, or delete your account.'
 icon: shield-check
 color: gray
 group: people
@@ -15,7 +15,7 @@ content:
     content:
       -
         type: text
-        text: 'Manage your personal account details, sign-in security, and theme preferences from '
+        text: 'Everything here lives in '
       -
         type: text
         text: Settings
@@ -24,7 +24,7 @@ content:
             type: bold
       -
         type: text
-        text: ' in your account menu at the bottom of the sidebar.'
+        text: ', in your account menu at the bottom of the sidebar.'
   -
     type: heading
     attrs:
@@ -47,7 +47,7 @@ content:
             type: bold
       -
         type: text
-        text: ' to update your '
+        text: ', change your '
       -
         type: text
         text: Name
@@ -65,7 +65,7 @@ content:
             type: bold
       -
         type: text
-        text: ' address, then select '
+        text: ', and select '
       -
         type: text
         text: Save
@@ -80,7 +80,7 @@ content:
     content:
       -
         type: text
-        text: 'If you change your email address, SunnyHome marks the new address unverified and sends a new verification link. Open that link to confirm the change.'
+        text: 'If you change your email, SunnyHome sends a link to the new address. Open it to confirm the change.'
   -
     type: heading
     attrs:
@@ -167,7 +167,7 @@ content:
   -
     type: set
     attrs:
-      id: xCfU1jMD
+      id: RdDg3VFf
       values:
         type: callout
         kind: important
@@ -177,7 +177,7 @@ content:
             content:
               -
                 type: text
-                text: 'Changing your password automatically signs out every other browser session, HTTP API token, and connected AI assistant so only your current session stays active.'
+                text: "Changing your password signs you out everywhere else: other browsers, the mobile app, HTTP API tokens, and connected AI assistants. Only the browser you're using stays signed in."
   -
     type: heading
     attrs:
@@ -191,7 +191,7 @@ content:
     content:
       -
         type: text
-        text: 'Two-factor authentication adds a six-digit code from an authenticator app (such as 1Password, Authy, Google Authenticator, or Apple Passwords) whenever you sign in with your password.'
+        text: 'With two-factor authentication on, signing in with your password also asks for a six-digit code from an authenticator app, like 1Password, Authy, Google Authenticator, or Apple Passwords.'
   -
     type: orderedList
     content:
@@ -248,7 +248,7 @@ content:
             content:
               -
                 type: text
-                text: 'Scan the QR code with your authenticator app, or enter the setup key manually.'
+                text: 'Scan the QR code with your authenticator app, or type in the setup key.'
       -
         type: listItem
         content:
@@ -257,22 +257,22 @@ content:
             content:
               -
                 type: text
-                text: 'Enter the six-digit code from your authenticator app to confirm setup.'
+                text: 'Enter the six-digit code from the app.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Once enabled, view and save your '
+        text: 'Then save your recovery codes somewhere safe, like a password manager. Each one gets you in once if you lose your authenticator app. You can make new ones with '
       -
         type: text
-        text: 'recovery codes'
+        text: 'Regenerate Codes'
         marks:
           -
             type: bold
       -
         type: text
-        text: ' in a safe place. Each recovery code can be used once to sign in if you lose access to your authenticator app. You can regenerate recovery codes or select '
+        text: ', or turn 2FA off with '
       -
         type: text
         text: 'Disable 2FA'
@@ -281,11 +281,11 @@ content:
             type: bold
       -
         type: text
-        text: 'from the same section later.'
+        text: ', in the same place.'
   -
     type: set
     attrs:
-      id: s2f9eO88
+      id: m7WMvyBt
       values:
         type: callout
         kind: tip
@@ -295,7 +295,7 @@ content:
             content:
               -
                 type: text
-                text: 'On the SunnyHome mobile app, two-factor authentication works at sign-in with either an authenticator code or a recovery code, but enabling, disabling, or regenerating recovery codes must be done on the website.'
+                text: 'The mobile app asks for your authenticator code or a recovery code when you sign in. To turn 2FA on or off, or to get new recovery codes, use the web app.'
   -
     type: heading
     attrs:
@@ -309,7 +309,7 @@ content:
     content:
       -
         type: text
-        text: 'Passkeys let you sign in on the web without typing a password, using Face ID, Touch ID, Windows Hello, or a hardware security key.'
+        text: 'A passkey lets you sign in to the web app without a password, using Face ID, Touch ID, Windows Hello, or a security key.'
   -
     type: orderedList
     content:
@@ -366,7 +366,7 @@ content:
             content:
               -
                 type: text
-                text: 'Give the passkey a recognizable '
+                text: 'Give it a '
               -
                 type: text
                 text: 'Passkey name'
@@ -375,7 +375,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' (for example, '
+                text: " you'll recognize, like "
               -
                 type: text
                 text: 'MacBook Pro'
@@ -384,7 +384,7 @@ content:
                     type: code
               -
                 type: text
-                text: 'or '
+                text: ' or '
               -
                 type: text
                 text: iPhone
@@ -393,7 +393,7 @@ content:
                     type: code
               -
                 type: text
-                text: ).
+                text: .
       -
         type: listItem
         content:
@@ -411,13 +411,13 @@ content:
                     type: bold
               -
                 type: text
-                text: ' and follow your browser or device prompt.'
+                text: " and follow your browser's prompt."
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'Each saved passkey shows when it was added and when it was last used. Use the trash button next to a passkey and confirm '
+        text: 'Each passkey shows when you added it and when you last used it. To remove one, select the trash button beside it and confirm '
       -
         type: text
         text: 'Remove passkey'
@@ -426,13 +426,13 @@ content:
             type: bold
       -
         type: text
-        text: ' to revoke it.'
+        text: .
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'If your browser does not support WebAuthn passkeys, SunnyHome lets you know on the Security page.'
+        text: "If your browser can't use passkeys, the Security page tells you."
   -
     type: heading
     attrs:
@@ -455,7 +455,7 @@ content:
             type: bold
       -
         type: text
-        text: ' to switch between '
+        text: ' and choose '
       -
         type: text
         text: Light
@@ -473,7 +473,7 @@ content:
             type: bold
       -
         type: text
-        text: ', and '
+        text: ', or '
       -
         type: text
         text: System
@@ -482,10 +482,10 @@ content:
             type: bold
       -
         type: text
-        text: ' themes. This preference is saved in your current browser and is separate from a '
+        text: ". This only applies to the browser you're using. A kiosk has "
       -
         type: text
-        text: "kiosk display's appearance"
+        text: 'its own appearance setting'
         marks:
           -
             type: link
@@ -507,31 +507,7 @@ content:
     content:
       -
         type: text
-        text: 'You can permanently delete your account from '
-      -
-        type: text
-        text: 'Settings → Profile'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' (or from '
-      -
-        type: text
-        text: 'Settings → Delete account'
-        marks:
-          -
-            type: bold
-      -
-        type: text
-        text: ' in the mobile app):'
-  -
-    type: paragraph
-    content:
-      -
-        type: text
-        text: 'Want to keep a copy first? '
+        text: 'Want a copy of your things first? '
       -
         type: text
         text: 'Download your household'
@@ -542,7 +518,7 @@ content:
               href: '/docs/teams#download-your-household'
       -
         type: text
-        text: 'before you delete anything.'
+        text: ' before you delete anything.'
   -
     type: orderedList
     content:
@@ -554,10 +530,28 @@ content:
             content:
               -
                 type: text
-                text: 'Scroll to '
+                text: 'Open '
+              -
+                type: text
+                text: 'Settings → Profile'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ' and scroll to '
               -
                 type: text
                 text: 'Delete account'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ". In the mobile app, it's "
+              -
+                type: text
+                text: 'Settings → Delete account'
                 marks:
                   -
                     type: bold
@@ -581,13 +575,13 @@ content:
                     type: bold
               -
                 type: text
-                text: ', enter your current password, and confirm.'
+                text: ', enter your password, and confirm.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'What happens when your account is deleted:'
+        text: 'When your account is deleted:'
   -
     type: bulletList
     content:
@@ -599,7 +593,7 @@ content:
             content:
               -
                 type: text
-                text: 'Your account, your personal team, and any other teams where you are the only member are permanently deleted along with all of their recipes, inventory, lists, routines, and photos.'
+                text: "Your account, your personal team, and any team where you're the only member are deleted, with all their recipes, inventory, lists, routines, and photos."
       -
         type: listItem
         content:
@@ -608,11 +602,11 @@ content:
             content:
               -
                 type: text
-                text: 'In shared teams that have other members, your personal lists and routines are deleted, while shared household items stay with the team.'
+                text: 'In teams you share with others, your own lists and routines are deleted. The rest stays with the team.'
   -
     type: set
     attrs:
-      id: kEs0gsb8
+      id: LYyOaCHL
       values:
         type: callout
         kind: warning
@@ -622,16 +616,7 @@ content:
             content:
               -
                 type: text
-                text: 'If you are the '
-              -
-                type: text
-                text: Owner
-                marks:
-                  -
-                    type: bold
-              -
-                type: text
-                text: ' of a shared team that still has other members, SunnyHome blocks account deletion until you open '
+                text: "If you own a shared team that still has other members, you can't delete your account yet. Open "
               -
                 type: text
                 text: 'Manage teams'
@@ -640,7 +625,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ' and either transfer ownership to another member ('
+                text: ' and either make someone else the owner with '
               -
                 type: text
                 text: 'Make owner'
@@ -649,11 +634,11 @@ content:
                     type: bold
               -
                 type: text
-                text: ') or remove the remaining members.'
+                text: ', or remove the other members.'
   -
     type: set
     attrs:
-      id: u3Pfh6dc
+      id: cIxtZIcm
       values:
         type: callout
         kind: danger
@@ -663,5 +648,5 @@ content:
             content:
               -
                 type: text
-                text: 'Account deletion is permanent and cannot be undone.'
+                text: "Deleting your account is permanent and can't be undone."
 ---

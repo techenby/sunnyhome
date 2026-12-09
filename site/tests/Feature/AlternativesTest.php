@@ -23,7 +23,7 @@ test('links each moving step to the docs on this site', function () {
         ->assertOk()
         ->assertSee('href="/docs/kiosk/calendar-feeds#get-your-calendar-url"', false)
         ->assertSee('href="/docs/recipes#import-from-a-website"', false)
-        ->assertSee('href="/docs/routines#create-a-routine-in-the-main-app"', false)
+        ->assertSee('href="/docs/routines#create-a-routine-in-the-web-app"', false)
         ->assertDontSee(SunnyApp::url('docs'), false);
 });
 

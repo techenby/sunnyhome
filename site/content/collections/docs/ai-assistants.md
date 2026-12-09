@@ -1,8 +1,8 @@
 ---
-id: c77354ce-5ad9-4a67-9ac5-81de87989129
+id: a5f95b2e-d213-44f5-ac9b-46cb3bee5d50
 blueprint: doc
 title: 'Connect an AI assistant'
-description: 'Let Claude, ChatGPT, or another AI assistant use SunnyHome for you.'
+description: 'Let Claude, ChatGPT, or another AI assistant look things up and make changes in SunnyHome for you.'
 icon: sparkles
 color: gray
 group: more
@@ -12,13 +12,13 @@ content:
     content:
       -
         type: text
-        text: 'You can connect an AI assistant, such as Claude or ChatGPT, to SunnyHome. Once it''s connected, you can ask it things like "What''s on today''s routine board?", "Add milk and eggs to the shopping list", or "Where are the camping lanterns?", and it uses SunnyHome to answer.'
+        text: 'You can connect an AI assistant, like Claude or ChatGPT, to SunnyHome. Then you can ask it things like "What''s on today''s routine board?", "Add milk and eggs to the shopping list", or "Where are the camping lanterns?", and it answers from SunnyHome.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: "An assistant acts as you. It can see and change your recipes, inventory, calendars, lists, routines, and team settings, but only on teams you belong to. It can't change your password, two-factor authentication, or account."
+        text: "An assistant acts as you, on the teams you belong to. It can't change your password, two-factor authentication, or account."
   -
     type: heading
     attrs:
@@ -32,7 +32,7 @@ content:
     content:
       -
         type: text
-        text: 'SunnyHome works with Claude, ChatGPT, Raycast, Claude Code, and other apps that can sign in to an MCP server with OAuth.'
+        text: 'SunnyHome works with Claude, ChatGPT, Raycast, Claude Code, and any other app that can sign in to an MCP server with OAuth.'
   -
     type: orderedList
     content:
@@ -47,13 +47,13 @@ content:
                 text: 'In SunnyHome, open '
               -
                 type: text
-                text: 'Settings → API tokens'
+                text: 'Settings → API Tokens'
                 marks:
                   -
                     type: bold
               -
                 type: text
-                text: ' and copy the MCP server address under '
+                text: ' and copy the address under '
               -
                 type: text
                 text: 'Connecting to the MCP server'
@@ -71,7 +71,7 @@ content:
             content:
               -
                 type: text
-                text: 'In your assistant, add a custom connector or MCP server and paste that address.'
+                text: 'In your assistant, add a custom connector or MCP server and paste the address.'
       -
         type: listItem
         content:
@@ -89,7 +89,7 @@ content:
             content:
               -
                 type: text
-                text: 'Review what the app will be able to do, then select '
+                text: 'Check what the app is asking for, then select '
               -
                 type: text
                 text: 'Allow access'
@@ -104,7 +104,7 @@ content:
     content:
       -
         type: text
-        text: 'The app then appears under '
+        text: 'The app then shows up under '
       -
         type: text
         text: 'Connected apps'
@@ -113,13 +113,13 @@ content:
             type: bold
       -
         type: text
-        text: ' on the API tokens page.'
+        text: ' on the same page.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: "API tokens on the same page are for developers using SunnyHome's HTTP API. They can't be used to connect an AI assistant."
+        text: "The API tokens on that page are for developers using the HTTP API. They don't work for connecting an assistant."
   -
     type: heading
     attrs:
@@ -133,19 +133,19 @@ content:
     content:
       -
         type: text
-        text: "An assistant works on your current team, the same one the team switcher shows. Every account also has a personal team, which is often empty, so if the assistant can't find your household's information, ask it which team it's using."
+        text: "An assistant works on your current team, the one the team switcher shows. Your personal team is often empty, so if the assistant can't find your household's things, ask it which team it's on."
   -
     type: paragraph
     content:
       -
         type: text
-        text: "You can ask the assistant to switch teams. Switching also changes your current team in SunnyHome's web app."
+        text: 'You can ask it to switch teams. That switches your team in the web app too.'
   -
     type: paragraph
     content:
       -
         type: text
-        text: 'You can also ask it to download a copy of the current team. SunnyHome emails the download link to you, not to the assistant; see '
+        text: 'You can also ask it to download a copy of the team. The link goes to your email, not to the assistant. See '
       -
         type: text
         text: 'Download your household'
@@ -170,7 +170,7 @@ content:
     content:
       -
         type: text
-        text: 'Some assistants show these as commands you can pick:'
+        text: 'Some assistants offer these as commands you can pick:'
   -
     type: bulletList
     content:
@@ -188,7 +188,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ': plans dinners around your calendar using your recipes, then adds the ingredients to a shopping list once you approve the plan.'
+                text: ": plans meals around your calendar using your recipes, then builds a shopping list for the ingredients once you've approved the plan."
       -
         type: listItem
         content:
@@ -203,7 +203,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ": summarizes today's routines, calendar events, and open to-dos."
+                text: ": sums up today's routines, calendar events, and open to-dos."
       -
         type: listItem
         content:
@@ -218,7 +218,7 @@ content:
                     type: bold
               -
                 type: text
-                text: ': finds where something is stored in your inventory.'
+                text: ': finds where something is in your inventory.'
   -
     type: heading
     attrs:
@@ -240,74 +240,92 @@ content:
         type: listItem
         content:
           -
-            type: text
-            text: Recipes
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ': find and read recipes, add one or import it from a website, edit, delete, remix, copy to another team, and share.'
+                type: text
+                text: Recipes
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': find and read recipes, add one or import it from a website, edit, delete, remix, copy to another team, and share.'
       -
         type: listItem
         content:
           -
-            type: text
-            text: Inventory
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ': find where things are, add and edit them, make copies, move them to another team, and delete or restore them.'
+                type: text
+                text: Inventory
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': find where things are, add and edit them, make copies, move them to another team, and delete or restore them.'
       -
         type: listItem
         content:
           -
-            type: text
-            text: Calendar
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ': read events from your calendar feeds, and add, edit, or remove feeds.'
+                type: text
+                text: Calendar
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': read events from your calendar feeds, and add, edit, or remove feeds.'
       -
         type: listItem
         content:
           -
-            type: text
-            text: Lists
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ': read lists, add items, check them off, clear completed items, and reset a list.'
+                type: text
+                text: Lists
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': read lists, add items, check them off, clear completed items, and reset a list.'
       -
         type: listItem
         content:
           -
-            type: text
-            text: Routines
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ": read today's routines, check off steps, and create or edit routines."
+                type: text
+                text: Routines
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ": read today's routines, check off steps, and create or edit routines."
       -
         type: listItem
         content:
           -
-            type: text
-            text: Teams
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ': switch teams, rename a team, change team and kiosk settings, forget a paired kiosk, and download a copy of a team.'
+                type: text
+                text: Teams
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': switch teams, rename a team, change team and kiosk settings, forget a paired kiosk, and download a copy of a team.'
   -
     type: paragraph
     content:
@@ -329,50 +347,62 @@ content:
         type: listItem
         content:
           -
-            type: text
-            text: "The assistant says it isn't authorized"
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ": disconnect it, then connect it again so it signs in afresh. An API token from settings won't work here; assistants have to sign in."
+                type: text
+                text: "The assistant says it isn't authorized"
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ": disconnect it, then connect it again so it signs in afresh. An API token won't work here; assistants have to sign in."
       -
         type: listItem
         content:
           -
-            type: text
-            text: 'Allowing access fails'
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ': start again from the assistant instead of reloading the old SunnyHome page. Each try needs a fresh sign-in page.'
+                type: text
+                text: 'Allowing access fails'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': start again from the assistant instead of reloading the old SunnyHome page. Each try needs a fresh sign-in page.'
       -
         type: listItem
         content:
           -
-            type: text
-            text: "It can't find your things"
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ": it's probably using another team. Ask which team it's on, and ask it to switch."
+                type: text
+                text: "It can't find your things"
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ": it's probably on another team. Ask which team it's using, and ask it to switch."
       -
         type: listItem
         content:
           -
-            type: text
-            text: 'Calendar answers are slow'
-            marks:
+            type: paragraph
+            content:
               -
-                type: bold
-          -
-            type: text
-            text: ': events come straight from each calendar feed, so one slow feed slows the answer.'
+                type: text
+                text: 'Calendar answers are slow'
+                marks:
+                  -
+                    type: bold
+              -
+                type: text
+                text: ': events come straight from each calendar feed, so one slow feed slows the answer.'
   -
     type: heading
     attrs:
@@ -389,7 +419,7 @@ content:
         text: 'Open '
       -
         type: text
-        text: 'Settings → API tokens'
+        text: 'Settings → API Tokens'
         marks:
           -
             type: bold
@@ -413,5 +443,5 @@ content:
             type: bold
       -
         type: text
-        text: '. The app loses access right away. You can connect it again later.'
+        text: '. It loses access right away. You can connect it again later.'
 ---

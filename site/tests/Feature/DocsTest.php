@@ -5,9 +5,9 @@ test('shows the docs home with cards for the guides', function () {
         ->assertOk()
         ->assertSee('<title>Docs - ' . config('app.name') . '</title>', false)
         ->assertSee('SunnyHome docs')
-        ->assertSee('Household essentials')
+        ->assertSee('Around the house')
         ->assertSee('href="/docs/getting-started"', false)
-        ->assertSee('Create your account, set up your home, and learn the Dashboard.')
+        ->assertSee('Create your account, set up your home, and find your way around.')
         ->assertDontSee('Up next');
 });
 
@@ -15,11 +15,11 @@ test('shows a guide with its header, steps and contents', function () {
     $this->get('/docs/routines')
         ->assertOk()
         ->assertSee('<title>Routines - ' . config('app.name') . '</title>', false)
-        ->assertSee('<meta name="description" content="Create repeating household routines', false)
+        ->assertSee('<meta name="description" content="Checklists that repeat on a schedule', false)
         ->assertSeeInOrder(['Docs', 'Around the house', 'Routines'])
         ->assertSeeInOrder(['Web', 'Mobile', 'Kiosk'])
-        ->assertSee('<h2 id="create-a-routine-in-the-main-app">', false)
-        ->assertSee('href="#create-a-routine-in-the-main-app"', false)
+        ->assertSee('<h2 id="create-a-routine-in-the-web-app">', false)
+        ->assertSee('href="#create-a-routine-in-the-web-app"', false)
         ->assertSee('<ol>', false)
         ->assertSee('data-pagefind-body', false);
 });
@@ -43,9 +43,9 @@ test('shows callouts', function () {
     $this->get('/docs/account-and-security')
         ->assertOk()
         ->assertSee('Important')
-        ->assertSee('Changing your password automatically signs out every other browser session')
+        ->assertSee('Changing your password signs you out everywhere else')
         ->assertSee('Careful')
-        ->assertSee('Account deletion is permanent and cannot be undone.');
+        ->assertSee('Deleting your account is permanent and can&#039;t be undone.', false);
 });
 
 test('links to the next and previous guide', function () {

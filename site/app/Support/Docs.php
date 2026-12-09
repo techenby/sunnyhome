@@ -136,6 +136,12 @@ final class Docs
             }, (string) $blocks[$i]['text']);
         }
 
+        foreach ($blocks as $i => $block) {
+            if ((string) ($block['type'] ?? null) === 'text') {
+                $blocks[$i]['text'] = str_replace('<pre>', '<pre tabindex="0">', (string) $block['text']);
+            }
+        }
+
         return ['blocks' => array_values($blocks), 'headings' => $headings];
     }
 
