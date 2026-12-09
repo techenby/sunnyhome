@@ -1322,31 +1322,32 @@ content:
     content:
       -
         type: text
-        text: "The SunnyHome app from the App Store can't connect to your site. It only talks to my.sunnyhome.app, and there's no setting to change that. To use the phone app with your own server, build it yourself from the "
+        text: "The SunnyHome phone app can't connect to your site. It only talks to my.sunnyhome.app, and there's no setting to change that. On your own server, open your site in your phone's browser instead: the web app works on phones too. A kiosk works with your site the same way it works with my.sunnyhome.app."
+  -
+    type: paragraph
+    content:
       -
         type: text
-        text: mobile
+        text: 'Letting the app connect to your own server is on the '
+      -
+        type: text
+        text: roadmap
         marks:
           -
-            type: code
+            type: link
+            attrs:
+              href: '/roadmap#later'
       -
         type: text
-        text: ' folder with '
+        text: '. To see what the app does, read '
       -
         type: text
-        text: SUNNY_API_URL
+        text: 'Mobile app'
         marks:
           -
-            type: code
-      -
-        type: text
-        text: " set to your site's address followed by "
-      -
-        type: text
-        text: /api
-        marks:
-          -
-            type: code
+            type: link
+            attrs:
+              href: /docs/mobile-app
       -
         type: text
         text: .
