@@ -22,9 +22,16 @@ class UpdateNewsletterSubscription
 
         $user->update(['newsletter_subscribed_at' => $subscribed ? now() : null]);
 
-        $this->tellBento(fn () => $subscribed
-            ? Bento::addSubscriber($user->email)
-            : Bento::removeSubscriber($user->email));
+        if ($subscribed) {
+            $this->subscribe($user->email);
+        } else {
+            $this->tellBento(fn () => Bento::removeSubscriber($user->email));
+        }
+    }
+
+    public function subscribe(string $email): void
+    {
+        $this->tellBento(fn () => Bento::addSubscriber($email));
     }
 
     public function changeEmail(User $user, string $oldEmail): void

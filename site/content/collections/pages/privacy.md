@@ -15,7 +15,7 @@ SunnyHome is a family dashboard operated by TechEnby ("we", "us"). This policy e
 - **Connected assistants:** access tokens for any AI assistant or API client you authorize.
 - **Technical data:** IP address, browser details, and logs that keep the service running and secure.
 - **Crash reports:** if you turn on Share crash reports in the mobile app, error messages, stack traces, and details about your device and app such as model, operating system version, and app version. This is off unless you choose to share, and you can turn it off at any time in Settings.
-- **Newsletter:** whether you asked for our newsletter, and when. You're only on it if you tick the box when you sign up or turn it on later in Settings.
+- **Newsletter:** whether you asked for our newsletter, and when. You're only on it if you tick the box when you sign up, turn it on later in Settings, or enter your email address in the form at the bottom of sunnyhome.app. When you use that form, we pass your email address straight to Bento and don't keep it ourselves.
 
 ## How we use it
 

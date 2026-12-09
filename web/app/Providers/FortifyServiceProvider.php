@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Actions\Fortify\AuthenticateUser;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Controllers\NewsletterSignupController;
 use App\Http\Responses\LoginResponse;
 use App\Http\Responses\PasskeyLoginResponse;
 use App\Http\Responses\RegisterResponse;
@@ -163,6 +164,10 @@ class FortifyServiceProvider extends ServiceProvider
                 Limit::perDay(30)->by("register:{$request->ip()}:day"),
             ];
         });
+
+        RateLimiter::for('newsletter', fn (Request $request) => Limit::perHour(5)
+            ->by($request->ip())
+            ->response(fn () => NewsletterSignupController::backToWebsite('newsletter/try-again')));
 
         RateLimiter::for('kiosk-pairing', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
 
