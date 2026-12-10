@@ -1,13 +1,9 @@
-<x-layouts.guest :title="(string) $title" :description="(string) $description">
-    <div class="mx-auto max-w-2xl">
-        <flux:heading level="1" size="xl">{{ $title }}</flux:heading>
-
-        <flux:text class="mt-4 text-base">{{ $text }}</flux:text>
+<x-layouts.marketing :title="(string) $title" :description="(string) $description" :newsletter="false">
+    <x-confirmation :eyebrow="__('Newsletter')" :heading="(string) $title" back-href="/" :back-label="__('Back to SunnyHome')">
+        <flux:text size="xl" class="mt-6 text-pretty">{{ $text }}</flux:text>
 
         @if ($retry)
-            <x-newsletter-form id="newsletter-retry" class="mt-8" />
+            <x-newsletter-form id="newsletter-retry" class="mx-auto mt-10 text-start" />
         @endif
-
-        <flux:link href="/" class="mt-8 inline-block">{{ __('Back to SunnyHome') }}</flux:link>
-    </div>
-</x-layouts.guest>
+    </x-confirmation>
+</x-layouts.marketing>

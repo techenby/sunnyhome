@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'schemas' => [], 'sendsUnknownPathsToApp' => false])
+@props(['title' => null, 'description' => null, 'schemas' => [], 'sendsUnknownPathsToApp' => false, 'newsletter' => true])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark antialiased">
@@ -6,14 +6,14 @@
         @include('partials.head', ['title' => $title, 'description' => $description, 'schemas' => $schemas, 'sendsUnknownPathsToApp' => $sendsUnknownPathsToApp])
     </head>
     <body class="min-h-dvh bg-white text-zinc-950 dark:bg-zinc-900 dark:text-white">
-        <div class="isolate">
+        <div class="isolate flex min-h-dvh flex-col">
             @include('partials.public-header')
 
-            <main>
+            <main class="flex flex-1 flex-col">
                 {{ $slot }}
             </main>
 
-            @include('partials.footer')
+            @include('partials.footer', ['newsletter' => $newsletter])
         </div>
 
         @livewireScripts

@@ -5,10 +5,10 @@
     <head>
         @include('partials.head', ['title' => $title, 'description' => $description, 'sendsUnknownPathsToApp' => $sendsUnknownPathsToApp])
     </head>
-    <body class="min-h-screen bg-white antialiased dark:bg-zinc-800">
+    <body class="flex min-h-dvh flex-col bg-white antialiased dark:bg-zinc-800">
         @include('partials.public-header')
 
-        <div class="mx-auto max-w-4xl px-6 py-10">
+        <div class="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
             {{ $slot }}
         </div>
 
