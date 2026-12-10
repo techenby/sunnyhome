@@ -19,7 +19,7 @@
                 @foreach ($actions as $action)
                     <x-ui.button
                         :ref="$action['ref']"
-                        :variant="$loop->first ? 'primary' : 'secondary'"
+                        :variant="$action['variant'] ?? ($loop->first ? 'primary' : 'secondary')"
                         class="w-full"
                         :ios="$action['ios']"
                         :android="$action['android']"

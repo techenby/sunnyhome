@@ -209,7 +209,7 @@ class RecentlyDeletedInventory extends Component
         }
 
         $deleted = $this->change(function (Changes $changes) use ($ids): void {
-            foreach ($ids as $id) {
+            foreach (array_reverse($this->parentsFirst($ids)) as $id) {
                 $changes->deleteForever($id);
             }
         }, 'Unable to delete them on this phone. Try again.');

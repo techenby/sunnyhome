@@ -16,7 +16,7 @@
     @if ($selecting)
         @include('native.selection-bar', ['selectedItems' => $this->selectedItems, 'selectedAll' => $this->selectedAll, 'actions' => [
             ['ref' => 'selection-restore', 'label' => 'Restore', 'ios' => Ios::ArrowUturnBackward, 'android' => Android::Undo, 'hint' => 'Put what you picked back where it was', 'tap' => 'restoreSelected'],
-            ['ref' => 'selection-delete-forever', 'label' => 'Delete forever', 'ios' => Ios::Trash, 'android' => Android::Delete, 'tap' => 'confirmDeleteForeverSelected'],
+            ['ref' => 'selection-delete-forever', 'label' => 'Delete forever', 'variant' => 'destructive', 'ios' => Ios::Trash, 'android' => Android::Delete, 'tap' => 'confirmDeleteForeverSelected'],
         ]])
     @endif
 
@@ -47,36 +47,15 @@
 
             <column class="{{ Card::classes() }} w-full">
                 @foreach ($this->items as $item)
-                    @php($selected = $selecting && in_array($item['id'], $selectedIds, true))
-                    <column ref="deleted-item-{{ $item['id'] }}" class="w-full {{ $selected ? 'bg-theme-primary/5 '.trim(($loop->first ? 'rounded-t-[17]' : '').' '.($loop->last ? 'rounded-b-[17]' : '')) : '' }}">
+                    <column ref="deleted-item-{{ $item['id'] }}" class="w-full">
                         @if ($selecting)
-                        <pressable
-                            ref="deleted-row-{{ $item['id'] }}"
-                            :a11y-label="$item['name'].', '.$item['supporting'].($selected ? ', selected' : '')"
-                            class="min-h-12 w-full justify-center px-4 py-2"
-                            @tap="toggleSelected({{ $item['id'] }})"
-                        >
-                            <row class="w-full items-center gap-4">
-                                @if ($selected)
-                                    <column class="h-6 w-6 items-center justify-center rounded-full bg-theme-primary">
-                                        <icon :ios="Ios::Checkmark" :android="Android::Check" :size="14" class="text-theme-on-primary" />
-                                    </column>
-                                @else
-                                    <column class="h-6 w-6 rounded-full border-2 border-theme-outline" />
-                                @endif
-                                <x-ui.avatar
-                                    :src="$item['photo']"
-                                    :alt="'Photo of '.$item['name']"
-                                    :color="$item['type']->color()"
-                                    :ios="$item['type']->iosIcon()"
-                                    :android="$item['type']->androidIcon()"
-                                />
-                                <column class="flex-1 gap-0.5">
-                                    <x-ui.heading size="lg">{{ $item['name'] }}</x-ui.heading>
-                                    <x-ui.text>{{ $item['supporting'] }}</x-ui.text>
-                                </column>
-                            </row>
-                        </pressable>
+                        @include('native.inventory-item-tick-row', [
+                            'item' => $item,
+                            'ref' => 'deleted-row-'.$item['id'],
+                            'supporting' => $item['supporting'],
+                            'selected' => in_array($item['id'], $selectedIds, true),
+                            'corners' => trim(($loop->first ? 'rounded-t-[17]' : '').' '.($loop->last && ! $item['emptied'] ? 'rounded-b-[17]' : '')),
+                        ])
                         @else
                         <row class="w-full items-center pr-1">
                             <pressable
