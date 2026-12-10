@@ -13,10 +13,7 @@
     @endif
 
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-8 max-md:flex-col lg:px-8">
-        <div class="flex items-center gap-2">
-            <img src="{{ asset('icon.svg') }}" alt="" class="size-6 rounded-md" />
-            <span class="font-semibold">SunnyHome</span>
-        </div>
+        <img src="{{ asset('icon.svg') }}" alt="{{ config('app.name') }}" class="size-6 rounded-md" />
 
         <nav aria-label="{{ __('Footer') }}" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
             <a href="/roadmap" class="hover:text-zinc-950 dark:hover:text-white">{{ __('Roadmap') }}</a>
