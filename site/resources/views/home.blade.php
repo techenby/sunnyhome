@@ -115,7 +115,7 @@
     </section>
 
     <section id="built-by" class="scroll-mt-8 border-t border-zinc-950/5 py-16 sm:py-24 dark:border-white/10">
-        <div class="mx-auto grid max-w-7xl items-center gap-x-16 gap-y-12 px-6 lg:grid-cols-2 lg:px-8">
+        <div class="mx-auto grid max-w-7xl items-start gap-x-16 gap-y-12 px-6 lg:grid-cols-[3fr_2fr] lg:px-8">
             <div>
                 <x-home.section-intro :eyebrow="$home->get('maker_eyebrow')" :heading="$home->get('maker_heading')" />
 

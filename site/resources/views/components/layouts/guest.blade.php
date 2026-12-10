@@ -6,14 +6,9 @@
         @include('partials.head', ['title' => $title, 'description' => $description, 'sendsUnknownPathsToApp' => $sendsUnknownPathsToApp])
     </head>
     <body class="min-h-screen bg-white antialiased dark:bg-zinc-800">
-        <div class="mx-auto max-w-4xl px-6 py-10">
-            <div class="mb-8 flex items-center gap-3">
-                <a href="/">
-                    <flux:avatar :src="asset('icon.svg')" />
-                </a>
-                <flux:heading size="lg">{{ config('app.name') }}</flux:heading>
-            </div>
+        @include('partials.public-header')
 
+        <div class="mx-auto max-w-4xl px-6 py-10">
             {{ $slot }}
         </div>
 

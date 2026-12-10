@@ -13,7 +13,7 @@
 
         <div class="flex items-center gap-2">
             <flux:button :href="SunnyApp::url('login')" variant="ghost" size="sm">{{ __('Log in') }}</flux:button>
-            <flux:button :href="SunnyApp::url('register')" size="sm">{{ __('Register') }}</flux:button>
+            <flux:button :href="SunnyApp::url('register')" size="sm">{{ __('Get started') }}</flux:button>
         </div>
     </div>
 </header>

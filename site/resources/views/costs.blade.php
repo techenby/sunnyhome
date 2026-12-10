@@ -3,7 +3,7 @@
 @endphp
 
 <x-layouts.guest :title="(string) $title" :description="(string) $description">
-    <div class="max-w-2xl">
+    <div class="mx-auto max-w-2xl">
         <flux:heading size="xl" level="1">{{ (string) $heading ?: $title }}</flux:heading>
 
         <div class="mt-4 text-base text-zinc-500 dark:text-white/70 [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-zinc-950 dark:[&_a:hover]:text-white [&_p+p]:mt-4">
