@@ -34,7 +34,6 @@ color: #f0e5e2 !important;
 .inner-body {
 background-color: #191514 !important;
 border-color: #2b2523 !important;
-box-shadow: none !important;
 }
 
 p,

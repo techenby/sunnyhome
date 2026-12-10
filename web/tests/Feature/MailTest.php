@@ -21,7 +21,9 @@ test('emails use the SunnyHome layout', function () {
         ->toContain('#cc3f2f')
         ->toContain('Button not working?')
         ->not->toContain('Laravel')
-        ->not->toContain('Regards,');
+        ->not->toContain('Regards,')
+        ->not->toContain('position: relative')
+        ->not->toContain('box-sizing');
 });
 
 test('the verification email links to the signed verify route', function () {
