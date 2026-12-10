@@ -2,10 +2,12 @@
 
 use App\Actions\Inventory\AddItemPhoto;
 use App\Actions\Inventory\DuplicateItem;
+use App\Actions\Inventory\ForceDeleteItem;
 use App\Actions\Inventory\GenerateItemQrCode;
 use App\Actions\Inventory\MoveItemPhoto;
 use App\Actions\Inventory\MoveItemToTeam;
 use App\Actions\Inventory\RemoveItemPhoto;
+use App\Actions\Inventory\RestoreItem;
 use App\Actions\Photos\CreateThumbnail;
 use App\Enums\ItemType;
 use App\Livewire\Forms\Inventory\ItemForm;
@@ -110,6 +112,7 @@ new class extends Component
 
     public function create(): void
     {
+        abort_if($this->item->trashed(), 403);
         $this->authorize('create', Item::class);
 
         $this->form->reset();
@@ -126,6 +129,27 @@ new class extends Component
         $this->item->purge();
 
         $this->redirectRoute('inventory.index', ['parentId' => $parentId]);
+    }
+
+    public function restore(): void
+    {
+        $this->authorize('restore', $this->item);
+
+        (new RestoreItem)->handle($this->item);
+
+        unset($this->breadcrumbs, $this->children);
+
+        Flux::toast(__('“:name” is back in your inventory.', ['name' => $this->item->name]));
+    }
+
+    public function forceDelete(): void
+    {
+        abort_unless($this->item->trashed(), 403);
+        $this->authorize('forceDelete', $this->item);
+
+        (new ForceDeleteItem)->handle($this->item);
+
+        $this->redirectRoute('inventory.index', ['filters' => ['showTrashed' => true]]);
     }
 
     public function deletePhoto(int $id): void
@@ -187,6 +211,7 @@ new class extends Component
             'duplicateCount' => ['required', 'integer', 'min:1', 'max:25'],
         ]);
 
+        abort_if($this->item->trashed(), 403);
         $this->authorize('create', Item::class);
 
         $copies = (new DuplicateItem)->handle($this->item, $this->duplicateCount);
@@ -289,6 +314,7 @@ new class extends Component
 
     public function showQrCode(): void
     {
+        abort_if($this->item->trashed(), 403);
         $this->authorize('view', $this->item);
 
         $this->qrCode = resolve(GenerateItemQrCode::class)->handle($this->item);
