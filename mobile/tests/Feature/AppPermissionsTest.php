@@ -14,18 +14,25 @@ it('asks Android only for the permissions SunnyHome uses', function () {
         'android.permission.INTERNET',
         'android.permission.ACCESS_NETWORK_STATE',
         'android.permission.VIBRATE',
+        'android.permission.SCHEDULE_EXACT_ALARM',
+        'android.permission.USE_FULL_SCREEN_INTENT',
+        'android.permission.FOREGROUND_SERVICE',
+        'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+        'android.permission.WAKE_LOCK',
     ]);
 });
 
-it('adds no Android foreground services', function () {
+it('adds no Android foreground service but the one that rings cook timer alarms', function () {
     $services = app(PluginRegistry::class)->all()
-        ->flatMap(fn (Plugin $plugin): array => $plugin->getAndroidManifest()['services'] ?? []);
+        ->flatMap(fn (Plugin $plugin): array => $plugin->getAndroidManifest()['services'] ?? [])
+        ->pluck('name');
 
-    expect($services)->toBeEmpty();
+    expect($services->all())->toBe(['com.techenby.ring.AlarmRingService']);
 });
 
 it('asks iOS only for the permissions SunnyHome uses', function () {
     expect(array_keys(app(PluginRegistry::class)->iosInfoPlist()))->toEqualCanonicalizing([
+        'NSAlarmKitUsageDescription',
         'NSCameraUsageDescription',
         'NSPhotoLibraryUsageDescription',
         'NSSupportsLiveActivities',

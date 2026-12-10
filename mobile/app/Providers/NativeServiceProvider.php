@@ -16,6 +16,7 @@ use NativePHP\LocalNotifications\LocalNotificationsServiceProvider;
 use Nativephp\MobileOta\OtaServiceProvider;
 use SRWieZ\NativePHP\Mobile\Screen\ScreenServiceProvider;
 use Sunny\ItemScanner\ItemScannerServiceProvider;
+use Techenby\Ring\RingServiceProvider;
 use Victorycodedev\ToastKit\ToastKitServiceProvider;
 use Vos\LiveActivities\LiveActivitiesServiceProvider;
 use ZXN\NativeWatch\Mobile\MobileServiceProvider;
@@ -63,6 +64,7 @@ class NativeServiceProvider extends ServiceProvider
             MobileServiceProvider::class,
             ScreenServiceProvider::class,
             LocalNotificationsServiceProvider::class,
+            RingServiceProvider::class,
             config('services.sunny.live_activities') ? LiveActivitiesServiceProvider::class : null,
             ToastKitServiceProvider::class,
             NetworkServiceProvider::class,
