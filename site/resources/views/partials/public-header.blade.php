@@ -2,7 +2,10 @@
 
 <header class="px-6 py-4 lg:px-8">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-6">
-        <flux:brand href="/" :logo="asset('icon.svg')" name="SunnyHome" />
+        <a href="/" class="me-4 flex h-10 items-center gap-2 font-semibold text-zinc-800 dark:text-zinc-100">
+            <img src="{{ asset('icon.svg') }}" alt="" class="size-6 rounded-sm" />
+            SunnyHome
+        </a>
 
         <nav class="flex items-center gap-8 text-sm font-medium text-zinc-600 max-md:hidden dark:text-zinc-400">
             <a href="/#features" class="hover:text-zinc-950 dark:hover:text-white">{{ __('Features') }}</a>
