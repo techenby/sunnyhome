@@ -40,7 +40,7 @@ class TeamInvitation extends Notification implements ShouldQueue
                 'teamName' => $this->plain($team->name),
             ]))
             ->action(__('See the invitation'), route('login', ['invitation' => $this->invitation->code]))
-            ->line(__('Log in, or create an account if you don’t have one yet, then accept or decline it.'));
+            ->line(__('Log in, or create an account with this email address if you don’t have one yet, then accept or decline it.'));
     }
 
     /** @return array<string, mixed> */

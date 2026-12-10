@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Concerns\HasTeams;
 use App\Http\Integrations\Bento\Requests\CreateDataDeletionRequest;
+use App\Notifications\Auth\ResetPassword;
 use Bentonow\BentoLaravel\Facades\Bento;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -45,6 +46,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     ];
 
     public const int VERIFICATION_EMAILS_PER_DAY = 20;
+
+    /** @param  string  $token */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPassword($token));
+    }
 
     public function initials(): string
     {

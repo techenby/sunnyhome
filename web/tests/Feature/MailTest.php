@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\Auth\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Mail\Transport\ResendTransport;
 use Illuminate\Support\Facades\Mail;
@@ -41,4 +41,14 @@ test('the password reset email links to the reset page for that address', functi
 
     expect($mail->subject)->toBe('Reset your password')
         ->and($mail->actionUrl)->toBe(url(route('password.reset', ['token' => 'reset-token', 'email' => 'nami@strawhat.pirates'], false)));
+});
+
+test('the password reset email keeps a custom reset link', function () {
+    ResetPassword::createUrlUsing(fn (User $user, string $token): string => "sunnyhome://reset/{$token}");
+
+    try {
+        expect(new ResetPassword('reset-token')->toMail(User::factory()->make())->actionUrl)->toBe('sunnyhome://reset/reset-token');
+    } finally {
+        ResetPassword::createUrlUsing(null);
+    }
 });
