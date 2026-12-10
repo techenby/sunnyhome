@@ -11,6 +11,7 @@ jobs:
 
     permissions:
       contents: write
+      pull-requests: write
 
     defaults:
       run:
@@ -47,9 +48,15 @@ jobs:
       - name: Copy Costs to the Site
         run: cp resources/data/cloud-costs.json ../site/resources/data/cloud-costs.json
 
-      - uses: stefanzweifel/git-auto-commit-action@b863ae1933cb653a53c021fe36dbb774e1fb9403 # v5
+      - name: Open a Pull Request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
-          commit_message: Update hosting costs
-          commit_user_name: GitHub Action
-          commit_user_email: actions@github.com
-          file_pattern: web/resources/data/cloud-costs.json site/resources/data/cloud-costs.json
+          branch: sync-hosting-costs
+          delete-branch: true
+          commit-message: Update hosting costs
+          title: Update hosting costs
+          body: Last month's Laravel Cloud bill for the costs page, from the Web Sync Costs workflow.
+          labels: web, chore
+          add-paths: |
+            web/resources/data/cloud-costs.json
+            site/resources/data/cloud-costs.json
