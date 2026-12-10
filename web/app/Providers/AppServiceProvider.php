@@ -9,6 +9,10 @@ use App\Http\Middleware\RestrictKioskSession;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterval;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Contracts\Auth\CanResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -34,6 +38,25 @@ class AppServiceProvider extends ServiceProvider
         Livewire::addPersistentMiddleware([EnsureEmailIsVerified::class, EnsureTeamMembership::class, RestrictKioskSession::class]);
         $this->configureHead();
         $this->configurePassport();
+        $this->configureAuthEmails();
+    }
+
+    protected function configureAuthEmails(): void
+    {
+        VerifyEmail::toMailUsing(fn (object $notifiable, string $url) => (new MailMessage)
+            ->subject(__('Verify your email address'))
+            ->line(__('Verify this email address to use it with your SunnyHome account.'))
+            ->action(__('Verify email address'), $url)
+            ->line(__('The link works for :count minutes. If you didn’t ask for this, you can ignore this email.', ['count' => config('auth.verification.expire', 60)])));
+
+        ResetPassword::toMailUsing(fn (CanResetPassword $notifiable, string $token) => (new MailMessage)
+            ->subject(__('Reset your password'))
+            ->line(__('We got a request to reset the password for your SunnyHome account. Choose a new one here.'))
+            ->action(__('Reset password'), url(route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ], false)))
+            ->line(__('The link works for :count minutes. If you didn’t ask for this, you can ignore this email and your password stays the same.', ['count' => config('auth.passwords.' . config('auth.defaults.passwords') . '.expire')])));
     }
 
     protected function configureHead(): void
