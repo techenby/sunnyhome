@@ -1,5 +1,5 @@
 <x-layouts.guest :title="(string) $title" :description="(string) $description">
-    <div class="max-w-2xl">
+    <div class="mx-auto max-w-2xl">
         <flux:heading level="1" size="xl">{{ $title }}</flux:heading>
 
         <flux:text class="mt-4 text-base">{{ $text }}</flux:text>
