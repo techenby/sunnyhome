@@ -16,6 +16,7 @@ use Illuminate\Validation\Rules\Password;
 use Laravel\Head\Enums\ImageType;
 use Laravel\Head\Enums\OgType;
 use Laravel\Head\Enums\TwitterCard;
+use Laravel\Head\ErrorPages;
 use Laravel\Head\Facades\Head;
 use Laravel\Head\HeadBuilder;
 use Laravel\Passport\Passport;
@@ -51,6 +52,15 @@ class AppServiceProvider extends ServiceProvider
             ->appleTouchIcon('/favicons/apple-touch-icon.png', sizes: '180x180')
             ->appleWebAppTitle('SunnyHome')
             ->manifest('/favicons/site.webmanifest'));
+
+        Head::errors(fn (ErrorPages $errors) => $errors
+            ->defaults(title: __('Something went wrong'))
+            ->status(401, title: __('Log in'))
+            ->status(403, title: __('No access'))
+            ->status(404, title: __('Page not found'))
+            ->status(419, title: __('Page expired'))
+            ->status(429, title: __('Too many requests'))
+            ->status(503, title: __('Down for maintenance')));
     }
 
     protected function configurePassport(): void
