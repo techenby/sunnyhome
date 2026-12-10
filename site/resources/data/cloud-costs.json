@@ -1,13 +1,13 @@
 {
     "period": {
-        "from": "Aug 24",
-        "to": "Sep 23"
+        "from": "Oct 24",
+        "to": "Nov 23"
     },
-    "synced_at": "2026-10-09T17:35:00+00:00",
+    "synced_at": "2026-12-09T23:53:48+00:00",
     "items": {
-        "App servers": 756,
-        "Database": 899,
-        "File storage": 0,
+        "App servers": 759,
+        "Database": 1086,
+        "File storage": 9,
         "Cache": 0,
         "WebSockets": 0
     }

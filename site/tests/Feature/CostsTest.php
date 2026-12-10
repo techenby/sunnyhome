@@ -28,7 +28,7 @@ test('shows cloud costs, filled in services, and the total', function () {
         ->assertOk()
         ->assertSee('<title>What it costs - ' . config('app.name') . '</title>', false)
         ->assertSee('What it costs to run SunnyHome')
-        ->assertSee('SunnyHome has no ads and never sells your data')
+        ->assertSee('SunnyHome is free for every household. Like public radio')
         ->assertSee('Laravel Cloud: App servers')
         ->assertSee('$7.56')
         ->assertSee('$8.99')
@@ -45,4 +45,28 @@ test('works before the first sync', function () {
         ->assertOk()
         ->assertSee('$1.25')
         ->assertDontSee('billing period');
+});
+
+test('leaves out sponsor coverage until there is a sponsor', function () {
+    config(['sunny.costs.sponsors_cents' => 0]);
+
+    $this->get('/costs')
+        ->assertOk()
+        ->assertDontSee('Sponsors cover');
+});
+
+test('shows how much of the cost sponsors cover', function () {
+    config(['sunny.costs.sponsors_cents' => 50]);
+
+    $this->get('/costs')
+        ->assertOk()
+        ->assertSee('Sponsors cover $0.50 of that each month (40%), and I cover the rest.');
+});
+
+test('thanks sponsors when they cover all of it', function () {
+    config(['sunny.costs.sponsors_cents' => 125]);
+
+    $this->get('/costs')
+        ->assertOk()
+        ->assertSee('Sponsors cover all of it. Thank you!');
 });

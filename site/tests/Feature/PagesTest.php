@@ -22,6 +22,14 @@ test('displays the landing page', function () {
         ->assertSee('href="/delete-account"', false);
 });
 
+test('promises the app is free and paid for by sponsors', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Free for every household, paid for by sponsors.')
+        ->assertSee('Like public radio')
+        ->assertSee(config('sunny.sponsor_url'));
+});
+
 test('includes a description and preview image for link previews', function () {
     $this->get('/')
         ->assertOk()

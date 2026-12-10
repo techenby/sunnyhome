@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
 
 final class Costs
 {
-    /** @return array{cloud: array<string, mixed>|null, services: array<string, int>, totalCents: int, syncedAt: CarbonImmutable|null} */
+    /** @return array{cloud: array<string, mixed>|null, services: array<string, int>, totalCents: int, sponsorsCents: int, syncedAt: CarbonImmutable|null} */
     public static function summary(): array
     {
         $path = config('sunny.costs.path');
@@ -21,6 +21,7 @@ final class Costs
             'cloud' => $cloud,
             'services' => $services,
             'totalCents' => array_sum($cloud['items'] ?? []) + array_sum($services),
+            'sponsorsCents' => (int) config('sunny.costs.sponsors_cents'),
             'syncedAt' => isset($cloud['synced_at']) ? CarbonImmutable::parse($cloud['synced_at']) : null,
         ];
     }

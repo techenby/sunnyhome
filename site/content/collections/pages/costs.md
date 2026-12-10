@@ -5,4 +5,6 @@ title: 'What it costs'
 heading: 'What it costs to run SunnyHome'
 template: costs
 ---
-SunnyHome has no ads and never sells your data, so I pay to keep it running. Here is what that costs each month. If SunnyHome is useful to your household, sponsoring helps cover these costs.
+SunnyHome is free for every household. Like public radio, it's paid for by the people who use it and can chip in. No ads, no paywalls, no selling your data.
+
+Here is what it costs to run each month. If SunnyHome is useful to your household, [sponsoring](https://github.com/sponsors/techenby) helps keep it running.
