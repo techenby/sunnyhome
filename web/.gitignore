@@ -37,3 +37,4 @@ CLAUDE.md
 opencode.json
 .codex/*
 .env.before_lerd
+/.lerd.yaml
