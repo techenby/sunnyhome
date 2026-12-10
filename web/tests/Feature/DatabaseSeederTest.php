@@ -8,8 +8,11 @@ use App\Models\RoutineStep;
 use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 test('the database seeder builds the Strawhat Pirates household', function () {
+    Storage::fake();
+
     $this->seed();
 
     $strawhats = Team::firstWhere('slug', 'strawhat-pirates');
