@@ -4,7 +4,7 @@
 
 <pressable
     ref="{{ $ref }}"
-    :a11y-label="$item['name'].($selected ? ', selected' : '')"
+    :a11y-label="$item['name'].(isset($supporting) ? ', '.$supporting : '').($selected ? ', selected' : '')"
     class="min-h-12 w-full justify-center px-4 py-2 {{ $selected ? 'bg-theme-primary/5 '.$corners : '' }}"
     @tap="toggleSelected({{ $item['id'] }})"
 >
@@ -17,7 +17,7 @@
             <column class="h-6 w-6 rounded-full border-2 border-theme-outline" />
         @endif
         <x-ui.avatar
-            :src="$item['thumb_path'] ?? $item['photo_url'] ?? null"
+            :src="$item['photo'] ?? $item['thumb_path'] ?? $item['photo_url'] ?? null"
             :alt="'Photo of '.$item['name']"
             :color="$item['type']->color()"
             :ios="$item['type']->iosIcon()"
@@ -25,7 +25,7 @@
         />
         <column class="flex-1 gap-0.5">
             <x-ui.heading size="lg">{{ $item['name'] }}</x-ui.heading>
-            <x-ui.text>{{ Inventory::summary($item) }}</x-ui.text>
+            <x-ui.text>{{ $supporting ?? Inventory::summary($item) }}</x-ui.text>
         </column>
     </row>
 </pressable>

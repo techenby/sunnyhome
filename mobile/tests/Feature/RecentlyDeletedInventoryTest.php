@@ -18,6 +18,7 @@ use App\Models\Team;
 use App\NativeComponents\Inventory;
 use App\NativeComponents\OpenItemLink;
 use App\NativeComponents\RecentlyDeletedInventory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Native\Mobile\Events\Alert\ButtonPressed;
 use Native\Mobile\Testing\Native;
@@ -468,4 +469,188 @@ it('leaves deleted things out of everything but Recently deleted', function () {
     Native::visit('/i/20')->assertScreen(OpenItemLink::class);
 
     expect(collect(Native::visit('/dashboard')->get('recentItems'))->pluck('name')->all())->not->toContain('Lamp shade', 'Attic', 'Loose lamp', 'Old lamp');
+});
+
+it('picks deleted things and puts the page back when done', function () {
+    seedDeletedSunnyItems();
+
+    Native::visit('/inventory/deleted')
+        ->assertSee('Deleted things (3)')
+        ->assertTabBarVisible()
+        ->tap('deleted-select')
+        ->assertSet('selecting', true)
+        ->assertTabBarHidden()
+        ->assertSee('Nothing picked yet')
+        ->assertMissingElement('pressable', fn (array $node): bool => ($node['ref'] ?? null) === 'deleted-more-20')
+        ->assertElement('column', fn (array $node): bool => ($node['ref'] ?? null) === 'selection-restore' && $node['props']['a11y_label'] === 'Restore, unavailable')
+        ->tap('deleted-row-20')
+        ->assertSet('selectedIds', [20])
+        ->assertSee('1 thing picked')
+        ->assertElement('pressable', fn (array $node): bool => ($node['ref'] ?? null) === 'deleted-row-20' && $node['props']['a11y_label'] === 'Old lamp, Was in Garage · Deleted today, selected')
+        ->tap('selection-all')
+        ->assertSet('selectedIds', [20, 21, 22])
+        ->assertSee('Deselect all')
+        ->tap('selection-all')
+        ->assertSet('selectedIds', [])
+        ->assertAccessible()
+        ->tap('deleted-select-done')
+        ->assertSet('selecting', false)
+        ->assertTabBarVisible()
+        ->assertElement('pressable', fn (array $node): bool => ($node['ref'] ?? null) === 'deleted-more-20');
+});
+
+it('restores the picked things, places before what was in them', function () {
+    seedDeletedSunnyItems();
+    app(SunnyStore::class)->saveRecord(SyncedKind::Items, deletedSunnyItem(25, 'Lego', 'item', 21, '2026-11-17T10:00:00Z'));
+
+    Native::visit('/inventory/deleted')
+        ->tap('deleted-select')
+        ->tap('deleted-row-25')
+        ->tap('deleted-row-21')
+        ->tap('deleted-row-22')
+        ->tap('selection-restore')
+        ->assertSet('selecting', false)
+        ->assertToastShown(fn (array $params): bool => $params['message'] === 'Restored 3 things' && $params['variant'] === 'success')
+        ->assertSee('Deleted things (1)')
+        ->assertSee('Old lamp');
+
+    expect(Item::find(25)->parent_id)->toBe(21)
+        ->and(Item::find(21)->parent_id)->toBe(11)
+        ->and(Item::find(22)->parent_id)->toBe(6)
+        ->and(app(LocalChanges::class)->queued(Item::class, 21))->toBe(['error' => null])
+        ->and(app(LocalChanges::class)->queued(Item::class, 25))->toBe(['error' => null]);
+
+    $sent = [];
+    Saloon::fake([RestoreItemRequest::class => function (PendingRequest $pending) use (&$sent): MockResponse {
+        $id = (int) basename(dirname($pending->getRequest()->resolveEndpoint()));
+        $sent[] = $id;
+
+        return MockResponse::make(['data' => [...Item::find($id)->toArray(), 'photos' => [], 'deleted_at' => null]]);
+    }]);
+    app(SunnyWrites::class)->push();
+
+    expect($sent)->toEqualCanonicalizing([21, 22, 25])
+        ->and(array_search(21, $sent))->toBeLessThan(array_search(25, $sent));
+});
+
+it('restores one picked thing the way its menu does', function () {
+    seedDeletedSunnyItems();
+
+    Native::visit('/inventory/deleted')
+        ->tap('deleted-select')
+        ->tap('deleted-row-22')
+        ->tap('selection-restore')
+        ->assertSet('selecting', false)
+        ->assertToastShown(fn (array $params): bool => $params['message'] === 'Restored Bike pump to Garage' && $params['data'] === ['url' => '/inventory/6']);
+});
+
+it('asks before deleting the picked things forever, then deletes them', function () {
+    seedDeletedSunnyItems();
+
+    Native::visit('/inventory/deleted')
+        ->tap('deleted-select')
+        ->tap('deleted-row-21')
+        ->tap('deleted-row-22')
+        ->tap('selection-delete-forever')
+        ->assertNativeCalled('Dialog.Alert', fn (array $params): bool => $params['id'] === 'delete-forever-selected'
+            && $params['title'] === 'Delete 2 things forever?'
+            && $params['message'] === 'The 2 things you picked will be deleted for everyone on your team. You can’t undo this.')
+        ->emitNative(ButtonPressed::class, ['index' => 0, 'label' => 'Cancel', 'id' => 'delete-forever-selected'])
+        ->assertSet('selectedIds', [21, 22])
+        ->tap('deleted-row-20')
+        ->tap('selection-delete-forever')
+        ->assertNativeCalled('Dialog.Alert', fn (array $params): bool => $params['title'] === 'Delete 3 things forever?'
+            && $params['message'] === 'The 3 things you picked and their photos will be deleted for everyone on your team. You can’t undo this.')
+        ->emitNative(ButtonPressed::class, ['index' => 1, 'label' => 'Delete', 'id' => 'delete-forever-selected'])
+        ->assertSet('selecting', false)
+        ->assertToastShown(fn (array $params): bool => $params['message'] === 'Deleted 3 things forever')
+        ->assertSee('Nothing deleted');
+
+    expect(Item::withTrashed()->whereKey([20, 21, 22])->exists())->toBeFalse()
+        ->and(ItemPhoto::query()->where('item_id', 20)->exists())->toBeFalse()
+        ->and(app(LocalChanges::class)->queued(Item::class, 21))->toBe(['error' => null]);
+});
+
+it('asks about one picked thing the way its menu does', function () {
+    seedDeletedSunnyItems();
+
+    Native::visit('/inventory/deleted')
+        ->tap('deleted-select')
+        ->tap('deleted-row-22')
+        ->tap('selection-delete-forever')
+        ->assertNativeCalled('Dialog.Alert', fn (array $params): bool => $params['id'] === 'delete-forever-22' && $params['title'] === 'Delete Bike pump forever?')
+        ->emitNative(ButtonPressed::class, ['index' => 1, 'label' => 'Delete', 'id' => 'delete-forever-22'])
+        ->assertSet('selecting', false);
+
+    expect(Item::withTrashed()->find(22))->toBeNull();
+});
+
+it('deletes what was inside a picked place before the place itself', function () {
+    seedDeletedSunnyItems();
+    app(SunnyStore::class)->saveRecord(SyncedKind::Items, deletedSunnyItem(25, 'Lego', 'item', 21, '2026-11-17T10:00:00Z'));
+
+    Native::visit('/inventory/deleted')
+        ->tap('deleted-select')
+        ->tap('deleted-row-21')
+        ->tap('deleted-row-25')
+        ->tap('selection-delete-forever')
+        ->emitNative(ButtonPressed::class, ['index' => 1, 'label' => 'Delete', 'id' => 'delete-forever-selected'])
+        ->assertSet('selecting', false);
+
+    expect(Item::withTrashed()->whereKey([21, 25])->exists())->toBeFalse()
+        ->and(app(LocalChanges::class)->queued(Item::class, 21))->toBe(['error' => null])
+        ->and(app(LocalChanges::class)->queued(Item::class, 25))->toBe(['error' => null]);
+
+    $sent = [];
+    Saloon::fake([ForceDeleteItemRequest::class => function (PendingRequest $pending) use (&$sent): MockResponse {
+        $sent[] = $pending->getRequest()->resolveEndpoint();
+
+        return MockResponse::make([], 204);
+    }]);
+    app(SunnyWrites::class)->push();
+
+    expect($sent)->toBe(['/teams/family/items/25/force', '/teams/family/items/21/force'])
+        ->and(app(LocalChanges::class)->queued(Item::class, 21))->toBeNull()
+        ->and(app(LocalChanges::class)->queued(Item::class, 25))->toBeNull();
+});
+
+it('restores none of the picked things when one of them can’t be restored', function () {
+    seedDeletedSunnyItems();
+    DB::unprepared("create trigger refuse_restore before update on items when new.id = 22 begin select raise(abort, 'refused'); end");
+
+    Native::visit('/inventory/deleted')
+        ->tap('deleted-select')
+        ->tap('deleted-row-20')
+        ->tap('deleted-row-22')
+        ->tap('selection-restore')
+        ->assertSet('error', 'Unable to restore them on this phone. Try again.')
+        ->assertSee('Unable to restore them on this phone. Try again.')
+        ->assertSet('selecting', true)
+        ->assertSet('selectedIds', [20, 22])
+        ->assertNativeNotCalled('ToastKit.Show');
+
+    expect(Item::onlyTrashed()->whereKey([20, 22])->count())->toBe(2)
+        ->and(app(LocalChanges::class)->queued(Item::class, 20))->toBeNull()
+        ->and(app(LocalChanges::class)->queued(Item::class, 22))->toBeNull();
+});
+
+it('deletes none of the picked things forever when one of them can’t be deleted', function () {
+    seedDeletedSunnyItems();
+    DB::unprepared("create trigger refuse_delete before delete on items when old.id = 22 begin select raise(abort, 'refused'); end");
+
+    Native::visit('/inventory/deleted')
+        ->tap('deleted-select')
+        ->tap('deleted-row-20')
+        ->tap('deleted-row-22')
+        ->tap('selection-delete-forever')
+        ->emitNative(ButtonPressed::class, ['index' => 1, 'label' => 'Delete', 'id' => 'delete-forever-selected'])
+        ->assertSet('error', 'Unable to delete them on this phone. Try again.')
+        ->assertSet('selecting', true)
+        ->assertSee('Old lamp')
+        ->assertSee('Bike pump');
+
+    expect(Item::onlyTrashed()->whereKey([20, 22])->count())->toBe(2)
+        ->and(ItemPhoto::query()->where('item_id', 20)->exists())->toBeTrue()
+        ->and(app(LocalChanges::class)->queued(Item::class, 20))->toBeNull()
+        ->and(app(LocalChanges::class)->queued(Item::class, 22))->toBeNull();
 });

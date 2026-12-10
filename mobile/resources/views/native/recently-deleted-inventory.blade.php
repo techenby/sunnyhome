@@ -13,17 +13,50 @@
         <x-ui.text class="text-center">Everything’s been restored or deleted forever. Things you delete will wait here until you decide.</x-ui.text>
     </column>
 @else
+    @if ($selecting)
+        @include('native.selection-bar', ['selectedItems' => $this->selectedItems, 'selectedAll' => $this->selectedAll, 'actions' => [
+            ['ref' => 'selection-restore', 'label' => 'Restore', 'ios' => Ios::ArrowUturnBackward, 'android' => Android::Undo, 'hint' => 'Put what you picked back where it was', 'tap' => 'restoreSelected'],
+            ['ref' => 'selection-delete-forever', 'label' => 'Delete forever', 'variant' => 'destructive', 'ios' => Ios::Trash, 'android' => Android::Delete, 'tap' => 'confirmDeleteForeverSelected'],
+        ]])
+    @endif
+
     <scroll-view ref="deleted-list" fill class="bg-theme-background">
-        <column class="w-full gap-3 px-4 pt-2 pb-8">
+        <column class="w-full gap-3 px-4 pt-2 {{ $selecting ? 'pb-[240]' : 'pb-8' }}">
             <x-ui.text class="px-1">Nothing here goes away on its own.</x-ui.text>
 
             @if ($error !== '')
                 <text ref="deleted-error" class="text-base text-theme-destructive">{{ $error }}</text>
             @endif
 
+            <row class="w-full items-center gap-3 px-1">
+                <x-ui.heading size="lg" class="flex-1">Deleted things ({{ count($this->items) }})</x-ui.heading>
+                @if ($selecting)
+                    <x-ui.button ref="deleted-select-done" variant="secondary" a11y-label="Done" tap="stopSelecting">Done</x-ui.button>
+                @else
+                    <x-ui.button
+                        ref="deleted-select"
+                        variant="secondary"
+                        :ios="Ios::CheckmarkCircle"
+                        :android="Android::CheckCircleOutline"
+                        a11y-label="Select"
+                        a11y-hint="Pick several things to restore or delete forever"
+                        tap="startSelecting"
+                    >Select</x-ui.button>
+                @endif
+            </row>
+
             <column class="{{ Card::classes() }} w-full">
                 @foreach ($this->items as $item)
                     <column ref="deleted-item-{{ $item['id'] }}" class="w-full">
+                        @if ($selecting)
+                        @include('native.inventory-item-tick-row', [
+                            'item' => $item,
+                            'ref' => 'deleted-row-'.$item['id'],
+                            'supporting' => $item['supporting'],
+                            'selected' => in_array($item['id'], $selectedIds, true),
+                            'corners' => trim(($loop->first ? 'rounded-t-[17]' : '').' '.($loop->last && ! $item['emptied'] ? 'rounded-b-[17]' : '')),
+                        ])
+                        @else
                         <row class="w-full items-center pr-1">
                             <pressable
                                 ref="deleted-row-{{ $item['id'] }}"
@@ -54,6 +87,7 @@
                                 :menu="$this->itemMenu($item)"
                             />
                         </row>
+                        @endif
                         @if ($item['emptied'])
                             <row class="w-full px-4 pb-3">
                                 <row class="w-full items-start gap-2 rounded-xl bg-theme-surface-variant px-3 py-2">
@@ -64,7 +98,7 @@
                         @endif
                     </column>
                     @unless ($loop->last)
-                        <divider class="ml-[72]" />
+                        <divider class="{{ $selecting ? 'ml-[112]' : 'ml-[72]' }}" />
                     @endunless
                 @endforeach
             </column>
