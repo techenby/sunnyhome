@@ -26,4 +26,5 @@ jobs:
             '{source: "GitHub Actions"} + (if $type == "tag" then {tag: $name} else {branch: $name} end)')
           curl --fail-with-body --silent --show-error -X POST "$BIFROST_WEBHOOK_URL" \
             -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
             -d "$payload"
