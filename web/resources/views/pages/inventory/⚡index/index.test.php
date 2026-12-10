@@ -1346,3 +1346,19 @@ test('search and edit cope with details saved before they had to be text', funct
             ['key' => 'brand', 'value' => 'REI'],
         ]);
 });
+
+test('cannot put something inside a deleted item', function () {
+    $user = User::factory()->create();
+    $bin = Item::factory()->for($user->currentTeam)->bin()->create();
+    $bin->delete();
+
+    Livewire::actingAs($user)
+        ->test('pages::inventory.index')
+        ->call('create')
+        ->set('form.name', 'Hammer')
+        ->set('form.parent_id', $bin->id)
+        ->call('save')
+        ->assertHasErrors('form.parent_id');
+
+    expect(Item::where('name', 'Hammer')->exists())->toBeFalse();
+});

@@ -50,13 +50,14 @@ new class extends Component
     public function breadcrumbs(): BaseCollection
     {
         $breadcrumbs = collect();
+        $withTrashed = $this->item->trashed();
         $current = $this->item->parent_id
-            ? Auth::user()->currentTeam->items()->find($this->item->parent_id)
+            ? Auth::user()->currentTeam->items()->withTrashed($withTrashed)->find($this->item->parent_id)
             : null;
 
         while ($current) {
             $breadcrumbs->prepend($current);
-            $current = $current->parent;
+            $current = $current->parent()->withTrashed($withTrashed)->first();
         }
 
         return $breadcrumbs;
@@ -112,7 +113,7 @@ new class extends Component
 
     public function create(): void
     {
-        abort_if($this->item->trashed(), 403);
+        $this->ensureNotDeleted();
         $this->authorize('create', Item::class);
 
         $this->form->reset();
@@ -211,7 +212,7 @@ new class extends Component
             'duplicateCount' => ['required', 'integer', 'min:1', 'max:25'],
         ]);
 
-        abort_if($this->item->trashed(), 403);
+        $this->ensureNotDeleted();
         $this->authorize('create', Item::class);
 
         $copies = (new DuplicateItem)->handle($this->item, $this->duplicateCount);
@@ -300,6 +301,8 @@ new class extends Component
 
     public function save(): void
     {
+        $this->ensureNotDeleted();
+
         if ($this->form->editingItem) {
             $this->authorize('update', $this->form->editingItem);
         } else {
@@ -314,12 +317,17 @@ new class extends Component
 
     public function showQrCode(): void
     {
-        abort_if($this->item->trashed(), 403);
+        $this->ensureNotDeleted();
         $this->authorize('view', $this->item);
 
         $this->qrCode = resolve(GenerateItemQrCode::class)->handle($this->item);
 
         $this->modal('qr-code')->show();
+    }
+
+    private function ensureNotDeleted(): void
+    {
+        abort_if($this->item->trashed(), 403);
     }
 
     private function refreshPhotos(): void

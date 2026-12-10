@@ -146,55 +146,55 @@
                     <flux:link as="button" variant="ghost" wire:click="create">{{ __('Put something inside') }}</flux:link>
                 </flux:text>
             @elseif (! $item->trashed())
-            <div class="space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <flux:heading size="lg">
-                        {{ $this->children->total() > 0 ? __('What’s inside (:count)', ['count' => $this->children->total()]) : __('What’s inside') }}
-                    </flux:heading>
-                    @if ($this->children->isNotEmpty())
-                        <flux:button wire:click="create" icon="plus" variant="primary" size="sm">{{ __('Add something here') }}</flux:button>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <flux:heading size="lg">
+                            {{ $this->children->total() > 0 ? __('What’s inside (:count)', ['count' => $this->children->total()]) : __('What’s inside') }}
+                        </flux:heading>
+                        @if ($this->children->isNotEmpty())
+                            <flux:button wire:click="create" icon="plus" variant="primary" size="sm">{{ __('Add something here') }}</flux:button>
+                        @endif
+                    </div>
+
+                    @if ($this->children->isEmpty())
+                        <flux:card class="text-center">
+                            <flux:text>{{ __('Nothing inside yet.') }}</flux:text>
+                            <flux:button wire:click="create" icon="plus" variant="primary" class="mt-3">{{ __('Put something inside') }}</flux:button>
+                        </flux:card>
+                    @else
+                        <flux:table :paginate="$this->children" class="w-full">
+                            <flux:table.columns>
+                                <flux:table.column>{{ __('Name') }}</flux:table.column>
+                                <flux:table.column class="w-36">{{ __('Modified') }}</flux:table.column>
+                                <flux:table.column class="w-32">{{ __('What’s inside') }}</flux:table.column>
+                            </flux:table.columns>
+
+                            <flux:table.rows>
+                                @foreach ($this->children as $child)
+                                    <x-ui.table.row :key="$child->id" :href="route('inventory.show', ['item' => $child])">
+                                        <flux:table.cell>
+                                            <x-ui.table.name :href="route('inventory.show', ['item' => $child])">
+                                                <x-slot:thumb>
+                                                    <x-ui.table.thumb :src="$child->thumb_url" :icon="$child->type->getIcon()" :color="$child->type->getIconColor()" size="base" />
+                                                </x-slot:thumb>
+
+                                                {{ $child->truncated_name }}
+                                            </x-ui.table.name>
+                                        </flux:table.cell>
+                                        <flux:table.cell>{{ $child->updated_at->diffForHumans() }}</flux:table.cell>
+                                        <flux:table.cell>
+                                            @if ($child->children_count > 0)
+                                                {{ trans_choice(':count thing|:count things', $child->children_count) }}
+                                            @else
+                                                <x-ui.table.blank />
+                                            @endif
+                                        </flux:table.cell>
+                                    </x-ui.table.row>
+                                @endforeach
+                            </flux:table.rows>
+                        </flux:table>
                     @endif
                 </div>
-
-                @if ($this->children->isEmpty())
-                    <flux:card class="text-center">
-                        <flux:text>{{ __('Nothing inside yet.') }}</flux:text>
-                        <flux:button wire:click="create" icon="plus" variant="primary" class="mt-3">{{ __('Put something inside') }}</flux:button>
-                    </flux:card>
-                @else
-                    <flux:table :paginate="$this->children" class="w-full">
-                        <flux:table.columns>
-                            <flux:table.column>{{ __('Name') }}</flux:table.column>
-                            <flux:table.column class="w-36">{{ __('Modified') }}</flux:table.column>
-                            <flux:table.column class="w-32">{{ __('What’s inside') }}</flux:table.column>
-                        </flux:table.columns>
-
-                        <flux:table.rows>
-                            @foreach ($this->children as $child)
-                                <x-ui.table.row :key="$child->id" :href="route('inventory.show', ['item' => $child])">
-                                    <flux:table.cell>
-                                        <x-ui.table.name :href="route('inventory.show', ['item' => $child])">
-                                            <x-slot:thumb>
-                                                <x-ui.table.thumb :src="$child->thumb_url" :icon="$child->type->getIcon()" :color="$child->type->getIconColor()" size="base" />
-                                            </x-slot:thumb>
-
-                                            {{ $child->truncated_name }}
-                                        </x-ui.table.name>
-                                    </flux:table.cell>
-                                    <flux:table.cell>{{ $child->updated_at->diffForHumans() }}</flux:table.cell>
-                                    <flux:table.cell>
-                                        @if ($child->children_count > 0)
-                                            {{ trans_choice(':count thing|:count things', $child->children_count) }}
-                                        @else
-                                            <x-ui.table.blank />
-                                        @endif
-                                    </flux:table.cell>
-                                </x-ui.table.row>
-                            @endforeach
-                        </flux:table.rows>
-                    </flux:table>
-                @endif
-            </div>
             @endif
         </div>
 
@@ -212,7 +212,12 @@
                         <li>
                             <a href="{{ route('inventory.show', ['item' => $ancestor]) }}" wire:navigate class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-zinc-800/5 dark:hover:bg-white/10">
                                 <flux:avatar size="sm" :src="$ancestor->thumb_url" :icon="$ancestor->type->getIcon()" :color="$ancestor->type->getIconColor()" icon:variant="outline" />
-                                <flux:heading class="flex-1">{{ $ancestor->name }}</flux:heading>
+                                <div class="flex-1">
+                                    <flux:heading>{{ $ancestor->name }}</flux:heading>
+                                    @if ($ancestor->trashed())
+                                        <flux:text size="sm">{{ __('Deleted too') }}</flux:text>
+                                    @endif
+                                </div>
                                 <flux:icon.chevron-right variant="micro" class="text-zinc-400" />
                             </a>
                         </li>
