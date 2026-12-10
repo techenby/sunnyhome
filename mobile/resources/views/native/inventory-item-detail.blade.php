@@ -11,7 +11,10 @@
 
 @if ($item)
     @if ($selecting)
-    @include('native.inventory-selection-bar', ['selectedItems' => $this->selectedItems, 'selectedAll' => $this->selectedAll])
+    @include('native.selection-bar', ['selectedItems' => $this->selectedItems, 'selectedAll' => $this->selectedAll, 'actions' => [
+        ['ref' => 'selection-move', 'label' => 'Move', 'ios' => Ios::ArrowRight, 'android' => Android::ArrowForward, 'hint' => 'Choose a new place for what you picked', 'tap' => 'startMoveSelected'],
+        ['ref' => 'selection-delete', 'label' => 'Delete', 'ios' => Ios::Trash, 'android' => Android::Delete, 'tap' => 'confirmDeleteSelected'],
+    ]])
     @else
     <native:bottom-bar>
         <row class="w-full items-center gap-3 px-4 pb-2">

@@ -1,6 +1,3 @@
-@use('App\Icons\Android')
-@use('App\Icons\Ios')
-
 @php($count = count($selectedItems))
 
 <native:bottom-bar>
@@ -19,26 +16,19 @@
                 >{{ $selectedAll ? 'Deselect all' : 'Select all' }}</x-ui.button>
             </row>
             <column class="w-full gap-2.5">
-                <x-ui.button
-                    ref="selection-move"
-                    class="w-full"
-                    :ios="Ios::ArrowRight"
-                    :android="Android::ArrowForward"
-                    a11y-label="Move"
-                    a11y-hint="Choose a new place for what you picked"
-                    :disabled="$count === 0"
-                    tap="startMoveSelected"
-                >Move</x-ui.button>
-                <x-ui.button
-                    ref="selection-delete"
-                    variant="secondary"
-                    class="w-full"
-                    :ios="Ios::Trash"
-                    :android="Android::Delete"
-                    a11y-label="Delete"
-                    :disabled="$count === 0"
-                    tap="confirmDeleteSelected"
-                >Delete</x-ui.button>
+                @foreach ($actions as $action)
+                    <x-ui.button
+                        :ref="$action['ref']"
+                        :variant="$loop->first ? 'primary' : 'secondary'"
+                        class="w-full"
+                        :ios="$action['ios']"
+                        :android="$action['android']"
+                        :a11y-label="$action['label']"
+                        :a11y-hint="$action['hint'] ?? null"
+                        :disabled="$count === 0"
+                        :tap="$action['tap']"
+                    >{{ $action['label'] }}</x-ui.button>
+                @endforeach
             </column>
         </column>
     </column>
