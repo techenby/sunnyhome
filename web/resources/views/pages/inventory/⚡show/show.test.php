@@ -180,6 +180,170 @@ test('a deleted item does not offer delete again', function () {
         ->assertDontSeeHtml('wire:click="delete"');
 });
 
+describe('a deleted item', function () {
+    test('is read only, with Restore and Delete forever', function () {
+        $user = User::factory()->create();
+        $item = Item::factory()->for($user->currentTeam)->create(['name' => 'Drill']);
+        $item->delete();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $item])
+            ->assertSee('“Drill” was deleted')
+            ->assertSee('Where it was')
+            ->assertSeeHtml('wire:click="restore"')
+            ->assertSeeHtml('wire:click="forceDelete"')
+            ->assertDontSeeHtml('wire:click="edit"')
+            ->assertDontSeeHtml('wire:click="showQrCode"')
+            ->assertDontSeeHtml('wire:click="startMove"')
+            ->assertDontSee('Make copies')
+            ->assertDontSee('Move to another team')
+            ->assertDontSee('Put something inside');
+    });
+
+    test('refuses changes on the server', function (string $method) {
+        $user = User::factory()->hasAttached(Team::factory())->create();
+        $item = Item::factory()->for($user->currentTeam)->create();
+        $item->delete();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $item])
+            ->set('moveToTeamId', $user->teams->firstWhere('id', '!=', $user->current_team_id)->id)
+            ->call($method)
+            ->assertForbidden();
+
+        expect($item->fresh())->trashed()->toBeTrue()
+            ->team_id->toBe($user->current_team_id)
+            ->and(Item::withTrashed()->count())->toBe(1);
+    })->with([
+        'edit' => 'edit',
+        'put something inside' => 'create',
+        'make copies' => 'duplicate',
+        'qr code' => 'showQrCode',
+        'move' => 'startMove',
+        'move to another team' => 'moveToTeam',
+        'delete again' => 'delete',
+        'save' => 'save',
+    ]);
+
+    test('refuses putting something inside it through save', function () {
+        $user = User::factory()->create();
+        $bin = Item::factory()->for($user->currentTeam)->bin()->create();
+        $bin->delete();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $bin])
+            ->set('form.name', 'Hammer')
+            ->set('form.type', ItemType::Item->value)
+            ->set('form.parent_id', $bin->id)
+            ->call('save')
+            ->assertForbidden();
+
+        expect(Item::where('name', 'Hammer')->exists())->toBeFalse();
+    });
+
+    test('shows the place it was in when that was deleted too', function () {
+        $user = User::factory()->create();
+        $garage = Item::factory()->for($user->currentTeam)->location()->create(['name' => 'Garage']);
+        $shelf = Item::factory()->for($user->currentTeam)->childOf($garage)->bin()->create(['name' => 'Top shelf']);
+        $drill = Item::factory()->for($user->currentTeam)->childOf($shelf)->create(['name' => 'Drill']);
+        $drill->delete();
+        $shelf->delete();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $drill])
+            ->assertSeeInOrder(['Where it was', 'Garage', 'Top shelf', 'Deleted too', 'Drill'])
+            ->assertDontSee('Not in a place yet');
+    });
+
+    test('restoring it after its place was deleted puts it in Not in a place yet', function () {
+        $user = User::factory()->create();
+        $shelf = Item::factory()->for($user->currentTeam)->bin()->create(['name' => 'Top shelf']);
+        $drill = Item::factory()->for($user->currentTeam)->childOf($shelf)->create(['name' => 'Drill']);
+        $drill->delete();
+        $shelf->delete();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $drill])
+            ->call('restore')
+            ->assertSee('Not in a place yet')
+            ->assertDontSee('Top shelf');
+
+        expect($drill->fresh())->trashed()->toBeFalse()->parent_id->toBeNull();
+    });
+
+    test('refuses photo changes on the server', function () {
+        $user = User::factory()->create();
+        $item = Item::factory()->for($user->currentTeam)->withPhoto('teams/1/items/front.jpg')->create();
+        $second = ItemPhoto::factory()->for($item)->create(['position' => 1]);
+        $item->delete();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $item])
+            ->call('makePrimary', $second->id)
+            ->assertForbidden();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $item])
+            ->call('deletePhoto', $second->id)
+            ->assertForbidden();
+
+        expect($second->fresh())->position->toBe(1);
+    });
+
+    test('can be restored', function () {
+        $user = User::factory()->create();
+        $garage = Item::factory()->for($user->currentTeam)->location()->create(['name' => 'Garage']);
+        $item = Item::factory()->for($user->currentTeam)->childOf($garage)->create(['name' => 'Drill']);
+        $item->delete();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $item])
+            ->call('restore')
+            ->assertHasNoErrors()
+            ->assertDontSee('“Drill” was deleted')
+            ->assertSee('Where it is')
+            ->assertSeeHtml('wire:click="edit"');
+
+        expect($item->fresh())
+            ->trashed()->toBeFalse()
+            ->parent_id->toBe($garage->id);
+    });
+
+    test('can be deleted forever, with its photos', function () {
+        Storage::fake();
+        Storage::put('teams/1/items/front.jpg', 'front');
+        Storage::put('teams/1/items/thumbs/front.jpg', 'thumb');
+        $user = User::factory()->create();
+        $bin = Item::factory()->for($user->currentTeam)->bin()->create();
+        $photo = ItemPhoto::factory()->for($bin)->create(['path' => 'teams/1/items/front.jpg', 'thumb_path' => 'teams/1/items/thumbs/front.jpg']);
+        $child = Item::factory()->for($user->currentTeam)->childOf($bin)->create();
+        $child->delete();
+        $bin->purge();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $bin])
+            ->call('forceDelete')
+            ->assertRedirect(route('inventory.index', ['filters' => ['showTrashed' => true]]));
+
+        expect(Item::withTrashed()->find($bin->id))->toBeNull()
+            ->and($photo->fresh())->toBeNull()
+            ->and($child->fresh())->trashed()->toBeTrue()->parent_id->toBeNull();
+        Storage::assertMissing(['teams/1/items/front.jpg', 'teams/1/items/thumbs/front.jpg']);
+    });
+
+    test('Delete forever needs it to be deleted first', function () {
+        $user = User::factory()->create();
+        $item = Item::factory()->for($user->currentTeam)->create();
+
+        Livewire::actingAs($user)
+            ->test('pages::inventory.show', ['item' => $item])
+            ->call('forceDelete')
+            ->assertForbidden();
+
+        expect($item->fresh())->not->toBeNull();
+    });
+});
+
 describe('contents', function () {
     test('lists the items inside', function () {
         $user = User::factory()->create();

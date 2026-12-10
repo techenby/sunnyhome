@@ -86,7 +86,7 @@ class ItemForm extends Form
             'parent_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('items', 'id')->where('team_id', $this->editingItem->team_id ?? Auth::user()->current_team_id),
+                Rule::exists('items', 'id')->where('team_id', $this->editingItem->team_id ?? Auth::user()->current_team_id)->withoutTrashed(),
                 Rule::notIn($this->editingItem ? [$this->editingItem->id, ...$this->editingItem->descendantIds()] : []),
             ],
             'metadata' => ['nullable', 'array', 'max:' . ItemMetadata::MAX_DETAILS],
