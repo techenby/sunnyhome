@@ -38,6 +38,8 @@ class CookRecipe extends Component implements HidesTabBar
 
     public int $timerSeconds = 0;
 
+    public bool $timerRings = false;
+
     /** @var array<int, int> */
     public array $timerPositions = [];
 
@@ -264,14 +266,13 @@ class CookRecipe extends Component implements HidesTabBar
         $this->timerStep = $step;
         $this->timerSeconds = $seconds;
         $this->timerEndsAt = now()->timestamp + $seconds;
-        $this->remember();
-
-        app(CookTimerAlerts::class)->start(
+        $this->timerRings = app(CookTimerAlerts::class)->start(
             (int) $this->param('id'),
             (string) ($this->recipe['name'] ?? 'Recipe'),
             $step,
             now()->addSeconds($seconds),
         );
+        $this->remember();
     }
 
     public function stopTimer(): void
@@ -297,13 +298,14 @@ class CookRecipe extends Component implements HidesTabBar
         }
 
         $step = $this->timerStep;
+        $rings = $this->timerRings;
         $this->timerPositions[$step] = ($this->timerPositions[$step] ?? 0) + 1;
         $this->clearTimer();
         $this->remember();
 
         app(CookTimerAlerts::class)->finish((int) $this->param('id'));
 
-        if (! $this->notifies) {
+        if (! $rings && ! $this->notifies) {
             Haptics::vibrate();
             Toast::info("Step {$step} timer is done", long: true);
         }
@@ -377,6 +379,7 @@ class CookRecipe extends Component implements HidesTabBar
         $this->timerStep = null;
         $this->timerEndsAt = null;
         $this->timerSeconds = 0;
+        $this->timerRings = false;
     }
 
     private function remember(): void
@@ -391,6 +394,7 @@ class CookRecipe extends Component implements HidesTabBar
             'timerStep' => $this->timerStep,
             'timerEndsAt' => $this->timerEndsAt,
             'timerSeconds' => $this->timerSeconds,
+            'timerRings' => $this->timerRings,
             'timerPositions' => $this->timerPositions,
             'notifies' => $this->notifies,
         ], now()->addHours(12));

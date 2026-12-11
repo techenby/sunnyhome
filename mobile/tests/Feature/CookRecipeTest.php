@@ -284,6 +284,45 @@ it('schedules a notification for when a timer ends', function () {
             && $notification['url'] === '/recipes/1/cook');
 });
 
+it('rings an alarm instead of a notification where the phone can ring one', function () {
+    $this->freezeSecond();
+
+    $bridge = Native::fakeBridge()->allowAlarms();
+
+    Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->assertSet('timerRings', true);
+
+    $bridge->assertAlarmScheduled(fn (array $alarm): bool => $alarm['id'] === 'cook-timer-1'
+        && $alarm['firesAt'] === now()->addSeconds(300)->timestamp
+        && $alarm['title'] === 'Step 2 timer · Buttermilk Pancakes'
+        && $alarm['repeatLabel'] === '+1 min'
+        && $alarm['repeatSeconds'] === 60
+        && $alarm['url'] === '/recipes/1/cook')
+        ->assertNotCalled('LocalNotification.RequestPermission')
+        ->assertNothingSent();
+});
+
+it('leaves the alert to the alarm when a timer ends', function () {
+    $this->freezeSecond();
+
+    Native::fakeBridge()->allowAlarms();
+
+    $screen = Native::visit('/recipes/1/cook')->call('showTab', 1)->tap('cook-step-2-timer');
+
+    $this->travel(300)->seconds();
+
+    $screen->firePoll('tick')->assertSet('timerStep', null)->assertSet('timerRings', false);
+
+    Native::fakeBridge()->assertNotCalled('ToastKit.Show');
+});
+
+it('cancels the alarm when a timer is stopped', function () {
+    Native::fakeBridge()->allowAlarms();
+
+    Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->tap('cook-timer-stop');
+
+    Native::fakeBridge()->assertAlarmCancelled('cook-timer-1');
+});
+
 it('shows a running timer as a live activity where the phone supports it', function () {
     $this->freezeSecond();
     config(['nativephp.deeplink_scheme' => 'sunnyhome']);

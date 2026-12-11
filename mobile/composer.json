@@ -47,6 +47,7 @@
         "saloonphp/saloon": "^4.3",
         "srwiez/nativephp-mobile-screen": "^2.1",
         "sunny/item-scanner": "@dev",
+        "techenby/nativephp-ring": "^0.1",
         "victorycodedev/toastkit": "^1.5",
         "vos/nativephp-live-activities": "^1.3",
         "zinxan/native-mobile": "^0.2"

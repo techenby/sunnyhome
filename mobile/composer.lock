@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f99e548c156c472ed8bb9a099b5394b2",
+    "content-hash": "86699b4398bfdcce83c849101ee4dd53",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -7660,6 +7660,73 @@
                 }
             ],
             "time": "2026-10-26T21:55:04+00:00"
+        },
+        {
+            "name": "techenby/nativephp-ring",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/techenby/nativephp-ring.git",
+                "reference": "c250817315c1bdee5c38c0580c8301dd0fe2b725"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/techenby/nativephp-ring/zipball/c250817315c1bdee5c38c0580c8301dd0fe2b725",
+                "reference": "c250817315c1bdee5c38c0580c8301dd0fe2b725",
+                "shasum": ""
+            },
+            "require": {
+                "nativephp/mobile": "^4.0",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.20",
+                "orchestra/testbench": "^10.0|^11.0",
+                "pestphp/pest": "^3.0|^4.0"
+            },
+            "type": "nativephp-plugin",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "Ring": "Techenby\\Ring\\Facades\\Ring"
+                    },
+                    "providers": [
+                        "Techenby\\Ring\\RingServiceProvider"
+                    ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Techenby\\Ring\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Andy Swick",
+                    "email": "andy@techenby.com"
+                }
+            ],
+            "description": "Alarms and timers that ring like the Clock app, for NativePHP Mobile. AlarmKit on iOS 26+, a full-screen alarm on Android.",
+            "keywords": [
+                "alarm",
+                "alarmkit",
+                "laravel",
+                "nativephp",
+                "timer"
+            ],
+            "support": {
+                "issues": "https://github.com/techenby/nativephp-ring/issues",
+                "source": "https://github.com/techenby/nativephp-ring/tree/v0.1.0"
+            },
+            "time": "2026-12-10T17:40:39+00:00",
+            "published-time": "2026-12-10T17:45:07+00:00"
         },
         {
             "name": "tijsverkoyen/css-to-inline-styles",
