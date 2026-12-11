@@ -33,3 +33,45 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @import "./tweakflux-theme.css";
+
+.error-house {
+    --roof: #e85a48;
+    --roof-d: #c4412f;
+    --wall: #fbe6d8;
+    --wall-d: #efcfbd;
+    --win: #fee685;
+    --sky: #c4e2f3;
+    --glint: rgb(255 255 255 / 0.85);
+    --door: #8c4a3b;
+    --knob: #fee685;
+    --ground: #eadbd5;
+    --step: #e3cbbe;
+    --metal: #a89b98;
+
+    .r { fill: var(--roof); }
+    .rd { fill: var(--roof-d); }
+    .w { fill: var(--wall); }
+    .wd { fill: var(--wall-d); }
+    .win { fill: var(--win); }
+    .sky { fill: var(--sky); }
+    .door { fill: var(--door); }
+    .knob { fill: var(--knob); }
+    .sl { fill: var(--roof-d); opacity: 0.28; }
+    .gr { fill: var(--ground); }
+    .st { fill: var(--step); }
+    .mt { fill: var(--metal); }
+    .gl { fill: none; stroke: var(--glint); stroke-width: 2.5; stroke-linecap: round; }
+}
+
+.dark .error-house {
+    --roof: #e0604e;
+    --roof-d: #a83c2d;
+    --wall: #e9d3c4;
+    --wall-d: #c3a796;
+    --sky: #7fa3bb;
+    --glint: rgb(255 255 255 / 0.7);
+    --door: #5b3329;
+    --ground: #3a302d;
+    --step: #4a3d39;
+    --metal: #7b6e6b;
+}
