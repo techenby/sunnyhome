@@ -21,11 +21,7 @@
             </a>
 
             <flux:modal.trigger name="docs-search" shortcut="cmd.k" class="max-sm:hidden">
-                <button type="button" class="flex h-10 w-full max-w-md items-center gap-2.5 rounded-xl border border-zinc-200 ps-3 pe-2 text-sm text-zinc-500 shadow-xs dark:text-zinc-400 hover:border-zinc-300 dark:border-white/10 dark:hover:border-white/20">
-                    <flux:icon.magnifying-glass variant="mini" class="size-4.5" />
-                    <span class="flex-1 truncate text-start">{{ __('Search the docs') }}</span>
-                    <kbd class="rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-sans text-xs font-medium text-zinc-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400">⌘K</kbd>
-                </button>
+                <flux:input as="button" icon="magnifying-glass" kbd="⌘K" :placeholder="__('Search the docs')" class="max-w-md" />
             </flux:modal.trigger>
 
             <flux:spacer />

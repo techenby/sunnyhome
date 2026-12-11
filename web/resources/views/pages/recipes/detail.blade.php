@@ -56,7 +56,7 @@
                     <x-prose class="max-w-none [&>ol]:flex [&>ol]:list-none [&>ol]:flex-col [&>ol]:gap-3 [&>ol]:pl-0 [&>ol>li]:relative [&>ol>li]:pl-10 [&>ol>li]:before:absolute [&>ol>li]:before:left-0 [&>ol>li]:before:top-0 [&>ol>li]:before:flex [&>ol>li]:before:size-7 [&>ol>li]:before:items-center [&>ol>li]:before:justify-center [&>ol>li]:before:rounded-full [&>ol>li]:before:border [&>ol>li]:before:border-zinc-200 [&>ol>li]:before:text-sm [&>ol>li]:before:font-medium [&>ol>li]:before:text-zinc-800 [&>ol>li]:before:content-[attr(data-step)] dark:[&>ol>li]:before:border-white/20 dark:[&>ol>li]:before:text-white">
                         @foreach (RecipeLines::groups($recipe->instructions) as $group)
                             @if ($group['heading'])
-                                <h4>{{ $group['heading'] }}</h4>
+                                <flux:heading level="4">{{ $group['heading'] }}</flux:heading>
                             @endif
                             @if ($group['rows'])
                                 <ol start="{{ $group['start'] }}">
@@ -106,12 +106,12 @@
                                 @php
                                     preg_match('/^(.*?)\s*\((Step \d+)\)$/i', $group['heading'], $tagged);
                                 @endphp
-                                <h4 class="flex items-baseline gap-2 border-b border-zinc-100 pb-1 dark:border-white/10">
+                                <flux:heading level="4" class="flex items-baseline gap-2 border-b border-zinc-100 pb-1 dark:border-white/10">
                                     {{ $tagged[1] ?? $group['heading'] }}
                                     @isset($tagged[2])
                                         <span class="text-xs font-normal text-zinc-400">{{ $tagged[2] }}</span>
                                     @endisset
-                                </h4>
+                                </flux:heading>
                             @endif
                             @if ($group['rows'])
                                 <ul>

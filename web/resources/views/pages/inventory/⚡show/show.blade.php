@@ -119,12 +119,13 @@
                         @endforeach
 
                         @if ($canEditPhotos && $photos->count() < \App\Models\ItemPhoto::MAX_PER_ITEM)
-                            <label class="flex aspect-4/3 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-50 dark:border-white/20 dark:text-zinc-300 dark:hover:bg-white/5">
-                                <input type="file" wire:model="newPhotos" accept="image/*" multiple class="sr-only" data-test="add-photos" />
-                                <flux:icon.plus variant="micro" wire:loading.remove wire:target="newPhotos" />
-                                <flux:icon.loading variant="micro" wire:loading wire:target="newPhotos" />
-                                {{ $photos->isEmpty() ? __('Add a photo') : __('Add photo') }}
-                            </label>
+                            <flux:file-upload wire:model="newPhotos" accept="image/*" multiple class="block" data-test="add-photos">
+                                <div class="flex aspect-4/3 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-zinc-300 text-sm font-medium text-zinc-600 hover:bg-zinc-50 in-data-dragging:bg-zinc-50 dark:border-white/20 dark:text-zinc-300 dark:hover:bg-white/5 dark:in-data-dragging:bg-white/5">
+                                    <flux:icon.plus variant="micro" wire:loading.remove wire:target="newPhotos" />
+                                    <flux:icon.loading variant="micro" wire:loading wire:target="newPhotos" />
+                                    {{ $photos->isEmpty() ? __('Add a photo') : __('Add photo') }}
+                                </div>
+                            </flux:file-upload>
                         @endif
                     </div>
 
