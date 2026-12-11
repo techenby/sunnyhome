@@ -9,6 +9,8 @@ use App\Http\Middleware\RestrictKioskSession;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterval;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -34,6 +36,16 @@ class AppServiceProvider extends ServiceProvider
         Livewire::addPersistentMiddleware([EnsureEmailIsVerified::class, EnsureTeamMembership::class, RestrictKioskSession::class]);
         $this->configureHead();
         $this->configurePassport();
+        $this->configureAuthEmails();
+    }
+
+    protected function configureAuthEmails(): void
+    {
+        VerifyEmail::toMailUsing(fn (object $notifiable, string $url) => (new MailMessage)
+            ->subject(__('Verify your email address'))
+            ->line(__('Verify this email address to use it with your SunnyHome account.'))
+            ->action(__('Verify email address'), $url)
+            ->line(__('The link works for :count minutes. If you didn’t ask for this, you can ignore this email.', ['count' => config('auth.verification.expire', 60)])));
     }
 
     protected function configureHead(): void

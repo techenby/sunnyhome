@@ -34,13 +34,13 @@ class TeamInvitation extends Notification implements ShouldQueue
         $inviter = $this->invitation->inviter;
 
         return (new MailMessage)
-            ->subject(__("You've been invited to join :teamName", ['teamName' => $team->name]))
-            ->line(__(':inviterName has invited you to join the :teamName team.', [
+            ->subject(__(':inviterName invited you to join :teamName', ['inviterName' => $inviter->name, 'teamName' => $team->name]))
+            ->line(__(':inviterName invited you to join :teamName on SunnyHome, to share recipes, lists, routines, calendars, and everything in storage.', [
                 'inviterName' => $this->plain($inviter->name),
                 'teamName' => $this->plain($team->name),
             ]))
-            ->line(__('Log in and visit your dashboard to accept or decline this invitation.'))
-            ->action(__('Log in'), route('login', ['invitation' => $this->invitation->code]));
+            ->action(__('See the invitation'), route('login', ['invitation' => $this->invitation->code]))
+            ->line(__('Log in, or create an account with this email address if you don’t have one yet, then accept or decline it.'));
     }
 
     /** @return array<string, mixed> */
