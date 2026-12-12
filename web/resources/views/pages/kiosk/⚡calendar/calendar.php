@@ -6,6 +6,7 @@ use App\Livewire\Traits\WithKioskTeam;
 use App\Models\CalendarFeed;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -124,10 +125,12 @@ new #[Layout('layouts::kiosk')] class extends Component
                     ...$event,
                     'timeline_top' => ($startsAfterMidnight / 1440) * 100,
                     'timeline_height' => ($duration / 1440) * 100,
+                    'timeline_starts' => $startsAfterMidnight,
+                    'timeline_ends' => $startsAfterMidnight + max(30, $duration),
                 ];
             })
-            ->values()
-            ->all();
+            ->sortBy([['timeline_starts', 'asc'], ['timeline_ends', 'desc']])
+            ->pipe(fn (Collection $events): array => $this->sideBySide($events->values()->all()));
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -150,7 +153,7 @@ new #[Layout('layouts::kiosk')] class extends Component
                 return [
                     'date' => $date,
                     'events' => $events
-                        ->filter(fn (array $event) => $event['starts_at']->isSameDay($date))
+                        ->filter(fn (array $event): bool => $this->occursOn($event, $date))
                         ->values()
                         ->all(),
                     'is_today' => $date->isSameDay(CarbonImmutable::now($this->timezoneName())),
@@ -186,7 +189,7 @@ new #[Layout('layouts::kiosk')] class extends Component
                 return [
                     'date' => $date,
                     'events' => $events
-                        ->filter(fn (array $event) => $event['starts_at']->isSameDay($date))
+                        ->filter(fn (array $event): bool => $this->occursOn($event, $date))
                         ->values()
                         ->all(),
                     'is_today' => $date->isSameDay(CarbonImmutable::now($this->timezoneName())),
@@ -253,6 +256,64 @@ new #[Layout('layouts::kiosk')] class extends Component
             : 'g:i A';
 
         return $event['starts_at']->format($startsAtFormat) . ' - ' . $event['ends_at']->format('g:i A');
+    }
+
+    /** @param array{starts_at: CarbonImmutable, ends_at: CarbonImmutable|null} $event */
+    private function occursOn(array $event, CarbonImmutable $date): bool
+    {
+        if ($event['starts_at']->isSameDay($date)) {
+            return true;
+        }
+
+        return $event['ends_at'] instanceof CarbonImmutable
+            && $event['starts_at']->lessThan($date->startOfDay())
+            && $event['ends_at']->greaterThan($date->startOfDay());
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $events
+     * @return array<int, array<string, mixed>>
+     */
+    private function sideBySide(array $events): array
+    {
+        $placed = [];
+        $group = [];
+        $columnEnds = [];
+        $groupEnds = 0;
+
+        $finishGroup = function () use (&$placed, &$group, &$columnEnds): void {
+            $columns = count($columnEnds);
+
+            foreach ($group as $event) {
+                $placed[] = [
+                    ...$event,
+                    'timeline_left' => ($event['timeline_column'] / $columns) * 100,
+                    'timeline_width' => (1 / $columns) * 100,
+                ];
+            }
+
+            $group = [];
+            $columnEnds = [];
+        };
+
+        foreach ($events as $event) {
+            if ($group !== [] && $event['timeline_starts'] >= $groupEnds) {
+                $finishGroup();
+            }
+
+            $column = collect($columnEnds)->search(fn (int $endsAt): bool => $endsAt <= $event['timeline_starts']);
+            $column = $column === false ? count($columnEnds) : $column;
+
+            $columnEnds[$column] = $event['timeline_ends'];
+            $group[] = [...$event, 'timeline_column' => $column];
+            $groupEnds = max($groupEnds, $event['timeline_ends']);
+        }
+
+        if ($group !== []) {
+            $finishGroup();
+        }
+
+        return $placed;
     }
 
     private function weekStartsAt(): CarbonImmutable
