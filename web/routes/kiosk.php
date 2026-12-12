@@ -1,15 +1,9 @@
 <?php
 
-use App\Http\Controllers\WeatherIconController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
 Route::livewire('kiosk', 'pages::kiosk.index')->middleware('throttle:kiosk-pairing')->name('kiosk.index')->withHead(title: 'Kiosk');
-
-Route::get('kiosk/weather-icons/{code}.png', WeatherIconController::class)
-    ->where('code', '[0-9]{2}[dn]')
-    ->middleware('cache.headers:public;max_age=2592000;etag')
-    ->name('kiosk.weather-icon');
 
 Route::livewire('kiosk/pair/{code}', 'pages::kiosk.pair')
     ->middleware(['auth', 'verified'])
