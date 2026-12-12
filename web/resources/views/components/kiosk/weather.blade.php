@@ -3,7 +3,7 @@
 <div>
     <div class="flex justify-between items-center">
         <flux:text>{{ $location }}</flux:text>
-        <x-kiosk.weather-icon :code="$icon" class="size-7" />
+        <x-kiosk.weather-icon :code="$icon" class="size-8" />
         <span class="sr-only">{{ $description }}</span>
     </div>
     <div class="flex justify-between">
