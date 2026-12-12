@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Actions\Calendars\FetchCalendarEvents;
 use App\Enums\CalendarColor;
 use Carbon\CarbonImmutable;
 use Database\Factories\CalendarFeedFactory;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -109,6 +111,7 @@ class CalendarFeed extends Model
     public function forgetIcs(): void
     {
         Storage::delete($this->icsPath());
+        Cache::forget(FetchCalendarEvents::cacheKey($this));
 
         $this->update(['ics_fetched_at' => null]);
     }

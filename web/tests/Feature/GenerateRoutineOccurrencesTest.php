@@ -9,6 +9,7 @@ use App\Models\RoutineStep;
 use App\Models\Team;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->generate = resolve(GenerateRoutineOccurrences::class);
@@ -254,4 +255,22 @@ test('forDate still returns what was already made for a date outside the month',
     $this->generate->handle($team, Date::parse('2026-03-01'));
 
     expect($this->generate->forDate($team, Date::parse('2026-03-01'))->pluck('routine.name')->all())->toBe(['Wake up']);
+});
+
+test('it generates a day for any number of routines in the same number of queries', function () {
+    $queriesFor = function (int $routines): int {
+        $team = Team::factory()->create();
+        Routine::factory()->for($team)->daily()->count($routines)->has(RoutineStep::factory()->count(3), 'steps')->create(['starts_on' => '2026-08-01']);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->generate->handle($team, Date::parse('2026-08-10'));
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    };
+
+    expect($queriesFor(5))->toBe($queriesFor(1))
+        ->and(RoutineOccurrence::count())->toBe(6)
+        ->and(RoutineOccurrenceStep::count())->toBe(18);
 });

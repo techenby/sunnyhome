@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Calendars\FetchCalendarEvents;
+use App\Enums\CalendarColor;
 use App\Enums\TeamRole;
 use App\Models\CalendarFeed;
 use App\Models\Team;
@@ -130,4 +131,59 @@ test('it shows events from the stored copy while the feed is failing', function 
 
     expect($events->pluck('title')->all())->toBe(['Crew Meeting', 'Shore Leave'])
         ->and($feed->fresh()->isFailing())->toBeTrue();
+});
+
+test('it reuses the parsed events until the feed is downloaded again', function () {
+    config(['cache.default' => 'database']);
+
+    $feed = CalendarFeed::factory()
+        ->withIcs(file_get_contents(base_path('tests/Fixtures/ics/events.ics')))
+        ->create(['url' => 'https://example.com/crew.ics']);
+    $from = CarbonImmutable::parse('2026-05-05', 'America/Chicago');
+
+    $parsed = resolve(FetchCalendarEvents::class)->handle($feed, 2, $from);
+
+    Storage::delete($feed->icsPath());
+
+    $cached = resolve(FetchCalendarEvents::class)->handle($feed->fresh(), 2, $from);
+
+    expect($cached->all())->toEqual($parsed->all())
+        ->and($cached->first()['starts_at']->getTimezone()->getName())->toBe('America/Chicago');
+
+    $this->travel(1)->minutes();
+    $feed->storeIcs(str_replace('Crew Meeting', 'Crew Briefing', file_get_contents(base_path('tests/Fixtures/ics/events.ics'))));
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed->fresh(), 2, $from)->pluck('title')->all())
+        ->toBe(['Crew Briefing', 'Shore Leave']);
+});
+
+test('it shows the current feed name and color on cached events', function () {
+    config(['cache.default' => 'database']);
+
+    $feed = CalendarFeed::factory()
+        ->withIcs(file_get_contents(base_path('tests/Fixtures/ics/events.ics')))
+        ->create(['name' => 'Crew', 'color' => CalendarColor::Blue, 'url' => 'https://example.com/crew.ics']);
+    $from = CarbonImmutable::parse('2026-05-05', 'America/Chicago');
+
+    resolve(FetchCalendarEvents::class)->handle($feed, 2, $from);
+
+    $feed->update(['name' => 'Straw Hats', 'color' => CalendarColor::Red]);
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed->fresh(), 2, $from)->first())
+        ->feed_name->toBe('Straw Hats')
+        ->feed_color->toBe(CalendarColor::Red);
+});
+
+test('it parses each date range on its own', function () {
+    config(['cache.default' => 'database']);
+
+    $feed = CalendarFeed::factory()
+        ->withIcs(file_get_contents(base_path('tests/Fixtures/ics/events.ics')))
+        ->create(['url' => 'https://example.com/crew.ics']);
+
+    $twoDays = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
+    $later = resolve(FetchCalendarEvents::class)->handle($feed->fresh(), 2, CarbonImmutable::parse('2026-06-05', 'America/Chicago'));
+
+    expect($twoDays->pluck('title')->all())->toBe(['Crew Meeting', 'Shore Leave'])
+        ->and($later)->toBeEmpty();
 });
