@@ -7,9 +7,9 @@
         <div class="flex items-center gap-3 text-3xl" data-screensaver-weather>
             @if ($this->weather['icon'])
                 <img
-                    src="https://openweathermap.org/img/wn/{{ $this->weather['icon'] }}@2x.png"
-                    alt="{{ $this->weather['description'] }}"
-                    class="-my-3 size-16"
+                    src="{{ route('kiosk.weather-icon', $this->weather['icon']) }}"
+                    alt=""
+                    class="-my-3 size-16 shrink-0 overflow-hidden"
                     x-show="! isNight()"
                 />
             @endif
