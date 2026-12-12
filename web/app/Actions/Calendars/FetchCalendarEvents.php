@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Sabre\VObject\Component\VEvent;
 use Sabre\VObject\DateTimeParser;
 use Sabre\VObject\Reader;
@@ -32,6 +33,12 @@ class FetchCalendarEvents
      */
     public function handle(CalendarFeed $feed, int $days = 30, ?CarbonImmutable $from = null): Collection
     {
+        $range = $from === null ? null : $this->rangeKey($feed, $from, $days);
+
+        if ($range !== null && ($cached = $this->cachedEvents($feed, $range)) !== null) {
+            return $cached;
+        }
+
         $body = $this->body($feed);
 
         if ($body === null) {
@@ -39,12 +46,23 @@ class FetchCalendarEvents
         }
 
         try {
-            return $this->parse($body, $feed, $from ?? CarbonImmutable::now($this->timezoneName($feed)), $days);
+            $events = $this->parse($body, $feed, $from ?? CarbonImmutable::now($this->timezoneName($feed)), $days);
         } catch (Throwable $exception) {
             $feed->fetched($exception);
 
             return collect();
         }
+
+        if ($range !== null) {
+            $this->cacheEvents($feed, $range, $events);
+        }
+
+        return $events;
+    }
+
+    public static function cacheKey(CalendarFeed $feed): string
+    {
+        return "calendar-feed-events:{$feed->id}";
     }
 
     /**
@@ -161,6 +179,56 @@ class FetchCalendarEvents
             ->map(fn (string $email): string => mb_strtolower($email))
             ->filter()
             ->values();
+    }
+
+    private function rangeKey(CalendarFeed $feed, CarbonImmutable $from, int $days): string
+    {
+        return $from->setTimezone($this->timezoneName($feed))->toIso8601String() . '/' . $days;
+    }
+
+    /** @return Collection<int, array<string, mixed>>|null */
+    private function cachedEvents(CalendarFeed $feed, string $range): ?Collection
+    {
+        $cached = Cache::get(self::cacheKey($feed));
+
+        if (! is_array($cached) || $cached['ics_fetched_at'] !== $feed->ics_fetched_at?->getTimestamp() || ! isset($cached['ranges'][$range])) {
+            return null;
+        }
+
+        $timezone = new DateTimeZone($this->timezoneName($feed));
+
+        return collect($cached['ranges'][$range])->map(fn (array $event): array => [
+            'feed_id' => $feed->id,
+            'feed_name' => $feed->name,
+            'feed_color' => $feed->color,
+            ...$event,
+            'starts_at' => CarbonImmutable::parse($event['starts_at'])->setTimezone($timezone),
+            'ends_at' => $event['ends_at'] === null ? null : CarbonImmutable::parse($event['ends_at'])->setTimezone($timezone),
+        ]);
+    }
+
+    /** @param Collection<int, array<string, mixed>> $events */
+    private function cacheEvents(CalendarFeed $feed, string $range, Collection $events): void
+    {
+        $fetchedAt = $feed->ics_fetched_at?->getTimestamp();
+
+        if ($fetchedAt === null) {
+            return;
+        }
+
+        $cached = Cache::get(self::cacheKey($feed));
+        $ranges = is_array($cached) && $cached['ics_fetched_at'] === $fetchedAt ? $cached['ranges'] : [];
+
+        $ranges[$range] = $events->map(fn (array $event): array => [
+            'title' => $event['title'],
+            'location' => $event['location'],
+            'starts_at' => $event['starts_at']->toIso8601String(),
+            'ends_at' => $event['ends_at']?->toIso8601String(),
+            'all_day' => $event['all_day'],
+            'response_status' => $event['response_status'],
+        ])->all();
+
+        Cache::put(self::cacheKey($feed), ['ics_fetched_at' => $fetchedAt, 'ranges' => $ranges], now()->addDay());
     }
 
     private function timezoneName(CalendarFeed $feed): string
