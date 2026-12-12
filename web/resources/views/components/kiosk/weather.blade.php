@@ -3,7 +3,8 @@
 <div>
     <div class="flex justify-between items-center">
         <flux:text>{{ $location }}</flux:text>
-        <img src="https://openweathermap.org/img/wn/{{ $icon }}@2x.png" alt="{{ $description }}" class="size-8 -mr-1.5" />
+        <x-kiosk.weather-icon :code="$icon" class="size-8" />
+        <span class="sr-only">{{ $description }}</span>
     </div>
     <div class="flex justify-between">
         <flux:heading size="xl">{{ $temp }}°</flux:heading>
