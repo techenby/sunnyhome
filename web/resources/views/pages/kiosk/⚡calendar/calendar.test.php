@@ -400,6 +400,20 @@ DTEND;TZID=America/Chicago:20260507T100000
 SUMMARY:Road Trip
 END:VEVENT
 BEGIN:VEVENT
+UID:fair
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260503T090000
+DTEND;TZID=America/Chicago:20260504T090000
+SUMMARY:Fair
+END:VEVENT
+BEGIN:VEVENT
+UID:party
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260504T170000
+DTEND;TZID=America/Chicago:20260505T230000
+SUMMARY:Party
+END:VEVENT
+BEGIN:VEVENT
 UID:late-show
 DTSTAMP:20260501T120000Z
 DTSTART;TZID=America/Chicago:20260506T220000
@@ -428,6 +442,10 @@ ICS),
         ->all();
 
     expect($labels)->toBe([
+        'Sun Fair: From 9:00 AM',
+        'Mon Fair: Until 9:00 AM',
+        'Mon Party: From 5:00 PM',
+        'Tue Party: Until 11:00 PM',
         'Tue Road Trip: From 5:00 PM',
         'Wed Road Trip: All day',
         'Wed Late Show: 10:00 PM - 12:00 AM',

@@ -255,7 +255,7 @@ new #[Layout('layouts::kiosk')] class extends Component
         $nextDayStartsAt = $dayStartsAt->addDay();
 
         if ($event['starts_at']->isSameDay($dayStartsAt)) {
-            return $event['ends_at']->lessThanOrEqualTo($nextDayStartsAt->addDay())
+            return $event['ends_at']->lessThanOrEqualTo($nextDayStartsAt) || $event['ends_at']->lessThan($event['starts_at']->addDay())
                 ? $this->timeRange($event['starts_at'], $event['ends_at'])
                 : __('From :time', ['time' => $event['starts_at']->format('g:i A')]);
         }
