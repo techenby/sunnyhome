@@ -9,6 +9,7 @@ use App\Models\RoutineStep;
 use App\Models\Team;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->generate = resolve(GenerateRoutineOccurrences::class);
@@ -254,4 +255,43 @@ test('forDate still returns what was already made for a date outside the month',
     $this->generate->handle($team, Date::parse('2026-03-01'));
 
     expect($this->generate->forDate($team, Date::parse('2026-03-01'))->pluck('routine.name')->all())->toBe(['Wake up']);
+});
+
+test('it generates a day for any number of routines in the same number of queries', function () {
+    $queriesFor = function (int $routines): int {
+        $team = Team::factory()->create();
+        Routine::factory()->for($team)->daily()->count($routines)->has(RoutineStep::factory()->count(3), 'steps')->create(['starts_on' => '2026-08-01']);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->generate->handle($team, Date::parse('2026-08-10'));
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    };
+
+    expect($queriesFor(5))->toBe($queriesFor(1))
+        ->and(RoutineOccurrence::count())->toBe(6)
+        ->and(RoutineOccurrenceStep::count())->toBe(18);
+});
+
+test('it fills in only what is missing when some of the day already exists', function () {
+    $team = Team::factory()->create();
+    $started = Routine::factory()->for($team)->daily()->create(['starts_on' => '2026-08-01']);
+    $done = RoutineStep::factory()->for($started)->create();
+    $missing = RoutineStep::factory()->for($started)->create();
+    $fresh = Routine::factory()->for($team)->daily()->create(['starts_on' => '2026-08-01']);
+    RoutineStep::factory()->for($fresh)->count(2)->create();
+
+    $occurrence = RoutineOccurrence::factory()->for($started)->create(['due_on' => '2026-08-10']);
+    $completed = RoutineOccurrenceStep::factory()->for($occurrence, 'occurrence')->create(['routine_step_id' => $done->id]);
+    $completed->complete();
+
+    $created = $this->generate->handle($team, Date::parse('2026-08-10'));
+
+    expect($created)->toBe(1)
+        ->and(RoutineOccurrence::count())->toBe(2)
+        ->and($occurrence->steps()->pluck('routine_step_id')->sort()->values()->all())->toBe([$done->id, $missing->id])
+        ->and($completed->fresh()->isCompleted())->toBeTrue()
+        ->and(RoutineOccurrenceStep::count())->toBe(4);
 });

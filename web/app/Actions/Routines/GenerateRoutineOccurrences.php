@@ -11,6 +11,7 @@ use App\Models\Team;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -47,12 +48,10 @@ class GenerateRoutineOccurrences
         $created = 0;
 
         foreach ($from->toPeriod($through) as $date) {
-            foreach ($routines as $routine) {
-                if (! $routine->occursOn($date)) {
-                    continue;
-                }
+            $due = $routines->filter(fn (Routine $routine): bool => $routine->occursOn($date));
 
-                $created += $this->generate($routine, $date) ? 1 : 0;
+            if ($due->isNotEmpty()) {
+                $created += $this->generate($due, $date);
             }
         }
 
@@ -112,51 +111,68 @@ class GenerateRoutineOccurrences
     }
 
     /**
-     * @return bool whether the occurrence itself was newly created
+     * @param  EloquentCollection<int, Routine>  $routines
+     * @return int the number of occurrences created
      */
-    private function generate(Routine $routine, CarbonInterface $date): bool
+    private function generate(EloquentCollection $routines, CarbonInterface $date): int
     {
-        $occurrence = RoutineOccurrence::firstOrCreate(
-            [
-                'routine_id' => $routine->id,
-                'due_on' => $date->toDateString(),
-            ],
-            [
-                'generated_at' => now(),
-            ],
-        );
+        $dueOn = $date->toDateString();
+        $now = now();
 
-        $this->generateSteps($occurrence, $routine);
+        $created = RoutineOccurrence::insertOrIgnore($routines->map(fn (Routine $routine): array => [
+            'routine_id' => $routine->id,
+            'due_on' => $dueOn,
+            'generated_at' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ])->values()->all());
 
-        return $occurrence->wasRecentlyCreated;
+        $this->generateSteps($routines, $dueOn);
+
+        return $created;
     }
 
     /**
-     * Add a row for every step the occurrence is missing. Steps added to a
-     * routine after the fact land here on the next pass; steps removed from it
-     * are soft deleted, so they stop generating while past rows survive.
+     * Add a row for every step the day's occurrences are missing. Steps added
+     * to a routine after the fact land here on the next pass; steps removed
+     * from it are soft deleted, so they stop generating while past rows survive.
+     *
+     * @param  EloquentCollection<int, Routine>  $routines
      */
-    private function generateSteps(RoutineOccurrence $occurrence, Routine $routine): void
+    private function generateSteps(EloquentCollection $routines, string $dueOn): void
     {
-        if ($routine->steps->isEmpty()) {
+        $routines = $routines->filter(fn (Routine $routine): bool => $routine->steps->isNotEmpty());
+
+        if ($routines->isEmpty()) {
             return;
         }
 
-        $existing = $occurrence->steps()->pluck('routine_step_id');
+        $occurrences = RoutineOccurrence::query()
+            ->whereIn('routine_id', $routines->modelKeys())
+            ->where('due_on', $dueOn)
+            ->pluck('id', 'routine_id');
 
-        $missing = $routine->steps
-            ->reject(fn ($step): bool => $existing->contains($step->id))
-            ->map(fn ($step): array => [
-                'routine_occurrence_id' => $occurrence->id,
+        $existing = RoutineOccurrenceStep::query()
+            ->whereIn('routine_occurrence_id', $occurrences->values())
+            ->get(['routine_occurrence_id', 'routine_step_id'])
+            ->map(fn (RoutineOccurrenceStep $step): string => $step->routine_occurrence_id . ':' . $step->routine_step_id);
+
+        $now = now();
+
+        $missing = $routines
+            ->filter(fn (Routine $routine): bool => $occurrences->has($routine->id))
+            ->flatMap(fn (Routine $routine) => $routine->steps->map(fn ($step): array => [
+                'routine_occurrence_id' => $occurrences[$routine->id],
                 'routine_step_id' => $step->id,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]))
+            ->reject(fn (array $row): bool => $existing->contains($row['routine_occurrence_id'] . ':' . $row['routine_step_id']));
 
         if ($missing->isEmpty()) {
             return;
         }
 
-        RoutineOccurrenceStep::insertOrIgnore($missing->all());
+        RoutineOccurrenceStep::insertOrIgnore($missing->values()->all());
     }
 }
