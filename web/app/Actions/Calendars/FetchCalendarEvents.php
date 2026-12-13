@@ -186,28 +186,83 @@ class FetchCalendarEvents
         return $from->setTimezone($this->timezoneName($feed))->toIso8601String() . '/' . $days;
     }
 
-    /** @return Collection<int, array<string, mixed>>|null */
+    /**
+     * @return Collection<int, array{
+     *     feed_id: int,
+     *     feed_name: string,
+     *     feed_color: CalendarColor|string,
+     *     title: string,
+     *     location: string|null,
+     *     starts_at: CarbonImmutable,
+     *     ends_at: CarbonImmutable|null,
+     *     all_day: bool,
+     *     response_status: string|null
+     * }>|null
+     */
     private function cachedEvents(CalendarFeed $feed, string $range): ?Collection
     {
-        $cached = Cache::get(self::cacheKey($feed));
+        $cached = $this->cached($feed);
 
-        if (! is_array($cached) || $cached['ics_fetched_at'] !== $feed->ics_fetched_at?->getTimestamp() || ! isset($cached['ranges'][$range])) {
+        if ($cached['ics_fetched_at'] !== $feed->ics_fetched_at?->getTimestamp() || ! isset($cached['ranges'][$range])) {
             return null;
         }
 
         $timezone = new DateTimeZone($this->timezoneName($feed));
 
-        return collect($cached['ranges'][$range])->map(fn (array $event): array => [
+        return new Collection(array_map(
+            fn (array $event): array => $this->cachedEventData($event, $feed, $timezone),
+            $cached['ranges'][$range],
+        ));
+    }
+
+    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{title: string, location: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
+    private function cached(CalendarFeed $feed): array
+    {
+        return Cache::get(self::cacheKey($feed), fn (): array => ['ics_fetched_at' => null, 'ranges' => []]);
+    }
+
+    /**
+     * @param  array{title: string, location: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
+     * @return array{
+     *     feed_id: int,
+     *     feed_name: string,
+     *     feed_color: CalendarColor|string,
+     *     title: string,
+     *     location: string|null,
+     *     starts_at: CarbonImmutable,
+     *     ends_at: CarbonImmutable|null,
+     *     all_day: bool,
+     *     response_status: string|null
+     * }
+     */
+    private function cachedEventData(array $event, CalendarFeed $feed, DateTimeZone $timezone): array
+    {
+        return [
             'feed_id' => $feed->id,
             'feed_name' => $feed->name,
             'feed_color' => $feed->color,
-            ...$event,
+            'title' => $event['title'],
+            'location' => $event['location'],
             'starts_at' => CarbonImmutable::parse($event['starts_at'])->setTimezone($timezone),
             'ends_at' => $event['ends_at'] === null ? null : CarbonImmutable::parse($event['ends_at'])->setTimezone($timezone),
-        ]);
+            'all_day' => $event['all_day'],
+            'response_status' => $event['response_status'],
+        ];
     }
 
-    /** @param Collection<int, array<string, mixed>> $events */
+    /**
+     * @param  Collection<int, array{
+     *     feed_id: int,
+     *     feed_name: string,
+     *     feed_color: CalendarColor|string,
+     *     title: string,
+     *     location: string|null,
+     *     starts_at: CarbonImmutable,
+     *     ends_at: CarbonImmutable|null,
+     *     all_day: bool,
+     *     response_status: string|null
+     * }>  $events
+     */
     private function cacheEvents(CalendarFeed $feed, string $range, Collection $events): void
     {
         $fetchedAt = $feed->ics_fetched_at?->getTimestamp();
@@ -216,8 +271,8 @@ class FetchCalendarEvents
             return;
         }
 
-        $cached = Cache::get(self::cacheKey($feed));
-        $ranges = is_array($cached) && $cached['ics_fetched_at'] === $fetchedAt ? $cached['ranges'] : [];
+        $cached = $this->cached($feed);
+        $ranges = $cached['ics_fetched_at'] === $fetchedAt ? $cached['ranges'] : [];
 
         $ranges[$range] = $events->map(fn (array $event): array => [
             'title' => $event['title'],
@@ -226,7 +281,7 @@ class FetchCalendarEvents
             'ends_at' => $event['ends_at']?->toIso8601String(),
             'all_day' => $event['all_day'],
             'response_status' => $event['response_status'],
-        ])->all();
+        ])->values()->all();
 
         Cache::put(self::cacheKey($feed), ['ics_fetched_at' => $fetchedAt, 'ranges' => $ranges], now()->addDay());
     }
