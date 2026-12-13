@@ -27,6 +27,8 @@ class FetchCalendarEvents
      *     feed_color: CalendarColor|string,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
+     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -74,6 +76,8 @@ class FetchCalendarEvents
      *     feed_color: CalendarColor|string,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
+     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -102,6 +106,8 @@ class FetchCalendarEvents
      *     feed_color: CalendarColor|string,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
+     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -118,11 +124,27 @@ class FetchCalendarEvents
             'feed_color' => $feed->color,
             'title' => blank((string) ($event->SUMMARY ?? '')) ? __('Untitled event') : (string) $event->SUMMARY,
             'location' => blank((string) ($event->LOCATION ?? '')) ? null : (string) $event->LOCATION,
+            'description' => $this->description((string) ($event->DESCRIPTION ?? '')),
+            'url' => $this->url((string) ($event->URL ?? '')),
             'starts_at' => $this->carbon($event->DTSTART->getDateTime($timezone), $timezone),
             'ends_at' => $this->endDate($event, $timezone),
             'all_day' => ! $event->DTSTART->hasTime(),
             'response_status' => $responseStatus,
         ];
+    }
+
+    private function description(string $description): ?string
+    {
+        $description = trim(html_entity_decode(strip_tags(preg_replace('~<br\s*/?>|</p>~i', "\n", $description))));
+
+        return $description === '' ? null : $description;
+    }
+
+    private function url(string $url): ?string
+    {
+        $url = trim($url);
+
+        return filter_var($url, FILTER_VALIDATE_URL) && preg_match('~^https?://~i', $url) ? $url : null;
     }
 
     private function endDate(VEvent $event, DateTimeZone $timezone): ?CarbonImmutable
@@ -195,6 +217,8 @@ class FetchCalendarEvents
      *     feed_color: CalendarColor|string,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
+     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -217,20 +241,22 @@ class FetchCalendarEvents
         ));
     }
 
-    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{title: string, location: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
+    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{title: string, location: string|null, description?: string|null, url?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
     private function cached(CalendarFeed $feed): array
     {
         return Cache::get(self::cacheKey($feed), fn (): array => ['ics_fetched_at' => null, 'ranges' => []]);
     }
 
     /**
-     * @param  array{title: string, location: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
+     * @param  array{title: string, location: string|null, description?: string|null, url?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
      * @return array{
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
+     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -245,6 +271,8 @@ class FetchCalendarEvents
             'feed_color' => $feed->color,
             'title' => $event['title'],
             'location' => $event['location'],
+            'description' => $event['description'] ?? null,
+            'url' => $event['url'] ?? null,
             'starts_at' => CarbonImmutable::parse($event['starts_at'])->setTimezone($timezone),
             'ends_at' => $event['ends_at'] === null ? null : CarbonImmutable::parse($event['ends_at'])->setTimezone($timezone),
             'all_day' => $event['all_day'],
@@ -259,6 +287,8 @@ class FetchCalendarEvents
      *     feed_color: CalendarColor|string,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
+     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -281,6 +311,8 @@ class FetchCalendarEvents
         $ranges[$range] = $events->map(fn (array $event): array => [
             'title' => $event['title'],
             'location' => $event['location'],
+            'description' => $event['description'],
+            'url' => $event['url'],
             'starts_at' => $event['starts_at']->toIso8601String(),
             'ends_at' => $event['ends_at']?->toIso8601String(),
             'all_day' => $event['all_day'],

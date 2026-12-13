@@ -1,14 +1,21 @@
 <?php
 
 use App\Actions\Calendars\FetchCalendarEvents;
+use App\Enums\CalendarColor;
 use App\Enums\CalendarView;
 use App\Livewire\Traits\WithKioskTeam;
 use App\Models\CalendarFeed;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -133,6 +140,30 @@ new #[Layout('layouts::kiosk')] class extends Component
             ->pipe(fn (Collection $events): array => $this->sideBySide($events->values()->all()));
     }
 
+    #[Computed]
+    public function dayNowMinutes(): ?int
+    {
+        if (! $this->day['is_today']) {
+            return null;
+        }
+
+        $now = CarbonImmutable::now($this->timezoneName());
+
+        return (int) $now->startOfDay()->diffInMinutes($now);
+    }
+
+    #[Computed]
+    public function dayScrollMinutes(): int
+    {
+        if ($this->dayNowMinutes !== null) {
+            return max(0, $this->dayNowMinutes - 120);
+        }
+
+        $firstEvent = collect($this->dayTimedEvents)->min('timeline_starts');
+
+        return $firstEvent === null ? 7 * 60 : max(0, $firstEvent - 60);
+    }
+
     /** @return array<int, array<string, mixed>> */
     #[Computed]
     public function weekEvents(): array
@@ -211,6 +242,26 @@ new #[Layout('layouts::kiosk')] class extends Component
         }
     }
 
+    public function openDay(string $date): void
+    {
+        $this->format = CalendarView::Day->value;
+        $this->chosenFormat = $this->format;
+        $this->focusedDate = $date;
+        $this->focusedDate = $this->focusedDate()->toDateString();
+
+        $this->clearCalendarState();
+    }
+
+    #[Renderless]
+    public function linkQrCode(string $url): string
+    {
+        if (mb_strlen($url) > 2048 || ! filter_var($url, FILTER_VALIDATE_URL) || ! preg_match('~^https?://~i', $url)) {
+            return '';
+        }
+
+        return new Writer(new ImageRenderer(new RendererStyle(240, 1), new SvgImageBackEnd))->writeString($url);
+    }
+
     public function previous(): void
     {
         $this->focusedDate = match ($this->format) {
@@ -263,6 +314,58 @@ new #[Layout('layouts::kiosk')] class extends Component
         return $event['ends_at']->lessThan($nextDayStartsAt)
             ? __('Until :time', ['time' => $event['ends_at']->format('g:i A')])
             : __('All day');
+    }
+
+    /** @return array{title: string, when: string, date: string|null, calendar: string, color: string, location: string|null, description: string|null, url: string|null} */
+    public function eventDetails(array $event): array
+    {
+        $color = $event['feed_color'] instanceof CalendarColor ? $event['feed_color']->value : $event['feed_color'];
+
+        return [
+            'title' => $event['title'],
+            ...$this->eventWhen($event),
+            'calendar' => $event['feed_name'],
+            'color' => $color,
+            'location' => $event['location'] ?? null,
+            'description' => $event['description'] ?? null,
+            'url' => $event['url'] ?? null,
+        ];
+    }
+
+    /** @return array{when: string, date: string|null} */
+    private function eventWhen(array $event): array
+    {
+        $startsAt = $event['starts_at'];
+        $endsAt = $event['ends_at'];
+
+        if ($event['all_day']) {
+            $lastDay = $endsAt instanceof CarbonImmutable ? $endsAt->subDay() : $startsAt;
+
+            return [
+                'when' => __('All day'),
+                'date' => $lastDay->greaterThan($startsAt)
+                    ? $startsAt->format('l, F j') . ' – ' . $lastDay->format($lastDay->isSameMonth($startsAt) ? 'l, j' : 'l, F j')
+                    : $startsAt->format('l, F j'),
+            ];
+        }
+
+        if (! $endsAt instanceof CarbonImmutable) {
+            return ['when' => $startsAt->format('g:i A'), 'date' => $startsAt->format('l, F j')];
+        }
+
+        if ($endsAt->lessThanOrEqualTo($startsAt->startOfDay()->addDay())) {
+            $duration = $startsAt->diffForHumans($endsAt, ['syntax' => CarbonInterface::DIFF_ABSOLUTE, 'parts' => 2]);
+
+            return [
+                'when' => $this->timeRange($startsAt, $endsAt),
+                'date' => $startsAt->format('l, F j') . ' · ' . $duration,
+            ];
+        }
+
+        return [
+            'when' => $startsAt->format('D, M j, g:i A') . ' – ' . $endsAt->format('D, M j, g:i A'),
+            'date' => null,
+        ];
     }
 
     private function timeRange(CarbonImmutable $startsAt, CarbonImmutable $endsAt): string
@@ -368,7 +471,7 @@ new #[Layout('layouts::kiosk')] class extends Component
 
     private function clearCalendarState(): void
     {
-        unset($this->dayEvents, $this->day, $this->dayAllDayEvents, $this->dayTimedEvents, $this->weekEvents, $this->weekDays, $this->monthStartsAt, $this->monthEvents, $this->monthDays, $this->failedFeeds);
+        unset($this->dayEvents, $this->day, $this->dayNowMinutes, $this->dayScrollMinutes, $this->dayAllDayEvents, $this->dayTimedEvents, $this->weekEvents, $this->weekDays, $this->monthStartsAt, $this->monthEvents, $this->monthDays, $this->failedFeeds);
     }
 
     private function timezoneName(): string

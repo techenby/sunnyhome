@@ -42,7 +42,7 @@ test('the month view fills a large display', function () use ($byKey) {
         ->resize(1920, 1080)
         ->assertNoJavaScriptErrors()
         ->waitForText('Make Ship Happen Recording')
-        ->assertSee('+1 events')
+        ->assertSee('+1 more')
         ->assertScript("Math.round(innerHeight - {$byKey('calendar-day-')}.at(-1).getBoundingClientRect().bottom) <= 1");
 });
 

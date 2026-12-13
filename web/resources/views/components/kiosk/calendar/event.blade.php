@@ -2,6 +2,7 @@
 
 <x-kiosk.calendar.event-surface
     :$event
+    tappable
     wire:key="calendar-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
     class="rounded-md p-2 text-sm"
 >

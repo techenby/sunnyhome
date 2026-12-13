@@ -26,7 +26,11 @@
             </div>
         @endif
 
-        <div class="min-h-0 flex-1 overflow-y-auto">
+        <div
+            wire:key="calendar-day-scroll-{{ $this->day['date']->toDateString() }}"
+            class="min-h-0 flex-1 overflow-y-auto"
+            x-init="$nextTick(() => $el.scrollTop = $el.scrollHeight * {{ $this->dayScrollMinutes }} / 1440)"
+        >
             <div class="relative grid min-h-[120rem] grid-cols-[4rem_1fr]">
                 @foreach (range(0, 23) as $hour)
                     <div
@@ -42,10 +46,47 @@
                     ></div>
                 @endforeach
 
+                @if ($this->dayNowMinutes !== null)
+                    <div
+                        data-now-line
+                        class="pointer-events-none absolute inset-x-0 z-10 flex -translate-y-1/2 items-center"
+                        style="top: {{ $this->dayNowMinutes / 14.4 }}%"
+                        x-data="{
+                            start: {{ $this->dayNowMinutes }},
+                            loadedAt: Date.now(),
+                            minutes: {{ $this->dayNowMinutes }},
+                            timer: null,
+                            init() {
+                                this.timer = setInterval(() => this.minutes = this.start + Math.floor((Date.now() - this.loadedAt) / 60000), 15000);
+                            },
+                            destroy() {
+                                clearInterval(this.timer);
+                            },
+                            get label() {
+                                const hour = Math.floor(this.minutes / 60) % 24;
+                                const minute = String(this.minutes % 60).padStart(2, '0');
+
+                                return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
+                            },
+                        }"
+                        x-bind:style="`top: ${minutes / 14.4}%`"
+                        x-show="minutes < 1440"
+                    >
+                        <div class="flex w-16 shrink-0 justify-end pe-1">
+                            <span class="whitespace-nowrap rounded-md bg-accent px-1 py-0.5 text-[0.6875rem] font-semibold leading-none text-accent-foreground" x-text="label">
+                                {{ now($this->team->timezone)->format('g:i A') }}
+                            </span>
+                        </div>
+                        <div class="-ms-1 size-2.5 shrink-0 rounded-full bg-accent"></div>
+                        <div class="h-0.5 flex-1 bg-accent"></div>
+                    </div>
+                @endif
+
                 <div class="pointer-events-none absolute inset-y-0 left-16 right-3">
                     @foreach ($this->dayTimedEvents as $event)
                         <x-kiosk.calendar.event-surface
                             :$event
+                            tappable
                             wire:key="calendar-timed-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
                             class="pointer-events-auto absolute overflow-hidden rounded-md p-2 text-sm"
                             style="top: {{ $event['timeline_top'] }}%; height: {{ $event['timeline_height'] }}%; left: {{ $event['timeline_left'] }}%; width: calc({{ $event['timeline_width'] }}% - 0.25rem); min-height: 2.5rem"

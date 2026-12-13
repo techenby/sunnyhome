@@ -35,6 +35,7 @@
                             <x-kiosk.calendar.event-surface
                                 :$event
                                 compact
+                                tappable
                                 wire:key="calendar-month-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
                                 class="truncate rounded-sm px-1.5 py-1 text-xs leading-tight"
                             >
@@ -44,9 +45,7 @@
                         @endforeach
 
                         @if (count($day['events']) > 2)
-                            <div class="px-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                                {{ __('+:count events', ['count' => count($day['events']) - 2]) }}
-                            </div>
+                            <x-kiosk.calendar.day-sheet :$day />
                         @endif
                     </div>
                 </div>

@@ -50,4 +50,6 @@
     @else
         <x-dynamic-component :component="'kiosk.calendar.' . $format" />
     @endif
+
+    <x-kiosk.calendar.event-details />
 </div>

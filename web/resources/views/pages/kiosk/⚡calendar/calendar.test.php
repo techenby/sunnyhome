@@ -9,6 +9,7 @@ use App\Models\CalendarFeed;
 use App\Models\KioskDevice;
 use App\Models\Team;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -538,7 +539,7 @@ test('month calendar labels the month being viewed', function () {
         ->assertDontSee('November 2026');
 });
 
-test('month calendar shows two events before overflow count', function () {
+test('month calendar shows two events, then the rest of the day in a sheet', function () {
     Http::fake([
         'https://example.com/month-calendar.ics' => Http::response(<<<'ICS'
 BEGIN:VCALENDAR
@@ -585,8 +586,15 @@ ICS),
         ->set('format', 'month')
         ->assertSee('First Event')
         ->assertSee('Second Event')
-        ->assertSee('+1 events')
-        ->assertDontSee('Third Event');
+        ->assertSee('+1 more')
+        ->assertSeeHtml('data-modal="calendar-day-2026-05-15"')
+        ->assertSee('Friday · Today')
+        ->assertSeeInOrder(['May 15', '3 events', 'Morning', 'First Event', 'Second Event', 'Afternoon', 'Third Event', 'All on Family Calendar', 'Open in Day view'])
+        ->call('openDay', '2026-05-15')
+        ->assertSet('format', 'day')
+        ->assertSet('chosenFormat', 'day')
+        ->assertSet('focusedDate', '2026-05-15')
+        ->assertSee('Third Event');
 });
 
 test('shows a warning banner when a feed fails to load', function () {
@@ -865,3 +873,141 @@ ICS),
         ->set('format', 'day')
         ->assertSeeHtml('data-event-style="' . $eventStyle->value . '"');
 })->with(CalendarEventStyle::cases());
+
+test('tapping an event opens its details', function () {
+    Http::fake([
+        'https://example.com/family.ics' => Http::response(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:dentist
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260515T100000
+DTEND;TZID=America/Chicago:20260515T113000
+SUMMARY:Dentist
+LOCATION:Drum Kingdom Dental
+DESCRIPTION:Bring the insurance card.
+URL:https://example.com/appointments/4821
+END:VEVENT
+END:VCALENDAR
+ICS),
+    ]);
+
+    $this->travelTo(Date::parse('2026-05-15 08:00:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state([
+            'url' => 'https://example.com/family.ics',
+            'name' => 'Family',
+            'color' => CalendarColor::Orange,
+        ]))
+        ->create();
+    $user = User::factory()->memberOf($team)->create();
+
+    $component = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'day')
+        ->assertSeeHtml('data-modal="calendar-event"')
+        ->assertSeeHtml("\$dispatch('kiosk-calendar-event'");
+
+    $event = $component->get('dayTimedEvents')[0];
+
+    expect($component->instance()->eventDetails($event))->toBe([
+        'title' => 'Dentist',
+        'when' => '10:00 - 11:30 AM',
+        'date' => 'Friday, May 15 · 1 hour 30 minutes',
+        'calendar' => 'Family',
+        'color' => CalendarColor::Orange->value,
+        'location' => 'Drum Kingdom Dental',
+        'description' => 'Bring the insurance card.',
+        'url' => 'https://example.com/appointments/4821',
+    ]);
+});
+
+test('event details say when all-day and overnight events happen', function () {
+    $this->travelTo(Date::parse('2026-05-15 08:00:00', 'America/Chicago'));
+
+    $user = User::factory()->create();
+    $component = Livewire::actingAs($user)->test('pages::kiosk.calendar')->instance();
+    $at = fn (string $time) => CarbonImmutable::parse($time, 'America/Chicago');
+    $event = fn (array $event) => [
+        'feed_id' => 1,
+        'feed_name' => 'Family',
+        'feed_color' => '#ea580c',
+        'title' => 'Event',
+        'location' => null,
+        'ends_at' => null,
+        'all_day' => false,
+        ...$event,
+    ];
+
+    expect($component->eventDetails($event(['starts_at' => $at('2026-05-18'), 'ends_at' => $at('2026-05-22'), 'all_day' => true])))
+        ->toMatchArray(['when' => 'All day', 'date' => 'Monday, May 18 – Thursday, 21'])
+        ->and($component->eventDetails($event(['starts_at' => $at('2026-05-18'), 'ends_at' => $at('2026-05-19'), 'all_day' => true])))
+        ->toMatchArray(['when' => 'All day', 'date' => 'Monday, May 18'])
+        ->and($component->eventDetails($event(['starts_at' => $at('2026-05-15 22:00'), 'ends_at' => $at('2026-05-16 02:00')])))
+        ->toMatchArray(['when' => 'Fri, May 15, 10:00 PM – Sat, May 16, 2:00 AM', 'date' => null])
+        ->and($component->eventDetails($event(['starts_at' => $at('2026-05-15 22:00')])))
+        ->toMatchArray(['when' => '10:00 PM', 'date' => 'Friday, May 15', 'description' => null, 'url' => null]);
+});
+
+test('a link becomes a QR code to scan', function () {
+    $user = User::factory()->create();
+
+    Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->call('linkQrCode', 'https://example.com/appointments/4821')
+        ->assertReturned(fn (string $svg): bool => str_starts_with($svg, '<?xml') && str_contains($svg, '<svg'))
+        ->call('linkQrCode', 'javascript:alert(1)')
+        ->assertReturned('');
+});
+
+test('day view marks the current time and opens near it', function () {
+    $this->travelTo(Date::parse('2026-05-15 21:36:00', 'America/Chicago'));
+
+    $user = User::factory()->create();
+
+    Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'day')
+        ->assertSet('dayNowMinutes', 21 * 60 + 36)
+        ->assertSet('dayScrollMinutes', 19 * 60 + 36)
+        ->assertSeeHtml('data-now-line')
+        ->assertSee('9:36 PM')
+        ->call('next')
+        ->assertSet('dayNowMinutes', null)
+        ->assertSet('dayScrollMinutes', 7 * 60)
+        ->assertDontSeeHtml('data-now-line');
+});
+
+test('day view opens other days an hour before their first event', function () {
+    Http::fake([
+        'https://example.com/family.ics' => Http::response(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:practice
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260516T170000
+DTEND;TZID=America/Chicago:20260516T180000
+SUMMARY:Soccer practice
+END:VEVENT
+END:VCALENDAR
+ICS),
+    ]);
+
+    $this->travelTo(Date::parse('2026-05-15 08:00:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state(['url' => 'https://example.com/family.ics']))
+        ->create();
+    $user = User::factory()->memberOf($team)->create();
+
+    Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'day')
+        ->call('next')
+        ->assertSet('dayScrollMinutes', 16 * 60);
+});
