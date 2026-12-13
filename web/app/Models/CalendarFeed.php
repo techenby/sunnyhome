@@ -38,6 +38,7 @@ class CalendarFeed extends Model
     {
         static::deleted(function (CalendarFeed $feed): void {
             Storage::delete($feed->icsPath());
+            Cache::forget(FetchCalendarEvents::cacheKey($feed));
         });
     }
 

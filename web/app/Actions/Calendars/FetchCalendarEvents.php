@@ -18,6 +18,8 @@ use Throwable;
 
 class FetchCalendarEvents
 {
+    public const int CACHED_RANGES = 6;
+
     /**
      * @return Collection<int, array{
      *     feed_id: int,
@@ -274,6 +276,8 @@ class FetchCalendarEvents
         $cached = $this->cached($feed);
         $ranges = $cached['ics_fetched_at'] === $fetchedAt ? $cached['ranges'] : [];
 
+        unset($ranges[$range]);
+
         $ranges[$range] = $events->map(fn (array $event): array => [
             'title' => $event['title'],
             'location' => $event['location'],
@@ -283,7 +287,10 @@ class FetchCalendarEvents
             'response_status' => $event['response_status'],
         ])->values()->all();
 
-        Cache::put(self::cacheKey($feed), ['ics_fetched_at' => $fetchedAt, 'ranges' => $ranges], now()->addDay());
+        Cache::put(self::cacheKey($feed), [
+            'ics_fetched_at' => $fetchedAt,
+            'ranges' => array_slice($ranges, -self::CACHED_RANGES, preserve_keys: true),
+        ], now()->addDay());
     }
 
     private function timezoneName(CalendarFeed $feed): string

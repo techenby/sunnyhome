@@ -7,6 +7,7 @@ use App\Models\CalendarFeed;
 use App\Models\Team;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
@@ -186,4 +187,38 @@ test('it parses each date range on its own', function () {
 
     expect($twoDays->pluck('title')->all())->toBe(['Crew Meeting', 'Shore Leave'])
         ->and($later)->toBeEmpty();
+});
+
+test('it keeps only the most recently parsed ranges for a feed', function () {
+    config(['cache.default' => 'database']);
+
+    $feed = CalendarFeed::factory()
+        ->withIcs(file_get_contents(base_path('tests/Fixtures/ics/events.ics')))
+        ->create(['url' => 'https://example.com/crew.ics']);
+
+    foreach (range(0, FetchCalendarEvents::CACHED_RANGES) as $week) {
+        resolve(FetchCalendarEvents::class)->handle($feed, 7, CarbonImmutable::parse('2026-05-03', 'America/Chicago')->addWeeks($week));
+    }
+
+    $ranges = array_keys(Cache::get(FetchCalendarEvents::cacheKey($feed))['ranges']);
+
+    expect($ranges)->toHaveCount(FetchCalendarEvents::CACHED_RANGES)
+        ->and($ranges[0])->toStartWith('2026-05-10')
+        ->and(end($ranges))->toStartWith('2026-06-14');
+});
+
+test('deleting a feed forgets its cached events', function () {
+    config(['cache.default' => 'database']);
+
+    $feed = CalendarFeed::factory()
+        ->withIcs(file_get_contents(base_path('tests/Fixtures/ics/events.ics')))
+        ->create(['url' => 'https://example.com/crew.ics']);
+
+    resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
+
+    expect(Cache::has(FetchCalendarEvents::cacheKey($feed)))->toBeTrue();
+
+    $feed->delete();
+
+    expect(Cache::has(FetchCalendarEvents::cacheKey($feed)))->toBeFalse();
 });
