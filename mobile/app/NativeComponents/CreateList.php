@@ -4,14 +4,15 @@ namespace App\NativeComponents;
 
 use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesListForm;
-use App\Layouts\HidesTabBar;
 use App\Models\Checklist;
 use Illuminate\View\View;
 
-class CreateList extends Component implements HidesTabBar
+class CreateList extends Component
 {
     use ChecksSunnySync;
     use ManagesListForm;
+
+    protected bool $hidesTabBar = true;
 
     public function mount(): void
     {

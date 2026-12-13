@@ -6,15 +6,16 @@ use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesRoutineForm;
 use App\Enums\RoutineFrequency;
 use App\Enums\TimeOfDay;
-use App\Layouts\HidesTabBar;
 use App\Models\Routine;
 use Illuminate\View\View;
 use Native\Mobile\Attributes\Computed;
 
-class EditRoutine extends Component implements HidesTabBar
+class EditRoutine extends Component
 {
     use ChecksSunnySync;
     use ManagesRoutineForm;
+
+    protected bool $hidesTabBar = true;
 
     public function mount(): void
     {

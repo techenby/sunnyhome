@@ -6,14 +6,15 @@ use App\Concerns\CallsTheServer;
 use App\Concerns\NeedsConnection;
 use App\Http\Integrations\Sunny\ServerOutcome;
 use App\Http\Integrations\Sunny\SunnyTeams;
-use App\Layouts\HidesTabBar;
 use App\Support\Toast;
 use Illuminate\View\View;
 
-class CreateTeam extends Component implements HidesTabBar
+class CreateTeam extends Component
 {
     use CallsTheServer;
     use NeedsConnection;
+
+    protected bool $hidesTabBar = true;
 
     public string $name = '';
 

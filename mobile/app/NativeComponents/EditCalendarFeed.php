@@ -6,16 +6,17 @@ use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesCalendarFeedForm;
 use App\Http\Integrations\Sunny\SunnyCalendar;
 use App\Http\Integrations\Sunny\SunnyTeam;
-use App\Layouts\HidesTabBar;
 use App\Support\CalendarAgenda;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 use Native\Mobile\Attributes\Computed;
 
-class EditCalendarFeed extends Component implements HidesTabBar
+class EditCalendarFeed extends Component
 {
     use ChecksSunnySync;
     use ManagesCalendarFeedForm;
+
+    protected bool $hidesTabBar = true;
 
     public function mount(): void
     {

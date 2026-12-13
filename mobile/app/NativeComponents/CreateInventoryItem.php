@@ -5,14 +5,15 @@ namespace App\NativeComponents;
 use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesInventoryItemForm;
 use App\Enums\ItemType;
-use App\Layouts\HidesTabBar;
 use Illuminate\View\View;
 use Native\Mobile\Attributes\Computed;
 
-class CreateInventoryItem extends Component implements HidesTabBar
+class CreateInventoryItem extends Component
 {
     use ChecksSunnySync;
     use ManagesInventoryItemForm;
+
+    protected bool $hidesTabBar = true;
 
     public function mount(): void
     {

@@ -418,7 +418,7 @@ it('keeps every form on the one template', function () {
 
     foreach ($pinned as $view) {
         if (! str_contains($sources[$view] ?? '', '<x-ui.submit-bar')) {
-            $violations[] = "resources/views/native/{$view}.blade.php: a create or edit form pins its submit button. Use <x-ui.submit-bar> outside the scroll view, and mark the screen with App\\Layouts\\HidesTabBar.";
+            $violations[] = "resources/views/native/{$view}.blade.php: a create or edit form pins its submit button. Use <x-ui.submit-bar> outside the scroll view, and hide the tab bar on the screen with protected bool $hidesTabBar = true.";
         }
     }
 

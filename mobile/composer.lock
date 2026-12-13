@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "86699b4398bfdcce83c849101ee4dd53",
+    "content-hash": "b4db09a04a4739ee85c16f9b096162a4",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -2492,16 +2492,16 @@
         },
         {
             "name": "nativephp/mobile",
-            "version": "4.7.0",
+            "version": "4.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/NativePHP/mobile-air.git",
-                "reference": "0d7e2e6509b1a0514726e67016fecade5e9137b2"
+                "reference": "d160d2e70cb77f2dcd5a5f5844051d1548ba84b4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/NativePHP/mobile-air/zipball/0d7e2e6509b1a0514726e67016fecade5e9137b2",
-                "reference": "0d7e2e6509b1a0514726e67016fecade5e9137b2",
+                "url": "https://api.github.com/repos/NativePHP/mobile-air/zipball/d160d2e70cb77f2dcd5a5f5844051d1548ba84b4",
+                "reference": "d160d2e70cb77f2dcd5a5f5844051d1548ba84b4",
                 "shasum": ""
             },
             "require": {
@@ -2583,9 +2583,10 @@
             ],
             "support": {
                 "issues": "https://github.com/NativePHP/mobile-air/issues",
-                "source": "https://github.com/NativePHP/mobile-air/tree/4.7.0"
+                "source": "https://github.com/NativePHP/mobile-air/tree/4.9.0"
             },
-            "time": "2026-10-29T17:31:02+00:00"
+            "time": "2026-11-26T22:52:50+00:00",
+            "published-time": "2026-11-26T22:57:37+00:00"
         },
         {
             "name": "nativephp/mobile-background-tasks",
@@ -4977,7 +4978,7 @@
         },
         {
             "name": "sunny/item-scanner",
-            "version": "dev-fix/mobile-network-plugin",
+            "version": "dev-t-168-nativephp-mobile-4-9",
             "dist": {
                 "type": "path",
                 "url": "packages/sunny/item-scanner",
