@@ -32,7 +32,7 @@
 
                     <div class="flex min-h-0 flex-col gap-1 overflow-hidden">
                         @foreach (array_slice($day['events'], 0, 2) as $event)
-                            <x-kiosk.calendar.event-surface
+                            <x-kiosk.calendar.event-block
                                 :$event
                                 compact
                                 tappable
@@ -41,7 +41,7 @@
                             >
                                 <span class="font-medium">{{ $this->eventTimeRange($event, $day['date']) }}</span>
                                 {{ $event['title'] }}
-                            </x-kiosk.calendar.event-surface>
+                            </x-kiosk.calendar.event-block>
                         @endforeach
 
                         @if (count($day['events']) > 2)

@@ -1,6 +1,6 @@
 @props(['event', 'date'])
 
-<x-kiosk.calendar.event-surface
+<x-kiosk.calendar.event-block
     :$event
     tappable
     wire:key="calendar-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
@@ -15,4 +15,4 @@
     @if ($event['location'])
         <div class="mt-1 truncate text-xs text-(--event-muted)">{{ $event['location'] }}</div>
     @endif
-</x-kiosk.calendar.event-surface>
+</x-kiosk.calendar.event-block>

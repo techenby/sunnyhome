@@ -107,7 +107,7 @@
 
                 <div class="pointer-events-none absolute inset-y-0 left-16 right-3">
                     @foreach ($this->dayTimedEvents as $event)
-                        <x-kiosk.calendar.event-surface
+                        <x-kiosk.calendar.event-block
                             :$event
                             tappable
                             wire:key="calendar-timed-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
@@ -123,7 +123,7 @@
                             @if ($event['location'])
                                 <div class="mt-1 truncate text-xs text-(--event-muted)">{{ $event['location'] }}</div>
                             @endif
-                        </x-kiosk.calendar.event-surface>
+                        </x-kiosk.calendar.event-block>
                     @endforeach
                 </div>
             </div>
