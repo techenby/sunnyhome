@@ -40,6 +40,7 @@ return [
         'website_url' => rtrim((string) env('SUNNY_WEBSITE_URL', 'https://sunnyhome.app'), '/'),
         'dev_ca_bundle' => env('SUNNY_DEV_CA_BUNDLE'),
         'live_activities' => (bool) env('SUNNY_LIVE_ACTIVITIES', true),
+        'share_sheet' => (bool) env('SUNNY_SHARE_SHEET', true),
     ],
 
 ];

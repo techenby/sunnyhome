@@ -1,0 +1,104 @@
+<?php
+
+use App\Http\Integrations\Sunny\Requests\ImportRecipeRequest;
+use App\NativeComponents\EditRecipe;
+use FirstlightUI\ShareReceiver\Events\ShareReceived;
+use FirstlightUI\ShareReceiver\Facades\ShareReceiver;
+use Illuminate\Support\Facades\File;
+use Native\Mobile\AsyncTask;
+use Native\Mobile\Testing\Native;
+use Saloon\Http\Faking\MockResponse;
+use Saloon\Laravel\Facades\Saloon;
+
+const SHARED_COOKIES_URL = 'https://www.seriouseats.com/the-food-lab-best-chocolate-chip-cookie-recipe';
+
+function sharedCookies(): array
+{
+    return [
+        'id' => 78, 'team_id' => 1, 'parent_id' => null, 'name' => 'Chocolate Chip Cookies', 'source' => SHARED_COOKIES_URL,
+        'servings' => '24', 'prep_time' => '20 min', 'cook_time' => '12 min', 'total_time' => '32 min',
+        'description' => null, 'ingredients' => [['type' => 'item', 'text' => '2 cups flour']],
+        'instructions' => [['type' => 'item', 'text' => 'Brown the butter.']], 'notes' => null, 'nutrition' => null,
+        'tags' => [], 'photo_url' => null, 'thumb_url' => null,
+        'created_at' => now()->toIso8601String(), 'updated_at' => now()->toIso8601String(),
+    ];
+}
+
+/**
+ * @param  list<array<string, mixed>>  $items
+ */
+function receiveShare(string $id, array $items): void
+{
+    $path = test()->inbox.'/'.$id;
+    mkdir($path);
+
+    file_put_contents($path.'/share.json', json_encode([
+        'version' => 1,
+        'id' => $id,
+        'receivedAt' => (int) substr($id, 0, 13),
+        'platform' => 'ios',
+        'skipped' => 0,
+        'items' => $items,
+    ]));
+}
+
+beforeEach(function (): void {
+    seedSunnyData();
+    Native::fakeBridge()->respondTo('SecureStorage.Get', ['value' => 'test-token']);
+
+    $this->inbox = sys_get_temp_dir().'/sunny-shares-'.bin2hex(random_bytes(4));
+    mkdir($this->inbox);
+    ShareReceiver::useInboxPath($this->inbox);
+    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['data' => sharedCookies()], 201)]);
+});
+
+afterEach(function (): void {
+    File::deleteDirectory($this->inbox);
+    ShareReceiver::useInboxPath(null);
+});
+
+it('imports a link shared from Safari as soon as New recipe opens', function (): void {
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => SHARED_COOKIES_URL, 'title' => 'Chocolate chip cookies']]);
+
+    Native::visit('/recipes/create')
+        ->assertReplacedWith('/recipes/78/edit')
+        ->follow()
+        ->assertScreen(EditRecipe::class)
+        ->assertSet('name', 'Chocolate Chip Cookies')
+        ->assertSee('Imported and saved');
+
+    Saloon::assertSent(fn (ImportRecipeRequest $request): bool => $request->body()->all()['url'] === SHARED_COOKIES_URL);
+    expect(ShareReceiver::all())->toBe([]);
+});
+
+it('takes the newest link when several shares are waiting', function (): void {
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => 'https://example.com/older-recipe']]);
+    receiveShare('1765630000500-00000002', [['kind' => 'url', 'url' => SHARED_COOKIES_URL]]);
+
+    Native::visit('/recipes/create')->assertReplacedWith('/recipes/78/edit');
+
+    Saloon::assertSentCount(1);
+    Saloon::assertSent(fn (ImportRecipeRequest $request): bool => $request->body()->all()['url'] === SHARED_COOKIES_URL);
+    expect(ShareReceiver::all())->toBe([]);
+});
+
+it('picks up a link shared while New recipe is already open', function (): void {
+    $screen = Native::visit('/recipes/create')->assertSet('source', '');
+
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => SHARED_COOKIES_URL]]);
+
+    $screen->emitNative(ShareReceived::class, ['shareId' => '1765630000000-00000001', 'itemCount' => 1])
+        ->assertReplacedWith('/recipes/78/edit');
+
+    Saloon::assertSent(fn (ImportRecipeRequest $request): bool => $request->body()->all()['url'] === SHARED_COOKIES_URL);
+});
+
+it('opens an empty form when nothing was shared', function (): void {
+    $async = AsyncTask::fake();
+
+    Native::visit('/recipes/create')
+        ->assertSet('source', '')
+        ->assertSee('Create recipe');
+
+    $async->assertNotDispatched();
+});

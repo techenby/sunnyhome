@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b4db09a04a4739ee85c16f9b096162a4",
+    "content-hash": "7023d49d142b41c353958d9d71dd395a",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -857,6 +857,61 @@
                 "source": "https://github.com/igorw/evenement/tree/v3.0.2"
             },
             "time": "2023-08-08T05:53:35+00:00"
+        },
+        {
+            "name": "firstlightui/share-receiver",
+            "version": "v1.0.0-beta1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/firstlightui/share-receiver.git",
+                "reference": "6b51a52d6c7107e678b5e89f0a5466355d9a6def"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/firstlightui/share-receiver/zipball/6b51a52d6c7107e678b5e89f0a5466355d9a6def",
+                "reference": "6b51a52d6c7107e678b5e89f0a5466355d9a6def",
+                "shasum": ""
+            },
+            "require": {
+                "nativephp/mobile": "^4.9",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.13",
+                "laravel/pint": "^1.27",
+                "orchestra/testbench": "^11.0",
+                "pestphp/pest": "^5.0"
+            },
+            "type": "nativephp-plugin",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "ShareReceiver": "FirstlightUI\\ShareReceiver\\Facades\\ShareReceiver"
+                    },
+                    "providers": [
+                        "FirstlightUI\\ShareReceiver\\ShareReceiverServiceProvider"
+                    ]
+                },
+                "nativephp": {
+                    "manifest": "nativephp.json"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "FirstlightUI\\ShareReceiver\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Receive files, photos, links and text that people share to your NativePHP Mobile app from the iOS and Android share sheet.",
+            "support": {
+                "issues": "https://github.com/firstlightui/share-receiver/issues",
+                "source": "https://github.com/firstlightui/share-receiver/tree/v1.0.0-beta1"
+            },
+            "time": "2026-12-01T00:26:20+00:00",
+            "published-time": "2026-12-01T00:40:32+00:00"
         },
         {
             "name": "fruitcake/php-cors",
@@ -4978,7 +5033,7 @@
         },
         {
             "name": "sunny/item-scanner",
-            "version": "dev-t-168-nativephp-mobile-4-9",
+            "version": "dev-t-11-share-recipe-from-safari",
             "dist": {
                 "type": "path",
                 "url": "packages/sunny/item-scanner",
@@ -12142,6 +12197,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "firstlightui/share-receiver": 10,
         "sunny/item-scanner": 20
     },
     "prefer-stable": true,
