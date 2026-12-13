@@ -6,12 +6,7 @@
     @if ($this->weather)
         <div class="flex items-center gap-3 text-3xl" data-screensaver-weather>
             @if ($this->weather['icon'])
-                <img
-                    src="https://openweathermap.org/img/wn/{{ $this->weather['icon'] }}@2x.png"
-                    alt="{{ $this->weather['description'] }}"
-                    class="-my-3 size-16"
-                    x-show="! isNight()"
-                />
+                <x-kiosk.weather-icon :code="$this->weather['icon']" class="size-10" x-show="! isNight()" />
             @endif
 
             <span class="font-semibold tabular-nums">{{ $this->weather['temp'] }}°</span>
