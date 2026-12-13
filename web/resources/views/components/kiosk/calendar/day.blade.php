@@ -52,25 +52,48 @@
                         class="pointer-events-none absolute inset-x-0 z-10 flex -translate-y-1/2 items-center"
                         style="top: {{ $this->dayNowMinutes / 14.4 }}%"
                         x-data="{
-                            start: {{ $this->dayNowMinutes }},
-                            loadedAt: Date.now(),
+                            timezone: @js($this->team->timezone),
+                            date: @js($this->day['date']->toDateString()),
                             minutes: {{ $this->dayNowMinutes }},
+                            rolledOverTo: null,
                             timer: null,
                             init() {
-                                this.timer = setInterval(() => this.minutes = this.start + Math.floor((Date.now() - this.loadedAt) / 60000), 15000);
+                                this.timer = setInterval(() => this.tick(), 15000);
                             },
                             destroy() {
                                 clearInterval(this.timer);
                             },
+                            tick() {
+                                const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+                                    timeZone: this.timezone,
+                                    year: 'numeric',
+                                    month: '2-digit',
+                                    day: '2-digit',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    hourCycle: 'h23',
+                                }).formatToParts(new Date()).map((part) => [part.type, part.value]));
+                                const today = `${parts.year}-${parts.month}-${parts.day}`;
+
+                                if (today > this.date) {
+                                    if (this.rolledOverTo !== today) {
+                                        this.rolledOverTo = today;
+                                        this.$wire.current();
+                                    }
+
+                                    return;
+                                }
+
+                                this.minutes = Number(parts.hour) * 60 + Number(parts.minute);
+                            },
                             get label() {
-                                const hour = Math.floor(this.minutes / 60) % 24;
+                                const hour = Math.floor(this.minutes / 60);
                                 const minute = String(this.minutes % 60).padStart(2, '0');
 
                                 return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
                             },
                         }"
                         x-bind:style="`top: ${minutes / 14.4}%`"
-                        x-show="minutes < 1440"
                     >
                         <div class="flex w-16 shrink-0 justify-end pe-1">
                             <span class="whitespace-nowrap rounded-md bg-accent px-1 py-0.5 text-[0.6875rem] font-semibold leading-none text-accent-foreground" x-text="label">

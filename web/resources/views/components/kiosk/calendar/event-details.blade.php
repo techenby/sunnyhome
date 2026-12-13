@@ -2,7 +2,8 @@
     wire:ignore
     x-data="{ event: null, qr: '' }"
     x-on:kiosk-calendar-event.window="
-        event = $event.detail;
+        event = JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex).events[$event.detail];
+        if (! event) return;
         qr = '';
         $flux.modal('calendar-event').show();
         const url = event.url;

@@ -581,16 +581,35 @@ ICS),
         ->create();
     $user = User::factory()->memberOf($team)->create();
 
-    Livewire::actingAs($user)
+    $component = Livewire::actingAs($user)
         ->test('pages::kiosk.calendar')
         ->set('format', 'month')
         ->assertSee('First Event')
         ->assertSee('Second Event')
         ->assertSee('+1 more')
-        ->assertSeeHtml('data-modal="calendar-day-2026-05-15"')
-        ->assertSee('Friday · Today')
-        ->assertSeeInOrder(['May 15', '3 events', 'Morning', 'First Event', 'Second Event', 'Afternoon', 'Third Event', 'All on Family Calendar', 'Open in Day view'])
-        ->call('openDay', '2026-05-15')
+        ->assertSeeHtml('data-day="2026-05-15"')
+        ->assertSeeHtml('data-modal="calendar-day"');
+
+    $index = $component->get('calendarIndex');
+    $sheet = $index['days']['2026-05-15'];
+
+    expect($index['days'])->toHaveCount(1)
+        ->and($sheet)->toMatchArray([
+            'weekday' => 'Friday · Today',
+            'title' => 'May 15',
+            'count' => '3 events',
+            'today' => true,
+            'calendar' => ['name' => 'All on Family Calendar', 'color' => CalendarColor::Blue->value],
+        ])
+        ->and(collect($sheet['groups'])->map(fn (array $group): array => [
+            $group['label'],
+            collect($group['rows'])->map(fn (array $row): array => [$index['events'][$row['key']]['title'], $row['time'], $row['until']])->all(),
+        ])->all())->toBe([
+            ['Morning', [['First Event', '9:00 AM', 'to 10:00 AM'], ['Second Event', '11:00 AM', 'to 12:00 PM']]],
+            ['Afternoon', [['Third Event', '1:00 PM', 'to 2:00 PM']]],
+        ]);
+
+    $component->call('openDay', '2026-05-15')
         ->assertSet('format', 'day')
         ->assertSet('chosenFormat', 'day')
         ->assertSet('focusedDate', '2026-05-15')
@@ -909,9 +928,14 @@ ICS),
         ->test('pages::kiosk.calendar')
         ->set('format', 'day')
         ->assertSeeHtml('data-modal="calendar-event"')
-        ->assertSeeHtml("\$dispatch('kiosk-calendar-event'");
+        ->assertSeeHtml('data-event-key="');
 
     $event = $component->get('dayTimedEvents')[0];
+
+    expect($component->get('calendarIndex')['events'])->toHaveCount(1)
+        ->and(array_values($component->get('calendarIndex')['events'])[0])
+        ->toMatchArray([...$component->instance()->eventDetails($event), 'look' => 'stripe'])
+        ->toHaveKeys(['class', 'style']);
 
     expect($component->instance()->eventDetails($event))->toBe([
         'title' => 'Dentist',
@@ -1010,4 +1034,38 @@ ICS),
         ->set('format', 'day')
         ->call('next')
         ->assertSet('dayScrollMinutes', 16 * 60);
+});
+
+test('day view keeps wall clock time on daylight saving days', function () {
+    Http::fake([
+        'https://example.com/family.ics' => Http::response(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:pancakes
+DTSTAMP:20260301T120000Z
+DTSTART;TZID=America/Chicago:20260308T090000
+DTEND;TZID=America/Chicago:20260308T100000
+SUMMARY:Pancakes
+END:VEVENT
+END:VCALENDAR
+ICS),
+    ]);
+
+    $this->travelTo(Date::parse('2026-03-08 10:30:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state(['url' => 'https://example.com/family.ics']))
+        ->create();
+    $user = User::factory()->memberOf($team)->create();
+
+    $component = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'day')
+        ->assertSet('dayNowMinutes', 10 * 60 + 30);
+
+    expect($component->get('dayTimedEvents')[0])
+        ->timeline_starts->toBe(9 * 60)
+        ->timeline_ends->toBe(10 * 60);
 });

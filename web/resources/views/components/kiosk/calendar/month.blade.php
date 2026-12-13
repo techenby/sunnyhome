@@ -45,7 +45,14 @@
                         @endforeach
 
                         @if (count($day['events']) > 2)
-                            <x-kiosk.calendar.day-sheet :$day />
+                            <button
+                                type="button"
+                                data-day="{{ $day['date']->toDateString() }}"
+                                class="inline-flex w-fit items-center gap-0.5 rounded-full bg-zinc-200/70 px-2 py-0.5 text-xs font-medium text-zinc-700 active:bg-zinc-300 dark:bg-white/10 dark:text-zinc-200 dark:active:bg-white/20"
+                            >
+                                {{ __('+:count more', ['count' => count($day['events']) - 2]) }}
+                                <flux:icon.chevron-right variant="micro" class="size-3.5" />
+                            </button>
                         @endif
                     </div>
                 </div>

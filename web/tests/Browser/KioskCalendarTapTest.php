@@ -78,7 +78,7 @@ test('tapping more in month view shows the whole day', function () {
         ->assertNoJavaScriptErrors()
         ->waitForText('School drop-off')
         ->assertSee('+1 more')
-        ->click('[data-day-more]')
+        ->click('[data-day]')
         ->waitForText('Open in Day view')
         ->assertSee('3 events')
         ->assertSee('Family movie night')
@@ -106,4 +106,36 @@ test('day view marks the current time and opens near it', function () {
                 return line.top >= box.top && line.bottom <= box.bottom;
             })()
             JS);
+});
+
+test('enter and space open a focused event', function (string $key) {
+    $page = visit(route('kiosk.calendar', ['format' => 'day'], absolute: false))
+        ->resize(1280, 800)
+        ->waitForText('Chopper dentist');
+
+    $page->script(<<<JS
+        const event = [...document.querySelectorAll('[data-event-key]')].find((el) => el.textContent.includes('Chopper dentist'));
+        event.focus();
+        event.dispatchEvent(new KeyboardEvent('keydown', { key: '{$key}', bubbles: true, cancelable: true }));
+        JS);
+
+    $page->waitForText('Bring the insurance card.')
+        ->assertNoJavaScriptErrors();
+})->with(['Enter', ' ']);
+
+test('day view moves on to the new day after midnight', function () {
+    $this->travelTo(now()->subDay());
+
+    $page = visit(route('kiosk.calendar', ['format' => 'day'], absolute: false))
+        ->resize(1280, 800)
+        ->waitForText(now('America/Chicago')->format('F j'))
+        ->assertPresent('[data-now-line]');
+
+    $this->travelBack();
+
+    $page->script("Alpine.\$data(document.querySelector('[data-now-line]')).tick()");
+
+    $page->waitForText(now('America/Chicago')->format('F j'))
+        ->assertPresent('[data-now-line]')
+        ->assertNoJavaScriptErrors();
 });

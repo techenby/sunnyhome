@@ -5,6 +5,7 @@ use App\Enums\CalendarColor;
 use App\Enums\CalendarView;
 use App\Livewire\Traits\WithKioskTeam;
 use App\Models\CalendarFeed;
+use App\Support\CalendarEventSurface;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -12,6 +13,7 @@ use BaconQrCode\Writer;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -122,11 +124,10 @@ new #[Layout('layouts::kiosk')] class extends Component
         return collect($this->dayEvents)
             ->reject(fn (array $event): bool => $event['all_day'])
             ->map(function (array $event) use ($dayEndsAt, $dayStartsAt): array {
-                $startsAt = $event['starts_at']->lessThan($dayStartsAt) ? $dayStartsAt : $event['starts_at'];
                 $endsAt = $event['ends_at'] instanceof CarbonImmutable ? $event['ends_at'] : $event['starts_at']->addMinutes(30);
-                $endsAt = $endsAt->greaterThan($dayEndsAt) ? $dayEndsAt : $endsAt;
-                $duration = max(15, (int) round($startsAt->diffInMinutes($endsAt)));
-                $startsAfterMidnight = (int) round($dayStartsAt->diffInMinutes($startsAt));
+                $startsAfterMidnight = $event['starts_at']->lessThan($dayStartsAt) ? 0 : $this->wallClockMinutes($event['starts_at']);
+                $endsAfterMidnight = $endsAt->greaterThan($dayEndsAt) ? 1440 : $this->wallClockMinutes($endsAt);
+                $duration = max(15, $endsAfterMidnight - $startsAfterMidnight);
 
                 return [
                     ...$event,
@@ -149,7 +150,7 @@ new #[Layout('layouts::kiosk')] class extends Component
 
         $now = CarbonImmutable::now($this->timezoneName());
 
-        return (int) $now->startOfDay()->diffInMinutes($now);
+        return $now->hour * 60 + $now->minute;
     }
 
     #[Computed]
@@ -228,6 +229,37 @@ new #[Layout('layouts::kiosk')] class extends Component
                 ];
             })
             ->all();
+    }
+
+    /** @return array{events: array<string, array<string, mixed>>, days: array<string, array<string, mixed>>} */
+    #[Computed]
+    public function calendarIndex(): array
+    {
+        $events = match ($this->format) {
+            'day' => $this->dayEvents,
+            'week' => $this->weekEvents,
+            'month' => $this->monthEvents,
+            default => [],
+        };
+
+        $eventStyle = $this->team->calendar_event_style;
+
+        return [
+            'events' => collect($events)
+                ->mapWithKeys(fn (array $event): array => [CalendarEventSurface::key($event) => [
+                    ...$this->eventDetails($event),
+                    'look' => CalendarEventSurface::look($event, $eventStyle),
+                    'class' => Arr::toCssClasses(CalendarEventSurface::classes($event, $eventStyle)),
+                    'style' => CalendarEventSurface::style($event),
+                ]])
+                ->all(),
+            'days' => $this->format === 'month'
+                ? collect($this->monthDays)
+                    ->filter(fn (array $day): bool => count($day['events']) > 2)
+                    ->mapWithKeys(fn (array $day): array => [$day['date']->toDateString() => $this->daySheet($day)])
+                    ->all()
+                : [],
+        ];
     }
 
     public function updatedFormat(string $format): void
@@ -330,6 +362,65 @@ new #[Layout('layouts::kiosk')] class extends Component
             'description' => $event['description'] ?? null,
             'url' => $event['url'] ?? null,
         ];
+    }
+
+    /**
+     * @param  array{date: CarbonImmutable, events: array<int, array<string, mixed>>, is_today: bool}  $day
+     * @return array<string, mixed>
+     */
+    private function daySheet(array $day): array
+    {
+        $date = $day['date'];
+        $events = collect($day['events']);
+        $feeds = $events->unique('feed_id');
+
+        return [
+            'date' => $date->toDateString(),
+            'weekday' => $day['is_today'] ? __(':day · Today', ['day' => $date->format('l')]) : $date->format('l'),
+            'title' => $date->format('F j'),
+            'count' => trans_choice(':count event|:count events', $events->count()),
+            'today' => $day['is_today'],
+            'calendar' => $feeds->count() === 1 ? [
+                'name' => __('All on :calendar', ['calendar' => $feeds->first()['feed_name']]),
+                'color' => $this->eventDetails($feeds->first())['color'],
+            ] : null,
+            'groups' => $events
+                ->groupBy(fn (array $event): string => match (true) {
+                    $event['all_day'] || ! $event['starts_at']->isSameDay($date) => '',
+                    $event['starts_at']->hour < 12 => __('Morning'),
+                    $event['starts_at']->hour < 17 => __('Afternoon'),
+                    default => __('Evening'),
+                })
+                ->map(fn (Collection $events, string $label): array => [
+                    'label' => $label,
+                    'rows' => $events->map(fn (array $event): array => [
+                        'key' => CalendarEventSurface::key($event),
+                        ...$this->daySheetTimes($event, $date),
+                    ])->values()->all(),
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /** @return array{time: string, until: string|null} */
+    private function daySheetTimes(array $event, CarbonImmutable $date): array
+    {
+        if ($event['all_day'] || ! $event['starts_at']->isSameDay($date)) {
+            return ['time' => $this->eventTimeRange($event, $date), 'until' => null];
+        }
+
+        $endsToday = $event['ends_at'] instanceof CarbonImmutable && $event['ends_at']->lessThanOrEqualTo($date->startOfDay()->addDay());
+
+        return [
+            'time' => $event['starts_at']->format('g:i A'),
+            'until' => $endsToday ? __('to :time', ['time' => $event['ends_at']->format('g:i A')]) : null,
+        ];
+    }
+
+    private function wallClockMinutes(CarbonImmutable $time): int
+    {
+        return $time->hour * 60 + $time->minute;
     }
 
     /** @return array{when: string, date: string|null} */
@@ -471,7 +562,7 @@ new #[Layout('layouts::kiosk')] class extends Component
 
     private function clearCalendarState(): void
     {
-        unset($this->dayEvents, $this->day, $this->dayNowMinutes, $this->dayScrollMinutes, $this->dayAllDayEvents, $this->dayTimedEvents, $this->weekEvents, $this->weekDays, $this->monthStartsAt, $this->monthEvents, $this->monthDays, $this->failedFeeds);
+        unset($this->dayEvents, $this->day, $this->dayNowMinutes, $this->dayScrollMinutes, $this->calendarIndex, $this->dayAllDayEvents, $this->dayTimedEvents, $this->weekEvents, $this->weekDays, $this->monthStartsAt, $this->monthEvents, $this->monthDays, $this->failedFeeds);
     }
 
     private function timezoneName(): string
