@@ -241,7 +241,7 @@ new #[Layout('layouts::kiosk')] class extends Component
     }
 
     /** @param array{starts_at: CarbonImmutable, ends_at: CarbonImmutable|null, all_day: bool} $event */
-    public function eventTimeRange(array $event): string
+    public function eventTimeRange(array $event, CarbonImmutable $date): string
     {
         if ($event['all_day']) {
             return __('All day');
@@ -251,11 +251,27 @@ new #[Layout('layouts::kiosk')] class extends Component
             return $event['starts_at']->format('g:i A');
         }
 
-        $startsAtFormat = $event['starts_at']->format('A') === $event['ends_at']->format('A')
+        $dayStartsAt = $date->startOfDay();
+        $nextDayStartsAt = $dayStartsAt->addDay();
+
+        if ($event['starts_at']->isSameDay($dayStartsAt)) {
+            return $event['ends_at']->lessThanOrEqualTo($nextDayStartsAt->addDay())
+                ? $this->timeRange($event['starts_at'], $event['ends_at'])
+                : __('From :time', ['time' => $event['starts_at']->format('g:i A')]);
+        }
+
+        return $event['ends_at']->lessThan($nextDayStartsAt)
+            ? __('Until :time', ['time' => $event['ends_at']->format('g:i A')])
+            : __('All day');
+    }
+
+    private function timeRange(CarbonImmutable $startsAt, CarbonImmutable $endsAt): string
+    {
+        $startsAtFormat = $startsAt->format('A') === $endsAt->format('A')
             ? 'g:i'
             : 'g:i A';
 
-        return $event['starts_at']->format($startsAtFormat) . ' - ' . $event['ends_at']->format('g:i A');
+        return $startsAt->format($startsAtFormat) . ' - ' . $endsAt->format('g:i A');
     }
 
     /** @param array{starts_at: CarbonImmutable, ends_at: CarbonImmutable|null} $event */

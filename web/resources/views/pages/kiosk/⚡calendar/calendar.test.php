@@ -379,6 +379,66 @@ test('week calendar shows an event that started the week before', function () us
         ->and(collect($days)->first()['events'][0]['title'])->toBe('Sleepover');
 });
 
+test('events that cross midnight say which part falls on each day', function () {
+    Http::fake([
+        'https://example.com/overnight-calendar.ics' => Http::response(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:sleepover
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260508T200000
+DTEND;TZID=America/Chicago:20260509T020000
+SUMMARY:Sleepover
+END:VEVENT
+BEGIN:VEVENT
+UID:road-trip
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260505T170000
+DTEND;TZID=America/Chicago:20260507T100000
+SUMMARY:Road Trip
+END:VEVENT
+BEGIN:VEVENT
+UID:late-show
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260506T220000
+DTEND;TZID=America/Chicago:20260507T000000
+SUMMARY:Late Show
+END:VEVENT
+END:VCALENDAR
+ICS),
+    ]);
+
+    $this->travelTo(Date::parse('2026-05-06 12:00:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state(['url' => 'https://example.com/overnight-calendar.ics']))
+        ->create(['week_start' => 0]);
+    $user = User::factory()->memberOf($team)->create();
+
+    $component = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'week');
+
+    $labels = collect($component->get('weekDays'))
+        ->flatMap(fn (array $day): array => collect($day['events'])
+            ->map(fn (array $event): string => $day['date']->format('D') . ' ' . $event['title'] . ': ' . $component->instance()->eventTimeRange($event, $day['date']))
+            ->all())
+        ->all();
+
+    expect($labels)->toBe([
+        'Tue Road Trip: From 5:00 PM',
+        'Wed Road Trip: All day',
+        'Wed Late Show: 10:00 PM - 12:00 AM',
+        'Thu Road Trip: Until 10:00 AM',
+        'Fri Sleepover: 8:00 PM - 2:00 AM',
+        'Sat Sleepover: Until 2:00 AM',
+    ]);
+
+    $component->assertSee('From 5:00 PM')->assertSee('Until 2:00 AM');
+});
+
 test('can go to the next and previous weeks', function () {
     $this->travelTo(Date::parse('2026-05-08'));
 

@@ -38,7 +38,7 @@
                                 wire:key="calendar-month-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
                                 class="truncate rounded-sm px-1.5 py-1 text-xs leading-tight"
                             >
-                                <span class="font-medium">{{ $this->eventTimeRange($event) }}</span>
+                                <span class="font-medium">{{ $this->eventTimeRange($event, $day['date']) }}</span>
                                 {{ $event['title'] }}
                             </x-kiosk.calendar.event-surface>
                         @endforeach
