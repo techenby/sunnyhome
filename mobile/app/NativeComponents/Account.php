@@ -9,17 +9,18 @@ use App\Http\Integrations\Sunny\ServerResult;
 use App\Http\Integrations\Sunny\SunnyAccount;
 use App\Http\Integrations\Sunny\SunnyStore;
 use App\Http\Integrations\Sunny\SunnyTokenStore;
-use App\Layouts\HidesTabBar;
 use App\Support\Offline;
 use App\Support\Toast;
 use Illuminate\View\View;
 use Native\Mobile\AsyncTask;
 use RuntimeException;
 
-class Account extends Component implements HidesTabBar
+class Account extends Component
 {
     use CallsTheServer;
     use NeedsConnection;
+
+    protected bool $hidesTabBar = true;
 
     public string $name = '';
 

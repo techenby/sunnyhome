@@ -4,15 +4,16 @@ namespace App\NativeComponents;
 
 use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesRecipeForm;
-use App\Layouts\HidesTabBar;
 use App\Models\Recipe;
 use Illuminate\View\View;
 use Native\Mobile\Attributes\Computed;
 
-class EditRecipe extends Component implements HidesTabBar
+class EditRecipe extends Component
 {
     use ChecksSunnySync;
     use ManagesRecipeForm;
+
+    protected bool $hidesTabBar = true;
 
     public bool $justImported = false;
 

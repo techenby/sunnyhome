@@ -4,14 +4,15 @@ namespace App\NativeComponents;
 
 use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesRoutineForm;
-use App\Layouts\HidesTabBar;
 use App\Models\Routine;
 use Illuminate\View\View;
 
-class CreateRoutine extends Component implements HidesTabBar
+class CreateRoutine extends Component
 {
     use ChecksSunnySync;
     use ManagesRoutineForm;
+
+    protected bool $hidesTabBar = true;
 
     public function mount(): void
     {

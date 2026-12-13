@@ -4,13 +4,14 @@ namespace App\NativeComponents;
 
 use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesCalendarFeedForm;
-use App\Layouts\HidesTabBar;
 use Illuminate\View\View;
 
-class CreateCalendarFeed extends Component implements HidesTabBar
+class CreateCalendarFeed extends Component
 {
     use ChecksSunnySync;
     use ManagesCalendarFeedForm;
+
+    protected bool $hidesTabBar = true;
 
     public function save(): void
     {

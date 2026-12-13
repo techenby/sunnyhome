@@ -8,7 +8,6 @@ use App\Concerns\ManagesRecipeForm;
 use App\Http\Integrations\Sunny\SunnySyncCoordinator;
 use App\Http\Integrations\Sunny\SunnyTeam;
 use App\Http\Integrations\Sunny\SunnyTokenStore;
-use App\Layouts\HidesTabBar;
 use App\Models\Recipe;
 use App\Support\Offline;
 use Illuminate\Support\Str;
@@ -17,10 +16,12 @@ use Native\Mobile\AsyncTask;
 use Native\Mobile\Attributes\Computed;
 use RuntimeException;
 
-class CreateRecipe extends Component implements HidesTabBar
+class CreateRecipe extends Component
 {
     use ChecksSunnySync;
     use ManagesRecipeForm;
+
+    protected bool $hidesTabBar = true;
 
     public bool $importing = false;
 

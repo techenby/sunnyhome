@@ -31,3 +31,23 @@ it('shows the summary, today, inventory, recipes and lists tabs', function (stri
 it('leaves the signed-out screens without tabs', function (string $uri) {
     Native::visit($uri)->assertMissingElement('native_root_tabs');
 })->with(['/login', '/register']);
+
+it('keeps the tab bar on pushed screens', function (string $uri) {
+    $find = function (array $node) use (&$find): ?array {
+        if (($node['type'] ?? null) === 'native_root_tabs') {
+            return $node;
+        }
+
+        foreach ($node['children'] ?? [] as $child) {
+            if ($found = $find($child)) {
+                return $found;
+            }
+        }
+
+        return null;
+    };
+
+    $tabs = $find(Native::visit($uri)->assertTabBarVisible()->tree());
+
+    expect($tabs['props'])->toHaveKey('hide_on_push', false);
+})->with(['/inventory/3', '/recipes/1', '/lists/1']);

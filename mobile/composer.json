@@ -31,7 +31,7 @@
         "cweagans/composer-patches": "^2.0",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
-        "nativephp/mobile": "^4.6",
+        "nativephp/mobile": "^4.9",
         "nativephp/mobile-background-tasks": "^0.1.0",
         "nativephp/mobile-browser": "^1.0",
         "nativephp/mobile-camera": "^1.0",
@@ -138,20 +138,8 @@
             ],
             "nativephp/mobile": [
                 {
-                    "description": "iOS: keep the tab bar on pushed screens so it doesn't pop back in after a swipe back",
-                    "url": "patches/nativephp-mobile-keep-tab-bar-on-pushed-screens.patch"
-                },
-                {
-                    "description": "Android: follow symlinks when zipping the app bundle so symlinked path-repo plugins (sunny/item-scanner) ship in vendor",
-                    "url": "patches/nativephp-mobile-android-bundle-follow-symlinks.patch"
-                },
-                {
                     "description": "Android: make the persistent boot wait for a cold-path background task runtime so an overdue task firing at launch doesn't crash PHP startup (NativePHP/mobile-air#646)",
                     "url": "patches/nativephp-mobile-android-persistent-boot-waits-for-ephemeral.patch"
-                },
-                {
-                    "description": "iOS + Android: honor display-mode and scroll-behavior on tab screens so they get large titles (NativePHP/mobile-air#633)",
-                    "url": "patches/nativephp-mobile-tabs-display-mode.patch"
                 },
                 {
                     "description": "iOS: ship a PrivacyInfo.xcprivacy declaring the required-reason APIs the PHP runtime, NativePHP and its plugins use, the account data and content the app syncs to my.sunnyhome.app, and the crash and diagnostic data NativeWatch collects",

@@ -1,24 +1,11 @@
---- a/src/Edge/NavigationIntent.php
-+++ b/src/Edge/NavigationIntent.php
-@@ -19,5 +19,6 @@
-         public readonly ?string $uri = null,
-         public readonly array $data = [],
-         public readonly Transition|string|null $transition = null,
-+        public readonly bool $clearsStack = false,
-     ) {}
- }
+diff --git a/src/Edge/NativeComponent.php b/src/Edge/NativeComponent.php
+index 7465433..86ec461 100644
 --- a/src/Edge/NativeComponent.php
 +++ b/src/Edge/NativeComponent.php
-@@ -3672,6 +3672,31 @@
+@@ -4024,6 +4024,31 @@ abstract class NativeComponent
+         return $this;
+     }
  
-         $this->flushDispatchedEvents();
-         $this->nativeNavigationIntent = new NavigationIntent(NavigationIntent::REPLACE, static::appPath($uri), $data);
-+        $this->publishFinalState();
-+        $this->stop();
-+
-+        return $this;
-+    }
-+
 +    /**
 +     * Replace the whole navigation stack with one screen: every screen
 +     * below this one unmounts too, so nothing is left to go back to.
@@ -38,10 +25,16 @@
 +
 +        $this->flushDispatchedEvents();
 +        $this->nativeNavigationIntent = new NavigationIntent(NavigationIntent::REPLACE, static::appPath($uri), $data, clearsStack: true);
-         $this->publishFinalState();
-         $this->stop();
- 
-@@ -3751,6 +3776,7 @@
++        $this->publishFinalState();
++        $this->stop();
++
++        return $this;
++    }
++
+     /**
+      * Re-render and publish ONE more time before stopping the runloop.
+      *
+@@ -4149,6 +4174,7 @@ abstract class NativeComponent
                  $this->nativeNavigationIntent->uri,
                  $this->nativeNavigationIntent->data,
                  $type,
@@ -49,9 +42,11 @@
              );
          }
  
+diff --git a/src/Edge/NativeRouter.php b/src/Edge/NativeRouter.php
+index 8c7e536..7829cc6 100644
 --- a/src/Edge/NativeRouter.php
 +++ b/src/Edge/NativeRouter.php
-@@ -886,8 +886,7 @@
+@@ -1010,8 +1010,7 @@ class NativeRouter
                      }
  
                      static::debugLog("REPLACE: resolved to {$resolved['class']}");
@@ -61,12 +56,10 @@
  
                      static::debugLog('REPLACE: deferring transition, stack='.count($this->stack));
                      $this->deferredTransition = $intent->transition ?? Transition::Fade;
-@@ -943,6 +942,21 @@
-         static::debugLog('loop: stack empty, returning null');
- 
+@@ -1070,6 +1069,21 @@ class NativeRouter
          return null;
-+    }
-+
+     }
+ 
 +    /**
 +     * Take the replaced screen off the stack, and every screen below it
 +     * when the intent replaces the whole stack.
@@ -80,28 +73,32 @@
 +            $this->unmountComponent($this->stack[count($this->stack) - 1]['component']);
 +            array_pop($this->stack);
 +        }
-     }
- 
++    }
++
      /**
+      * Unmount a component and tell the app it happened.
+      *
+diff --git a/src/Edge/NavigationIntent.php b/src/Edge/NavigationIntent.php
+index 67a07ad..5200361 100644
+--- a/src/Edge/NavigationIntent.php
++++ b/src/Edge/NavigationIntent.php
+@@ -19,5 +19,6 @@ class NavigationIntent
+         public readonly ?string $uri = null,
+         public readonly array $data = [],
+         public readonly Transition|string|null $transition = null,
++        public readonly bool $clearsStack = false,
+     ) {}
+ }
+diff --git a/src/Testing/TestableComponent.php b/src/Testing/TestableComponent.php
+index 2105587..7e1c625 100644
 --- a/src/Testing/TestableComponent.php
 +++ b/src/Testing/TestableComponent.php
-@@ -702,7 +702,7 @@
-         if ($intent->type === NavigationIntent::REPLACE) {
+@@ -800,7 +800,7 @@ class TestableComponent
              // Replaced screens leave the stack entirely.
              $this->component->unmount();
+             $this->announce(new ScreenUnmounted(get_class($this->component), $this->uri));
 -            $next->parent = $this->parent;
 +            $next->parent = $intent->clearsStack ? null : $this->parent;
              $this->suspended = true;
          } else {
              $next->parent = $this;
---- a/resources/xcode/NativePHP/NativeRender/NavigationCoordinator.swift
-+++ b/resources/xcode/NativePHP/NativeRender/NavigationCoordinator.swift
-@@ -30,7 +30,7 @@
-     /// Bottommost URI in the stack — the root of the NavigationStack
-     /// closure. Set once on the first publish, then updated only when the
-     /// renderer detects a fresh stack (different layout / cold remount).
--    private(set) var rootUri: String?
-+    @Published private(set) var rootUri: String?
- 
-     /// PHP router stack depth at the moment this stack session's root was
-     /// seeded. A stack session can start on an already-pushed PHP level

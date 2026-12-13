@@ -5,15 +5,16 @@ namespace App\NativeComponents;
 use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesListForm;
 use App\Enums\ChecklistType;
-use App\Layouts\HidesTabBar;
 use App\Models\Checklist;
 use Illuminate\View\View;
 use Native\Mobile\Attributes\Computed;
 
-class EditList extends Component implements HidesTabBar
+class EditList extends Component
 {
     use ChecksSunnySync;
     use ManagesListForm;
+
+    protected bool $hidesTabBar = true;
 
     public function mount(): void
     {

@@ -15,6 +15,7 @@ class TabsLayout extends NativeLayout
     {
         return TabBar::make()
             ->activeColor(theme('primary-text'))
+            ->hideOnPush(false)
             ->add(Tab::link('Summary', '/dashboard', ios: Ios::House, android: Android::Home))
             ->add(Tab::link('Today', '/today', ios: Ios::ChecklistChecked, android: Android::Checklist))
             ->add(Tab::link('Inventory', '/inventory', ios: Ios::Archivebox, android: Android::Inventory2))

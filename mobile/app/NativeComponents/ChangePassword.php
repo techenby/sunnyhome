@@ -7,14 +7,15 @@ use App\Concerns\NeedsConnection;
 use App\Http\Integrations\Sunny\ServerOutcome;
 use App\Http\Integrations\Sunny\ServerResult;
 use App\Http\Integrations\Sunny\SunnyAccount;
-use App\Layouts\HidesTabBar;
 use App\Support\Toast;
 use Illuminate\View\View;
 
-class ChangePassword extends Component implements HidesTabBar
+class ChangePassword extends Component
 {
     use CallsTheServer;
     use NeedsConnection;
+
+    protected bool $hidesTabBar = true;
 
     public string $currentPassword = '';
 
