@@ -10,10 +10,13 @@ use App\Http\Integrations\Sunny\SunnyTeam;
 use App\Http\Integrations\Sunny\SunnyTokenStore;
 use App\Models\Recipe;
 use App\Support\Offline;
+use FirstlightUI\ShareReceiver\Events\ShareReceived;
+use FirstlightUI\ShareReceiver\Facades\ShareReceiver;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Native\Mobile\AsyncTask;
 use Native\Mobile\Attributes\Computed;
+use Native\Mobile\Attributes\On;
 use RuntimeException;
 
 class CreateRecipe extends Component
@@ -40,6 +43,26 @@ class CreateRecipe extends Component
     public function mount(): void
     {
         $this->initializeTeam();
+        $this->importSharedLink();
+    }
+
+    #[On(ShareReceived::class)]
+    public function importSharedLink(): void
+    {
+        $url = null;
+
+        foreach (ShareReceiver::pending() as $share) {
+            $url = $share->urls()[0]->url ?? $url;
+            ShareReceiver::delete($share->id);
+        }
+
+        if ($url === null || $this->importing || $this->importedId !== null) {
+            return;
+        }
+
+        $this->source = $url;
+        $this->updatedSource($url);
+        $this->importRecipe();
     }
 
     /**

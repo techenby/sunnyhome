@@ -29,6 +29,7 @@
         "php": "^8.3",
         "bacon/bacon-qr-code": "^3.0",
         "cweagans/composer-patches": "^2.0",
+        "firstlightui/share-receiver": "^1.0@beta",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
         "nativephp/mobile": "^4.9",

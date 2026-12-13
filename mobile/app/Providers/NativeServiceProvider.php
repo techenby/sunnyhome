@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use FirstlightUI\ShareReceiver\ShareReceiverServiceProvider;
 use Illuminate\Support\ServiceProvider;
 use Native\Mobile\Providers\BrowserServiceProvider;
 use Native\Mobile\Providers\CameraServiceProvider;
@@ -66,6 +67,7 @@ class NativeServiceProvider extends ServiceProvider
             LocalNotificationsServiceProvider::class,
             RingServiceProvider::class,
             config('services.sunny.live_activities') ? LiveActivitiesServiceProvider::class : null,
+            config('services.sunny.share_sheet') ? ShareReceiverServiceProvider::class : null,
             ToastKitServiceProvider::class,
             NetworkServiceProvider::class,
         ]));
