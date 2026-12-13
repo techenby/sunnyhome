@@ -2,10 +2,10 @@
 
 use App\Actions\Calendars\FetchCalendarEvents;
 use App\Enums\CalendarColor;
+use App\Enums\CalendarEventStyle;
 use App\Enums\CalendarView;
 use App\Livewire\Traits\WithKioskTeam;
 use App\Models\CalendarFeed;
-use App\Support\CalendarEventSurface;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -246,11 +246,11 @@ new #[Layout('layouts::kiosk')] class extends Component
 
         return [
             'events' => collect($events)
-                ->mapWithKeys(fn (array $event): array => [CalendarEventSurface::key($event) => [
+                ->mapWithKeys(fn (array $event): array => [$this->eventKey($event) => [
                     ...$this->eventDetails($event),
-                    'look' => CalendarEventSurface::look($event, $eventStyle),
-                    'class' => Arr::toCssClasses(CalendarEventSurface::classes($event, $eventStyle)),
-                    'style' => CalendarEventSurface::style($event),
+                    'look' => $eventStyle->lookFor($event),
+                    'class' => Arr::toCssClasses($eventStyle->classesFor($event)),
+                    'style' => CalendarEventStyle::cssVariables($event),
                 ]])
                 ->all(),
             'days' => $this->format === 'month'
@@ -364,6 +364,12 @@ new #[Layout('layouts::kiosk')] class extends Component
         ];
     }
 
+    /** @param array<string, mixed> $event */
+    public function eventKey(array $event): string
+    {
+        return $event['feed_id'] . '-' . $event['starts_at']->timestamp . '-' . substr(md5($event['title']), 0, 8);
+    }
+
     /**
      * @param  array{date: CarbonImmutable, events: array<int, array<string, mixed>>, is_today: bool}  $day
      * @return array<string, mixed>
@@ -394,7 +400,7 @@ new #[Layout('layouts::kiosk')] class extends Component
                 ->map(fn (Collection $events, string $label): array => [
                     'label' => $label,
                     'rows' => $events->map(fn (array $event): array => [
-                        'key' => CalendarEventSurface::key($event),
+                        'key' => $this->eventKey($event),
                         ...$this->daySheetTimes($event, $date),
                     ])->values()->all(),
                 ])

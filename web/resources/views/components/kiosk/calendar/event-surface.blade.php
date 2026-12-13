@@ -1,4 +1,4 @@
-@use('App\Support\CalendarEventSurface')
+@use('App\Enums\CalendarEventStyle')
 
 @props(['event', 'eventStyle' => null, 'compact' => false, 'tappable' => false])
 
@@ -7,16 +7,16 @@
 @endphp
 
 <div
-    data-event-style="{{ CalendarEventSurface::look($event, $eventStyle) }}"
+    data-event-style="{{ $eventStyle->lookFor($event) }}"
     @if ($tappable)
-        data-event-key="{{ CalendarEventSurface::key($event) }}"
+        data-event-key="{{ $this->eventKey($event) }}"
         role="button"
         tabindex="0"
     @endif
     {{ $attributes->class([
         'cursor-pointer select-none active:opacity-75' => $tappable,
-        ...CalendarEventSurface::classes($event, $eventStyle, $compact),
-    ])->merge(['style' => CalendarEventSurface::style($event)]) }}
+        ...$eventStyle->classesFor($event, $compact),
+    ])->merge(['style' => CalendarEventStyle::cssVariables($event)]) }}
 >
     {{ $slot }}
 </div>
