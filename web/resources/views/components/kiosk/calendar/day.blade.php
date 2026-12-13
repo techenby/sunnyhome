@@ -20,7 +20,7 @@
 
                 <div class="grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach ($this->dayAllDayEvents as $event)
-                        <x-kiosk.calendar.event :$event />
+                        <x-kiosk.calendar.event :$event :date="$this->day['date']" />
                     @endforeach
                 </div>
             </div>
@@ -48,10 +48,10 @@
                             :$event
                             wire:key="calendar-timed-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
                             class="pointer-events-auto absolute overflow-hidden rounded-md p-2 text-sm"
-                            style="top: {{ $event['timeline_top'] }}%; height: {{ $event['timeline_height'] }}%; left: 0; right: 0; min-height: 2.5rem"
+                            style="top: {{ $event['timeline_top'] }}%; height: {{ $event['timeline_height'] }}%; left: {{ $event['timeline_left'] }}%; width: calc({{ $event['timeline_width'] }}% - 0.25rem); min-height: 2.5rem"
                         >
                             <div class="mb-1 flex items-center gap-1.5 text-xs font-medium text-(--event-muted)">
-                                {{ $this->eventTimeRange($event) }}
+                                {{ $this->eventTimeRange($event, $this->day['date']) }}
                             </div>
 
                             <div class="truncate font-medium leading-snug">{{ $event['title'] }}</div>

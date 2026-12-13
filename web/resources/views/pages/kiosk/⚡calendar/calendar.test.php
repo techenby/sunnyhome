@@ -202,6 +202,261 @@ ICS),
         ->assertSee('height: 6.25%', false);
 });
 
+test('day calendar puts overlapping events side by side', function () {
+    Http::fake([
+        'https://example.com/overlap-calendar.ics' => Http::response(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:soccer
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260508T170000
+DTEND;TZID=America/Chicago:20260508T180000
+SUMMARY:Soccer Practice
+END:VEVENT
+BEGIN:VEVENT
+UID:piano
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260508T170000
+DTEND;TZID=America/Chicago:20260508T173000
+SUMMARY:Piano Lesson
+END:VEVENT
+BEGIN:VEVENT
+UID:dinner
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260508T190000
+DTEND;TZID=America/Chicago:20260508T200000
+SUMMARY:Dinner
+END:VEVENT
+END:VCALENDAR
+ICS),
+    ]);
+
+    $this->travelTo(Date::parse('2026-05-08 12:00:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state(['url' => 'https://example.com/overlap-calendar.ics']))
+        ->create();
+    $user = User::factory()->memberOf($team)->create();
+
+    $component = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'day');
+
+    expect(collect($component->get('dayTimedEvents'))->mapWithKeys(fn (array $event): array => [
+        $event['title'] => [$event['timeline_left'], $event['timeline_width']],
+    ])->all())->toEqual([
+        'Soccer Practice' => [0, 50],
+        'Piano Lesson' => [50, 50],
+        'Dinner' => [0, 100],
+    ]);
+
+    $component->assertSee('left: 50%; width: calc(50% - 0.25rem)', false);
+});
+
+test('day calendar reuses a free column for a later overlapping event', function () {
+    Http::fake([
+        'https://example.com/columns-calendar.ics' => Http::response(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:long
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260508T090000
+DTEND;TZID=America/Chicago:20260508T120000
+SUMMARY:Long Meeting
+END:VEVENT
+BEGIN:VEVENT
+UID:early
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260508T090000
+DTEND;TZID=America/Chicago:20260508T100000
+SUMMARY:Early Call
+END:VEVENT
+BEGIN:VEVENT
+UID:late
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260508T103000
+DTEND;TZID=America/Chicago:20260508T113000
+SUMMARY:Late Call
+END:VEVENT
+END:VCALENDAR
+ICS),
+    ]);
+
+    $this->travelTo(Date::parse('2026-05-08 12:00:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state(['url' => 'https://example.com/columns-calendar.ics']))
+        ->create();
+    $user = User::factory()->memberOf($team)->create();
+
+    $events = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'day')
+        ->get('dayTimedEvents');
+
+    expect(collect($events)->mapWithKeys(fn (array $event): array => [
+        $event['title'] => [$event['timeline_left'], $event['timeline_width']],
+    ])->all())->toEqual([
+        'Long Meeting' => [0, 50],
+        'Early Call' => [50, 50],
+        'Late Call' => [50, 50],
+    ]);
+});
+
+$fourDayTrip = <<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:lake-trip
+DTSTAMP:20260501T120000Z
+DTSTART;VALUE=DATE:20260512
+DTEND;VALUE=DATE:20260516
+SUMMARY:Lake Trip
+END:VEVENT
+BEGIN:VEVENT
+UID:overnight
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260508T200000
+DTEND;TZID=America/Chicago:20260509T020000
+SUMMARY:Sleepover
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+test('week and month calendars show an event on every day it spans', function (string $format, string $days) use ($fourDayTrip) {
+    Http::fake(['https://example.com/trip-calendar.ics' => Http::response($fourDayTrip)]);
+
+    $this->travelTo(Date::parse('2026-05-13 12:00:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state(['url' => 'https://example.com/trip-calendar.ics']))
+        ->create(['week_start' => 0]);
+    $user = User::factory()->memberOf($team)->create();
+
+    $grid = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', $format)
+        ->get($days);
+
+    $daysWith = fn (string $title): array => collect($grid)
+        ->filter(fn (array $day): bool => collect($day['events'])->contains('title', $title))
+        ->map(fn (array $day): string => $day['date']->toDateString())
+        ->values()
+        ->all();
+
+    expect($daysWith('Lake Trip'))->toBe(['2026-05-12', '2026-05-13', '2026-05-14', '2026-05-15']);
+
+    if ($format === 'month') {
+        expect($daysWith('Sleepover'))->toBe(['2026-05-08', '2026-05-09']);
+    }
+})->with([
+    'week' => ['week', 'weekDays'],
+    'month' => ['month', 'monthDays'],
+]);
+
+test('week calendar shows an event that started the week before', function () use ($fourDayTrip) {
+    Http::fake(['https://example.com/trip-calendar.ics' => Http::response($fourDayTrip)]);
+
+    $this->travelTo(Date::parse('2026-05-10 12:00:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state(['url' => 'https://example.com/trip-calendar.ics']))
+        ->create(['week_start' => 6]);
+    $user = User::factory()->memberOf($team)->create();
+
+    $days = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'week')
+        ->get('weekDays');
+
+    expect(collect($days)->first()['date']->toDateString())->toBe('2026-05-09')
+        ->and(collect($days)->first()['events'])->toHaveCount(1)
+        ->and(collect($days)->first()['events'][0]['title'])->toBe('Sleepover');
+});
+
+test('events that cross midnight say which part falls on each day', function () {
+    Http::fake([
+        'https://example.com/overnight-calendar.ics' => Http::response(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:sleepover
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260508T200000
+DTEND;TZID=America/Chicago:20260509T020000
+SUMMARY:Sleepover
+END:VEVENT
+BEGIN:VEVENT
+UID:road-trip
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260505T170000
+DTEND;TZID=America/Chicago:20260507T100000
+SUMMARY:Road Trip
+END:VEVENT
+BEGIN:VEVENT
+UID:fair
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260503T090000
+DTEND;TZID=America/Chicago:20260504T090000
+SUMMARY:Fair
+END:VEVENT
+BEGIN:VEVENT
+UID:party
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260504T170000
+DTEND;TZID=America/Chicago:20260505T230000
+SUMMARY:Party
+END:VEVENT
+BEGIN:VEVENT
+UID:late-show
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260506T220000
+DTEND;TZID=America/Chicago:20260507T000000
+SUMMARY:Late Show
+END:VEVENT
+END:VCALENDAR
+ICS),
+    ]);
+
+    $this->travelTo(Date::parse('2026-05-06 12:00:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state(['url' => 'https://example.com/overnight-calendar.ics']))
+        ->create(['week_start' => 0]);
+    $user = User::factory()->memberOf($team)->create();
+
+    $component = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'week');
+
+    $labels = collect($component->get('weekDays'))
+        ->flatMap(fn (array $day): array => collect($day['events'])
+            ->map(fn (array $event): string => $day['date']->format('D') . ' ' . $event['title'] . ': ' . $component->instance()->eventTimeRange($event, $day['date']))
+            ->all())
+        ->all();
+
+    expect($labels)->toBe([
+        'Sun Fair: From 9:00 AM',
+        'Mon Fair: Until 9:00 AM',
+        'Mon Party: From 5:00 PM',
+        'Tue Party: Until 11:00 PM',
+        'Tue Road Trip: From 5:00 PM',
+        'Wed Road Trip: All day',
+        'Wed Late Show: 10:00 PM - 12:00 AM',
+        'Thu Road Trip: Until 10:00 AM',
+        'Fri Sleepover: 8:00 PM - 2:00 AM',
+        'Sat Sleepover: Until 2:00 AM',
+    ]);
+
+    $component->assertSee('From 5:00 PM')->assertSee('Until 2:00 AM');
+});
+
 test('can go to the next and previous weeks', function () {
     $this->travelTo(Date::parse('2026-05-08'));
 
