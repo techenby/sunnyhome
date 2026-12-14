@@ -1,0 +1,99 @@
+<div
+    wire:ignore
+    x-data="{ day: null, events: {} }"
+    x-on:kiosk-calendar-day.window="
+        const index = JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex);
+        if (! index.days[$event.detail]) return;
+        events = index.events;
+        day = index.days[$event.detail];
+        $flux.modal('calendar-day').show();
+    "
+>
+    <flux:modal name="calendar-day" flyout variant="floating" position="left" :closable="false" class="flex w-full max-w-xl flex-col !p-0">
+        <template x-if="day">
+            <div data-day-sheet class="flex min-h-0 flex-1 flex-col">
+                <div
+                    class="flex shrink-0 items-start justify-between gap-4 px-7 py-6"
+                    x-bind:class="day.today ? 'bg-blue-100 dark:bg-blue-900' : 'bg-zinc-50 dark:bg-zinc-900'"
+                >
+                    <div>
+                        <div class="text-sm font-medium uppercase text-zinc-500 dark:text-zinc-300" x-text="day.weekday"></div>
+                        <div class="text-3xl font-semibold text-zinc-900 dark:text-zinc-100" x-text="day.title"></div>
+                        <div class="mt-1 text-zinc-600 dark:text-zinc-300" x-text="day.count"></div>
+                    </div>
+
+                    <flux:modal.close>
+                        <button
+                            type="button"
+                            class="flex size-14 shrink-0 items-center justify-center rounded-xl border border-zinc-900/10 text-zinc-600 active:bg-zinc-900/5 dark:border-white/15 dark:text-zinc-200 dark:active:bg-white/10"
+                            aria-label="{{ __('Close') }}"
+                        >
+                            <flux:icon.x-mark class="size-7" />
+                        </button>
+                    </flux:modal.close>
+                </div>
+
+                <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+                    <template x-for="group in day.groups" x-bind:key="group.label">
+                        <div>
+                            <div
+                                x-show="group.label"
+                                x-text="group.label"
+                                class="px-1 pb-2 pt-4 text-sm font-medium uppercase text-zinc-500 dark:text-zinc-400"
+                            ></div>
+
+                            <div class="flex flex-col gap-3">
+                                <template x-for="row in group.rows" x-bind:key="row.key">
+                                    <div
+                                        role="button"
+                                        tabindex="0"
+                                        x-bind:data-event-key="row.key"
+                                        x-bind:data-event-style="events[row.key].look"
+                                        x-bind:class="events[row.key].class"
+                                        x-bind:style="events[row.key].style"
+                                        class="flex min-h-16 cursor-pointer select-none items-center gap-4 rounded-lg px-4 py-3 active:opacity-75"
+                                    >
+                                        <div class="w-24 shrink-0 text-sm font-medium leading-snug">
+                                            <div x-text="row.time"></div>
+                                            <div class="text-(--event-muted)" x-show="row.until" x-text="row.until"></div>
+                                        </div>
+
+                                        <div class="min-w-0 flex-1">
+                                            <div class="truncate text-lg font-semibold" x-text="events[row.key].title"></div>
+                                            <div class="flex items-center gap-1 truncate text-sm text-(--event-muted)" x-show="events[row.key].location">
+                                                <flux:icon.map-pin variant="micro" class="shrink-0" />
+                                                <span class="truncate" x-text="events[row.key].location"></span>
+                                            </div>
+                                        </div>
+
+                                        <flux:icon.chevron-right class="size-5 shrink-0 text-(--event-muted)" />
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="flex shrink-0 items-center justify-between gap-4 border-t border-zinc-200 px-7 py-5 dark:border-zinc-700">
+                    <div class="flex min-w-0 items-center gap-2 text-zinc-600 dark:text-zinc-300">
+                        <template x-if="day.calendar">
+                            <div class="flex min-w-0 items-center gap-2">
+                                <span class="size-2.5 shrink-0 rounded-full" x-bind:style="`background: ${day.calendar.color}`"></span>
+                                <span class="truncate" x-text="day.calendar.name"></span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <flux:button
+                        variant="primary"
+                        icon:trailing="arrow-right"
+                        class="h-14 px-6 text-lg"
+                        x-on:click="$flux.modal('calendar-day').close(); $wire.openDay(day.date)"
+                    >
+                        {{ __('Open in Day view') }}
+                    </flux:button>
+                </div>
+            </div>
+        </template>
+    </flux:modal>
+</div>

@@ -20,13 +20,17 @@
 
                 <div class="grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach ($this->dayAllDayEvents as $event)
-                        <x-kiosk.calendar.event :$event :date="$this->day['date']" />
+                        <x-kiosk.calendar.event-summary :$event :date="$this->day['date']" />
                     @endforeach
                 </div>
             </div>
         @endif
 
-        <div class="min-h-0 flex-1 overflow-y-auto">
+        <div
+            wire:key="calendar-day-scroll-{{ $this->day['date']->toDateString() }}"
+            class="min-h-0 flex-1 overflow-y-auto"
+            x-init="$nextTick(() => $el.scrollTop = $el.scrollHeight * {{ $this->dayScrollMinutes }} / 1440)"
+        >
             <div class="relative grid min-h-[120rem] grid-cols-[4rem_1fr]">
                 @foreach (range(0, 23) as $hour)
                     <div
@@ -42,24 +46,75 @@
                     ></div>
                 @endforeach
 
+                @if ($this->dayNowMinutes !== null)
+                    <div
+                        data-now-line
+                        class="pointer-events-none absolute inset-x-0 z-10 flex -translate-y-1/2 items-center"
+                        style="top: {{ $this->dayNowMinutes / 14.4 }}%"
+                        x-data="{
+                            timezone: @js($this->team->timezone),
+                            date: @js($this->day['date']->toDateString()),
+                            minutes: {{ $this->dayNowMinutes }},
+                            rolledOverTo: null,
+                            timer: null,
+                            init() {
+                                this.timer = setInterval(() => this.tick(), 15000);
+                            },
+                            destroy() {
+                                clearInterval(this.timer);
+                            },
+                            tick() {
+                                const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+                                    timeZone: this.timezone,
+                                    year: 'numeric',
+                                    month: '2-digit',
+                                    day: '2-digit',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    hourCycle: 'h23',
+                                }).formatToParts(new Date()).map((part) => [part.type, part.value]));
+                                const today = `${parts.year}-${parts.month}-${parts.day}`;
+
+                                if (today > this.date) {
+                                    if (this.rolledOverTo !== today) {
+                                        this.rolledOverTo = today;
+                                        this.$wire.current();
+                                    }
+
+                                    return;
+                                }
+
+                                this.minutes = Number(parts.hour) * 60 + Number(parts.minute);
+                            },
+                            get label() {
+                                const hour = Math.floor(this.minutes / 60);
+                                const minute = String(this.minutes % 60).padStart(2, '0');
+
+                                return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
+                            },
+                        }"
+                        x-bind:style="`top: ${minutes / 14.4}%`"
+                    >
+                        <div class="flex w-16 shrink-0 justify-end pe-1">
+                            <span class="whitespace-nowrap rounded-md bg-accent px-1 py-0.5 text-[0.6875rem] font-semibold leading-none text-accent-foreground" x-text="label">
+                                {{ now($this->team->timezone)->format('g:i A') }}
+                            </span>
+                        </div>
+                        <div class="-ms-1 size-2.5 shrink-0 rounded-full bg-accent"></div>
+                        <div class="h-0.5 flex-1 bg-accent"></div>
+                    </div>
+                @endif
+
                 <div class="pointer-events-none absolute inset-y-0 left-16 right-3">
                     @foreach ($this->dayTimedEvents as $event)
-                        <x-kiosk.calendar.event-surface
+                        <x-kiosk.calendar.event-summary
                             :$event
+                            :date="$this->day['date']"
+                            truncate
                             wire:key="calendar-timed-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
-                            class="pointer-events-auto absolute overflow-hidden rounded-md p-2 text-sm"
+                            class="pointer-events-auto absolute overflow-hidden"
                             style="top: {{ $event['timeline_top'] }}%; height: {{ $event['timeline_height'] }}%; left: {{ $event['timeline_left'] }}%; width: calc({{ $event['timeline_width'] }}% - 0.25rem); min-height: 2.5rem"
-                        >
-                            <div class="mb-1 flex items-center gap-1.5 text-xs font-medium text-(--event-muted)">
-                                {{ $this->eventTimeRange($event, $this->day['date']) }}
-                            </div>
-
-                            <div class="truncate font-medium leading-snug">{{ $event['title'] }}</div>
-
-                            @if ($event['location'])
-                                <div class="mt-1 truncate text-xs text-(--event-muted)">{{ $event['location'] }}</div>
-                            @endif
-                        </x-kiosk.calendar.event-surface>
+                        />
                     @endforeach
                 </div>
             </div>

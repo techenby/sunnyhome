@@ -32,21 +32,27 @@
 
                     <div class="flex min-h-0 flex-col gap-1 overflow-hidden">
                         @foreach (array_slice($day['events'], 0, 2) as $event)
-                            <x-kiosk.calendar.event-surface
+                            <x-kiosk.calendar.event-block
                                 :$event
                                 compact
+                                tappable
                                 wire:key="calendar-month-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
                                 class="truncate rounded-sm px-1.5 py-1 text-xs leading-tight"
                             >
                                 <span class="font-medium">{{ $this->eventTimeRange($event, $day['date']) }}</span>
                                 {{ $event['title'] }}
-                            </x-kiosk.calendar.event-surface>
+                            </x-kiosk.calendar.event-block>
                         @endforeach
 
                         @if (count($day['events']) > 2)
-                            <div class="px-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                                {{ __('+:count events', ['count' => count($day['events']) - 2]) }}
-                            </div>
+                            <button
+                                type="button"
+                                data-day="{{ $day['date']->toDateString() }}"
+                                class="inline-flex w-fit items-center gap-0.5 rounded-full bg-zinc-200/70 px-2 py-0.5 text-xs font-medium text-zinc-700 active:bg-zinc-300 dark:bg-white/10 dark:text-zinc-200 dark:active:bg-white/20"
+                            >
+                                {{ __('+:count more', ['count' => count($day['events']) - 2]) }}
+                                <flux:icon.chevron-right variant="micro" class="size-3.5" />
+                            </button>
                         @endif
                     </div>
                 </div>

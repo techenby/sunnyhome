@@ -1,4 +1,25 @@
-<div class="flex h-full flex-col overflow-hidden" x-on:kiosk-refresh.window="$wire.$refresh()">
+<div
+    class="flex h-full flex-col overflow-hidden"
+    x-on:kiosk-refresh.window="$wire.$refresh()"
+    x-data="{
+        tap(event) {
+            const target = event.target.closest('[data-event-key], [data-day]');
+
+            if (! target) return;
+
+            event.preventDefault();
+
+            target.dataset.day
+                ? this.$dispatch('kiosk-calendar-day', target.dataset.day)
+                : this.$dispatch('kiosk-calendar-event', target.dataset.eventKey);
+        },
+    }"
+    x-on:click="tap($event)"
+    x-on:keydown.enter="tap($event)"
+    x-on:keydown.space="tap($event)"
+>
+    <div hidden data-calendar-index="{{ json_encode($this->calendarIndex) }}"></div>
+
     <div class="flex shrink-0 flex-col gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-700 sm:flex-row sm:items-center sm:justify-between">
         <x-ui.clock :timezone="$this->team->timezone"/>
 
@@ -50,4 +71,7 @@
     @else
         <x-dynamic-component :component="'kiosk.calendar.' . $format" />
     @endif
+
+    <x-kiosk.calendar.day-sheet />
+    <x-kiosk.calendar.event-details />
 </div>

@@ -4,7 +4,7 @@ use App\Enums\CalendarColor;
 use App\Enums\CalendarEventStyle;
 
 test('an unanswered invite is outlined instead of filled', function () {
-    $this->blade('<x-kiosk.calendar.event-surface :event="$event" :event-style="$eventStyle">Party</x-kiosk.calendar.event-surface>', [
+    $this->blade('<x-kiosk.calendar.event-block :event="$event" :event-style="$eventStyle">Party</x-kiosk.calendar.event-block>', [
         'event' => ['feed_color' => CalendarColor::Red, 'response_status' => 'NEEDS-ACTION'],
         'eventStyle' => CalendarEventStyle::Filled,
     ])
@@ -14,7 +14,7 @@ test('an unanswered invite is outlined instead of filled', function () {
 });
 
 test('an unanswered invite keeps a dashed stripe', function (CalendarEventStyle $eventStyle) {
-    $this->blade('<x-kiosk.calendar.event-surface :event="$event" :event-style="$eventStyle">Party</x-kiosk.calendar.event-surface>', [
+    $this->blade('<x-kiosk.calendar.event-block :event="$event" :event-style="$eventStyle">Party</x-kiosk.calendar.event-block>', [
         'event' => ['feed_color' => CalendarColor::Red, 'response_status' => 'NEEDS-ACTION'],
         'eventStyle' => $eventStyle,
     ])
@@ -23,7 +23,7 @@ test('an unanswered invite keeps a dashed stripe', function (CalendarEventStyle 
 })->with([CalendarEventStyle::Stripe, CalendarEventStyle::Tinted]);
 
 test('a declined event is struck through in every style', function (CalendarEventStyle $eventStyle) {
-    $this->blade('<x-kiosk.calendar.event-surface :event="$event" :event-style="$eventStyle">Party</x-kiosk.calendar.event-surface>', [
+    $this->blade('<x-kiosk.calendar.event-block :event="$event" :event-style="$eventStyle">Party</x-kiosk.calendar.event-block>', [
         'event' => ['feed_color' => CalendarColor::Red, 'response_status' => 'DECLINED'],
         'eventStyle' => $eventStyle,
     ])

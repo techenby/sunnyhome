@@ -222,3 +222,66 @@ test('deleting a feed forgets its cached events', function () {
 
     expect(Cache::has(FetchCalendarEvents::cacheKey($feed)))->toBeFalse();
 });
+
+test('it reads the notes and link of an event', function () {
+    $ics = <<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:dentist@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T150000Z
+DTEND:20260505T160000Z
+SUMMARY:Dentist
+DESCRIPTION:<p>Bring the insurance card.<br>Ask about the sealant &amp; floss.</p>
+URL:https://example.com/appointments/4821
+END:VEVENT
+BEGIN:VEVENT
+UID:scrub@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T170000Z
+DTEND:20260505T180000Z
+SUMMARY:Scrub the deck
+URL:javascript:alert(1)
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    $events = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
+
+    expect($events[0])
+        ->description->toBe("Bring the insurance card.\nAsk about the sealant & floss.")
+        ->url->toBe('https://example.com/appointments/4821')
+        ->and($events[1])
+        ->description->toBeNull()
+        ->url->toBeNull();
+});
+
+test('it reads events cached before notes and links were kept', function () {
+    config(['cache.default' => 'database']);
+
+    $feed = CalendarFeed::factory()
+        ->withIcs(file_get_contents(base_path('tests/Fixtures/ics/events.ics')))
+        ->create();
+    $from = CarbonImmutable::parse('2026-05-05', 'America/Chicago');
+
+    Cache::put(FetchCalendarEvents::cacheKey($feed), [
+        'ics_fetched_at' => $feed->ics_fetched_at->getTimestamp(),
+        'ranges' => [$from->toIso8601String() . '/2' => [[
+            'title' => 'Crew Meeting',
+            'location' => 'The Galley',
+            'starts_at' => '2026-05-05T15:00:00+00:00',
+            'ends_at' => '2026-05-05T16:00:00+00:00',
+            'all_day' => false,
+            'response_status' => null,
+        ]]],
+    ]);
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, $from)->first())
+        ->title->toBe('Crew Meeting')
+        ->description->toBeNull()
+        ->url->toBeNull();
+});
