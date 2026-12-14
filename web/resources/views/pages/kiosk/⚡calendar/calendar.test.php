@@ -200,7 +200,10 @@ ICS),
         ->assertSee('10:00 AM - 1:00 PM')
         ->assertSee('5:00 - 7:00 PM')
         ->assertSee('top: 37.5%', false)
-        ->assertSee('height: 6.25%', false);
+        ->assertSee('height: 6.25%', false)
+        ->assertSeeHtml('wire:key="calendar-timed-event-')
+        ->assertSeeHtml('rounded-md p-2 text-sm pointer-events-auto absolute overflow-hidden')
+        ->assertSeeHtml('<div class="font-medium leading-snug truncate">Morning Standup</div>');
 });
 
 test('day calendar puts overlapping events side by side', function () {

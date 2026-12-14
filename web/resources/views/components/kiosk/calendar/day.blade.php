@@ -20,7 +20,7 @@
 
                 <div class="grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach ($this->dayAllDayEvents as $event)
-                        <x-kiosk.calendar.event :$event :date="$this->day['date']" />
+                        <x-kiosk.calendar.event-summary :$event :date="$this->day['date']" />
                     @endforeach
                 </div>
             </div>
@@ -107,23 +107,14 @@
 
                 <div class="pointer-events-none absolute inset-y-0 left-16 right-3">
                     @foreach ($this->dayTimedEvents as $event)
-                        <x-kiosk.calendar.event-block
+                        <x-kiosk.calendar.event-summary
                             :$event
-                            tappable
+                            :date="$this->day['date']"
+                            truncate
                             wire:key="calendar-timed-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
-                            class="pointer-events-auto absolute overflow-hidden rounded-md p-2 text-sm"
+                            class="pointer-events-auto absolute overflow-hidden"
                             style="top: {{ $event['timeline_top'] }}%; height: {{ $event['timeline_height'] }}%; left: {{ $event['timeline_left'] }}%; width: calc({{ $event['timeline_width'] }}% - 0.25rem); min-height: 2.5rem"
-                        >
-                            <div class="mb-1 flex items-center gap-1.5 text-xs font-medium text-(--event-muted)">
-                                {{ $this->eventTimeRange($event, $this->day['date']) }}
-                            </div>
-
-                            <div class="truncate font-medium leading-snug">{{ $event['title'] }}</div>
-
-                            @if ($event['location'])
-                                <div class="mt-1 truncate text-xs text-(--event-muted)">{{ $event['location'] }}</div>
-                            @endif
-                        </x-kiosk.calendar.event-block>
+                        />
                     @endforeach
                 </div>
             </div>
