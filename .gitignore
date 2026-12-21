@@ -3,3 +3,4 @@
 .codex/
 .amp/portals/*
 solo.yml
+__pycache__/
