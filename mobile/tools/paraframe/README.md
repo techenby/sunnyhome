@@ -15,7 +15,7 @@ When `origin/main` has moved since the last run, `refresh.py run`:
    - It builds the app onto a dedicated simulator, pointed at that server, and signs in as Nami.
    - It captures each affected frame. The steps to reach each one are in `manifest.json`: menu taps, searches, the empty team, alerts (always cancelled).
 3. **Updates the frames.** It hands those frames, their new screenshots and the code diff to agents (Claude Code or Codex) with `brief.md`. The agents update the frames in place.
-4. **Reports.** It posts a Trello card listing:
+4. **Reports.** It adds an OpenBoard task listing:
    - what changed
    - what couldn't be captured
    - anything new in the code that may need a frame of its own: routes, menus, alerts, sheets, empty states
@@ -30,11 +30,8 @@ When `origin/main` has moved since the last run, `refresh.py run`:
   - the seeded account to sign in with
   - `lookups`: the seeded records the manifest's placeholders stand for (`{thing}` is the item named "Log Pose"…)
   - `labels`: the seeded names it taps (`{home_team}`, `{feed_name}`…)
-  - the Trello board, list and labels
+  - `openboard`: the project, lane and labels for the report, such as `{"project": "SH", "lane": "Andy Review", "labels": ["mobile", "chore"]}`. Set `command` too if OpenBoard is not in `/Applications`
   - the agent command: `claude` (with `--model` and `--allowedTools`) or `codex exec`
-- **Trello credentials in the keychain:**
-  - `security add-generic-password -s sunny-paraframe-trello -a key -w <api key>`
-  - `security add-generic-password -s sunny-paraframe-trello -a token -w <token>`
 - **`refresh.py baseline <sha>`:** the commit the board currently matches.
 - **`refresh.py install`:** a launchd job that runs every hour. Pass `--interval <seconds>` to change that.
 

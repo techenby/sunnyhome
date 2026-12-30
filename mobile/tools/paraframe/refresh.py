@@ -11,7 +11,6 @@ import subprocess
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -19,6 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 HOME = Path.home() / 'Library' / 'Application Support' / 'SunnyParaframe'
 PARAFRAME = 'http://127.0.0.1:35890'
+OPENBOARD = '/Applications/OpenBoard.app/Contents/Helpers/openboard'
 SUFFIXES = (', as built', ', from code', ', from branch code')
 
 STYLE_PATTERNS = [
@@ -515,33 +515,29 @@ def run_agents(config, batches, diff_file):
         return list(pool.map(lambda item: run(*item), enumerate(batches, 1)))
 
 
-def keychain(account):
-    result = subprocess.run(['security', 'find-generic-password', '-s', 'sunny-paraframe-trello', '-a', account, '-w'],
-                            capture_output=True, text=True)
-    return result.stdout.strip() if result.returncode == 0 else None
-
-
-def trello(method, path, **params):
-    params.update(key=keychain('key'), token=keychain('token'))
-    data = urllib.parse.urlencode(params).encode() if method == 'POST' else None
-    url = f'https://api.trello.com/1{path}' + ('' if data else '?' + urllib.parse.urlencode(params))
-    with urllib.request.urlopen(urllib.request.Request(url, data=data, method=method), timeout=20) as response:
-        return json.load(response)
-
-
 def report(config, title, body):
-    (RUN_DIR / 'report.md').write_text(f'# {title}\n\n{body}\n')
-    if not (keychain('key') and keychain('token')):
-        notify(f'{title}. No Trello key in the keychain; report saved to {RUN_DIR / "report.md"}')
+    path = RUN_DIR / 'report.md'
+    path.write_text(f'# {title}\n\n{body}\n')
+    settings = config.get('openboard')
+    if not settings:
+        notify(f'{title}. No OpenBoard settings in config.json; report saved to {path}')
         return None
-    settings = config['trello']
-    lists = trello('GET', f'/boards/{settings["board"]}/lists')
-    labels = trello('GET', f'/boards/{settings["board"]}/labels')
-    list_id = next(l['id'] for l in lists if l['name'] == settings['list'])
-    label_ids = [l['id'] for l in labels if l['name'] in settings['labels']]
-    card = trello('POST', '/cards', idList=list_id, name=title, desc=body[:16000], idLabels=','.join(label_ids), pos='top')
-    notify(f'{title}: {card["shortUrl"]}')
-    return card['shortUrl']
+    command = [settings.get('command', OPENBOARD), 'add', settings['project'], title, '--notes', body, '--status', settings['lane'], '--top']
+    for label in settings.get('labels', []):
+        command += ['--label', label]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=30, env={**os.environ, 'OPENBOARD_ACTOR': 'paraframe-refresh'})
+    except (OSError, subprocess.TimeoutExpired) as error:
+        problem = str(error)
+    else:
+        problem = ((result.stderr or result.stdout).strip() or f'exit {result.returncode}') if result.returncode else None
+    if problem:
+        log(f'Could not add the OpenBoard task: {problem[:300]}')
+        notify(f'{title}. Could not add the OpenBoard task; report saved to {path}')
+        return None
+    task = json.loads(result.stdout)['id']
+    notify(f'{title}: {task}')
+    return task
 
 
 def board_link(config, refs, frames):
@@ -684,8 +680,8 @@ def command_run(args):
     if hints:
         lines += ['', '**New in the code, maybe needing a frame:**'] + [f'- {h}' for h in hints[:40]]
     body = '\n'.join(lines)
-    url = None if args.no_report else report(config, f'Paraframe refresh: main {short}', body)
-    log(f'Report: {url or RUN_DIR / "report.md"}')
+    task = None if args.no_report else report(config, f'Paraframe refresh: main {short}', body)
+    log(f'Report: {task or RUN_DIR / "report.md"}')
 
     if not failures and not (args.since or args.no_agents or args.no_report or args.manifest):
         state['last_sha'] = head
