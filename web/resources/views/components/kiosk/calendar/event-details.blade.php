@@ -28,8 +28,12 @@
             if (event.url) this.$wire.linkQrCode(event.url).then((svg) => { if (this.event?.url === event.url) this.qr = svg });
         },
         close() {
-            this.key = null;
             this.$flux.modal('calendar-event').close();
+        },
+        reset() {
+            this.key = null;
+            this.event = null;
+            this.qr = '';
         },
         reconcile() {
             if (this.key === null) return;
@@ -42,6 +46,7 @@
     x-on:kiosk-calendar-event.window="open($event.detail)"
     x-on:kiosk-calendar-refreshed.window="reconcile()"
     x-on:kiosk-screensaver-shown.window="close()"
+    x-on:close.capture="if ($event.target.matches('dialog')) reset()"
 >
     <flux:modal name="calendar-event" :closable="false" variant="bare" class="inset-0 m-0 h-dvh max-h-none w-dvw max-w-none p-0">
         <div class="flex size-full items-center justify-center p-6" x-on:click.self="close()">

@@ -282,3 +282,30 @@ test('open details close when their event is gone after a refresh', function () 
         ->assertScript($openDialogs, 0)
         ->assertNoJavaScriptErrors();
 });
+
+test('closing a dialog with its button forgets what it showed', function () {
+    $page = visit(route('kiosk.calendar', ['format' => 'month'], absolute: false))
+        ->resize(1920, 1080)
+        ->waitForText('School drop-off')
+        ->click('[data-day]')
+        ->waitForText('Open in Day view')
+        ->click('Chopper dentist')
+        ->waitForText('Bring the insurance card.')
+        ->waitForEvent('networkidle')
+        ->click('[data-event-details] [aria-label="Close"]')
+        ->assertMissing('[data-event-details]')
+        ->assertScript("(() => { const data = Alpine.\$data(document.querySelector('[data-modal=\"calendar-event\"]')); return data.key === null && data.event === null && data.qr === ''; })()")
+        ->click('[data-day-sheet] [aria-label="Close"]')
+        ->assertMissing('[data-day-sheet]')
+        ->assertScript("Alpine.\$data(document.querySelector('[data-modal=\"calendar-day\"]')).day", null);
+
+    $this->travel(1)->minutes();
+    $this->feed->fresh()->storeIcs(str_replace('https://example.com/appointments/4821', 'https://example.com/appointments/9999', $this->feed->fresh()->storedIcs()));
+
+    $page->script("window.dispatchEvent(new CustomEvent('kiosk-refresh'))");
+
+    $page->waitForEvent('networkidle')
+        ->assertScript("document.querySelectorAll('dialog[open]').length", 0)
+        ->assertScript("Alpine.\$data(document.querySelector('[data-modal=\"calendar-event\"]')).qr", '')
+        ->assertNoJavaScriptErrors();
+});

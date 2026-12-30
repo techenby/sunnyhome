@@ -16,8 +16,11 @@
             this.$flux.modal('calendar-day').show();
         },
         close() {
-            this.day = null;
             this.$flux.modal('calendar-day').close();
+        },
+        reset() {
+            this.day = null;
+            this.events = {};
         },
         reconcile() {
             if (this.day === null) return;
@@ -33,6 +36,7 @@
     x-on:kiosk-calendar-day.window="open($event.detail)"
     x-on:kiosk-calendar-refreshed.window="reconcile()"
     x-on:kiosk-screensaver-shown.window="close()"
+    x-on:close.capture="if ($event.target.matches('dialog')) reset()"
 >
     <flux:modal name="calendar-day" :closable="false" variant="bare" class="inset-0 m-0 h-dvh max-h-none w-dvw max-w-none p-0">
         <div class="flex size-full p-2" x-on:click.self="close()">
