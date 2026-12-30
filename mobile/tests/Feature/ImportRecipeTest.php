@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Integrations\Sunny\Requests\ImportRecipeRequest;
+use App\Http\Integrations\Sunny\Requests\PreviewRecipeImportRequest;
 use App\Models\PendingWrite;
 use App\Models\Recipe;
-use App\NativeComponents\EditRecipe;
+use App\NativeComponents\CreateRecipe;
 use Native\Mobile\AsyncTask;
 use Native\Mobile\Testing\Native;
 use Saloon\Exceptions\Request\FatalRequestException;
@@ -16,12 +16,10 @@ const PANCAKES_URL = 'https://www.seriouseats.com/buttermilk-pancakes';
 function importedRecipe(array $overrides = []): array
 {
     return [
-        'id' => 77, 'team_id' => 1, 'parent_id' => null, 'name' => 'Buttermilk Pancakes', 'source' => PANCAKES_URL,
+        'name' => 'Buttermilk Pancakes', 'source' => PANCAKES_URL, 'tags' => ['Breakfast'],
         'servings' => '4', 'prep_time' => '10 min', 'cook_time' => '15 min', 'total_time' => '25 min',
-        'description' => 'Tall, fluffy and tangy.', 'ingredients' => [['type' => 'item', 'text' => '2 cups flour']],
-        'instructions' => [['type' => 'item', 'text' => 'Whisk the flour.']], 'notes' => null, 'nutrition' => null,
-        'tags' => ['breakfast'], 'photo_url' => null, 'thumb_url' => null,
-        'created_at' => now()->toIso8601String(), 'updated_at' => now()->toIso8601String(),
+        'description' => 'Tall, fluffy and tangy.', 'ingredients' => "2 cups flour\n1 egg",
+        'instructions' => 'Whisk the flour.', 'nutrition' => null,
         ...$overrides,
     ];
 }
@@ -44,36 +42,94 @@ it('offers to import once a link is in Source', function (): void {
         ->input('recipe-source', PANCAKES_URL)
         ->assertSee('seriouseats.com')
         ->assertSee('/buttermilk-pancakes')
-        ->assertSee('This page can be read to fill in the name, photo, ingredients, steps and times for you.')
+        ->assertSee('This page can be read to fill in the name, ingredients, steps and times for you.')
         ->assertSee('Import this recipe')
         ->assertAccessible();
 });
 
-it('imports the recipe and opens it to check over', function (): void {
-    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['data' => importedRecipe()], 201)]);
+it('fills in the form from the page and saves nothing until they create it', function (): void {
+    $recipes = Recipe::count();
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make(['data' => importedRecipe()])]);
+
+    $screen = Native::visit('/recipes/create')
+        ->input('recipe-source', PANCAKES_URL)
+        ->tap('recipe-import')
+        ->assertNoNavigation()
+        ->assertScreen(CreateRecipe::class)
+        ->assertSet('name', 'Buttermilk Pancakes')
+        ->assertSet('prepTime', '10 min')
+        ->assertSet('tags', ['Breakfast'])
+        ->assertSet('ingredients', "2 cups flour\n1 egg")
+        ->assertSee('Create recipe')
+        ->assertSee('Imported')
+        ->assertSee('This was filled in from the page. Look it over, then tap Create recipe to save it.')
+        ->assertAccessible();
+
+    Saloon::assertSent(fn (PreviewRecipeImportRequest $request): bool => $request->resolveEndpoint() === '/teams/family/recipes/import/preview'
+        && $request->body()->all() === ['url' => PANCAKES_URL]);
+    expect(Recipe::count())->toBe($recipes)
+        ->and(PendingWrite::count())->toBe(0);
+
+    $screen->tap('recipe-import-dismiss')
+        ->assertDontSee('This was filled in from the page.')
+        ->assertDontSee('Import this recipe')
+        ->tap('create-recipe-submit');
+
+    expect(Recipe::count())->toBe($recipes + 1)
+        ->and(Recipe::firstWhere('name', 'Buttermilk Pancakes'))
+        ->source->toBe(PANCAKES_URL)
+        ->prep_time->toBe('10 min')
+        ->ingredients->toHaveCount(2)
+        ->and(PendingWrite::count())->toBe(1);
+});
+
+it('keeps what they already typed when importing', function (): void {
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make(['data' => importedRecipe()])]);
+
+    Native::visit('/recipes/create')
+        ->set('name', 'Sunday pancakes')
+        ->set('notes', 'Double it.')
+        ->input('recipe-source', PANCAKES_URL)
+        ->tap('recipe-import')
+        ->assertSet('name', 'Sunday pancakes')
+        ->assertSet('notes', 'Double it.')
+        ->assertSet('servings', '4');
+});
+
+it('swaps one import for another without mixing them', function (): void {
+    Saloon::fake([PreviewRecipeImportRequest::class => fn (PendingRequest $request): MockResponse => MockResponse::make(['data' => $request->body()->all()['url'] === PANCAKES_URL
+        ? importedRecipe()
+        : importedRecipe(['name' => 'Waffles', 'source' => 'https://www.seriouseats.com/waffles', 'description' => null, 'tags' => []])])]);
 
     Native::visit('/recipes/create')
         ->input('recipe-source', PANCAKES_URL)
         ->tap('recipe-import')
-        ->assertReplacedWith('/recipes/77/edit')
-        ->follow()
-        ->assertScreen(EditRecipe::class)
-        ->assertSet('name', 'Buttermilk Pancakes')
-        ->assertSet('prepTime', '10 min')
-        ->assertSee('Imported and saved')
-        ->assertSee('This was filled in from the page. Have a look over it and fix anything that didn’t come across right.')
-        ->tap('recipe-import-dismiss')
-        ->assertDontSee('Imported and saved');
-
-    Saloon::assertSent(fn (ImportRecipeRequest $request): bool => $request->resolveEndpoint() === '/teams/family/recipes/import'
-        && $request->body()->all()['url'] === PANCAKES_URL);
-    expect(Recipe::find(77))->name->toBe('Buttermilk Pancakes')
-        ->and(PendingWrite::count())->toBe(0);
+        ->set('servings', '8')
+        ->input('recipe-source', 'https://www.seriouseats.com/waffles')
+        ->tap('recipe-import')
+        ->assertSet('name', 'Waffles')
+        ->assertSet('description', '')
+        ->assertSet('tags', [])
+        ->assertSet('servings', '8');
 });
+
+it('uses the page’s own address as the source', function (mixed $source, string $expected): void {
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make(['data' => importedRecipe(['source' => $source])])]);
+
+    Native::visit('/recipes/create')
+        ->input('recipe-source', PANCAKES_URL.'?fbclid=abc')
+        ->tap('recipe-import')
+        ->assertSet('source', $expected)
+        ->assertSee('Imported');
+})->with([
+    'an address' => [PANCAKES_URL, PANCAKES_URL],
+    'something else' => ['/buttermilk-pancakes', PANCAKES_URL.'?fbclid=abc'],
+    'nothing' => [null, PANCAKES_URL.'?fbclid=abc'],
+]);
 
 it('reads the page in the background while showing progress', function (): void {
     $async = AsyncTask::fake();
-    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['data' => importedRecipe()], 201)]);
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make(['data' => importedRecipe()])]);
 
     Native::visit('/recipes/create')
         ->input('recipe-source', PANCAKES_URL)
@@ -100,7 +156,7 @@ it('leaves out the progress bar on iOS, where it only draws a second spinner', f
 });
 
 it('explains when SunnyHome couldn’t open the page at all', function (): void {
-    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['message' => 'SunnyHome couldn’t open that page.', 'errors' => ['url' => ['SunnyHome couldn’t open that page.']]], 424)]);
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make(['message' => 'SunnyHome couldn’t open that page.', 'errors' => ['url' => ['SunnyHome couldn’t open that page.']]], 424)]);
 
     Native::visit('/recipes/create')
         ->input('recipe-source', PANCAKES_URL)
@@ -115,7 +171,7 @@ it('explains when SunnyHome couldn’t open the page at all', function (): void 
 
 it('explains when SunnyHome finds no recipe at the link', function (string $url, string $message): void {
     $recipes = Recipe::count();
-    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['message' => 'No recipe', 'errors' => ['url' => ['SunnyHome couldn’t find a recipe at that address.']]], 422)]);
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make(['message' => 'No recipe', 'errors' => ['url' => ['SunnyHome couldn’t find a recipe at that address.']]], 422)]);
 
     Native::visit('/recipes/create')
         ->input('recipe-source', $url)
@@ -135,7 +191,7 @@ it('explains when SunnyHome finds no recipe at the link', function (string $url,
 ]);
 
 it('lets them fill the recipe in by hand instead', function (): void {
-    Saloon::fake([ImportRecipeRequest::class => MockResponse::make(['errors' => ['url' => ['No recipe']]], 422)]);
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make(['errors' => ['url' => ['No recipe']]], 422)]);
 
     Native::visit('/recipes/create')
         ->input('recipe-source', 'https://joythebaker.com')
@@ -167,7 +223,7 @@ it('says it can’t import offline without contacting SunnyHome', function (): v
 });
 
 it('treats a dropped connection as offline', function (): void {
-    Saloon::fake([ImportRecipeRequest::class => connectionLost()]);
+    Saloon::fake([PreviewRecipeImportRequest::class => connectionLost()]);
 
     Native::visit('/recipes/create')
         ->input('recipe-source', PANCAKES_URL)
@@ -176,12 +232,10 @@ it('treats a dropped connection as offline', function (): void {
         ->assertSet('importing', false);
 });
 
-it('retries with the same client uuid so SunnyHome never saves it twice', function (): void {
-    $uuids = [];
-    Saloon::fake([ImportRecipeRequest::class => function (PendingRequest $request) use (&$uuids): MockResponse {
-        $uuids[] = $request->body()->all()['client_uuid'];
-
-        return count($uuids) === 1 ? connectionLost() : MockResponse::make(['data' => importedRecipe()], 201);
+it('imports on a retry after the connection comes back', function (): void {
+    $attempts = 0;
+    Saloon::fake([PreviewRecipeImportRequest::class => function () use (&$attempts): MockResponse {
+        return ++$attempts === 1 ? connectionLost() : MockResponse::make(['data' => importedRecipe()]);
     }]);
 
     Native::visit('/recipes/create')
@@ -189,12 +243,8 @@ it('retries with the same client uuid so SunnyHome never saves it twice', functi
         ->tap('recipe-import')
         ->assertSee('You’re offline')
         ->tap('recipe-import-retry')
-        ->assertReplacedWith('/recipes/77/edit');
-
-    expect($uuids)->toHaveCount(2)
-        ->and($uuids[0])->toBeString()->not->toBeEmpty()
-        ->and($uuids[1])->toBe($uuids[0])
-        ->and(Recipe::query()->whereKey(77)->count())->toBe(1);
+        ->assertDontSee('You’re offline')
+        ->assertSet('name', 'Buttermilk Pancakes');
 });
 
 it('ignores another tap while an import is running', function (): void {
@@ -209,20 +259,19 @@ it('ignores another tap while an import is running', function (): void {
     Saloon::assertNothingSent();
 });
 
-it('uses a new client uuid for a different link', function (): void {
+it('clears the last problem when the link changes', function (): void {
     Native::fakeBridge()->respondTo('Network.Status', ['connected' => false]);
 
-    $screen = Native::visit('/recipes/create')->input('recipe-source', PANCAKES_URL)->tap('recipe-import');
-    $first = $screen->get('importUuid');
-
-    $screen->input('recipe-source', 'https://www.seriouseats.com/waffles')->tap('recipe-import');
-
-    expect($screen->get('importUuid'))->not->toBe($first);
-    $screen->input('recipe-source', PANCAKES_URL)->assertDontSee('You’re offline');
+    Native::visit('/recipes/create')
+        ->input('recipe-source', PANCAKES_URL)
+        ->tap('recipe-import')
+        ->assertSee('You’re offline')
+        ->input('recipe-source', 'https://www.seriouseats.com/waffles')
+        ->assertDontSee('You’re offline');
 });
 
 it('explains other failures and offers a retry', function (int $status, string $message): void {
-    Saloon::fake([ImportRecipeRequest::class => MockResponse::make([], $status)]);
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make([], $status)]);
 
     Native::visit('/recipes/create')
         ->input('recipe-source', PANCAKES_URL)
@@ -238,8 +287,7 @@ it('explains other failures and offers a retry', function (int $status, string $
 it('only offers import on a new recipe', function (): void {
     Native::visit('/recipes/1/edit')
         ->assertSet('source', 'https://www.allrecipes.com/recipe/buttermilk-pancakes/')
-        ->assertDontSee('Import this recipe')
-        ->assertDontSee('Imported and saved');
+        ->assertDontSee('Import this recipe');
 });
 
 it('asks them to sign in before importing', function (): void {

@@ -15,8 +15,6 @@ class EditRecipe extends Component
 
     protected bool $hidesTabBar = true;
 
-    public bool $justImported = false;
-
     public bool $justRemixed = false;
 
     public function mount(): void
@@ -25,8 +23,6 @@ class EditRecipe extends Component
             $this->fillFromRecipe($this->recipe);
             $this->justRemixed = (bool) $this->data('remixed', false);
         }
-
-        $this->justImported = (bool) $this->data('imported', false);
     }
 
     /**
@@ -36,22 +32,6 @@ class EditRecipe extends Component
     public function recipe(): ?array
     {
         return Recipes::find((int) $this->param('id'));
-    }
-
-    /**
-     * @return array{url: string, host: string, path: string, initial: string, state: string, message: string}|null
-     */
-    #[Computed]
-    public function importCard(): ?array
-    {
-        $link = $this->justImported ? $this->sourceLink() : null;
-
-        return $link === null ? null : [...$link, 'state' => 'imported', 'message' => ''];
-    }
-
-    public function dismissImported(): void
-    {
-        $this->justImported = false;
     }
 
     /**

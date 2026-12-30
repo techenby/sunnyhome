@@ -28,15 +28,7 @@ class RecipeImportController extends Controller
             return RecipeResource::make($existing)->response();
         }
 
-        try {
-            $data = $import->handle($request->validated('url'));
-        } catch (RecipePageUnavailable $exception) {
-            throw ValidationException::withMessages(['url' => $exception->getMessage()])->status(424);
-        } catch (Throwable) {
-            throw ValidationException::withMessages(['url' => 'No recipe data found on this page.']);
-        }
-
-        throw_if(blank($data['name'] ?? null), ValidationException::withMessages(['url' => 'No recipe name found on this page.']));
+        $data = $this->read($request, $import);
 
         $recipe = ClientUuid::firstOrCreate(
             $team->recipes()->withTrashed(),
@@ -47,5 +39,26 @@ class RecipeImportController extends Controller
         return RecipeResource::make($recipe)
             ->response()
             ->setStatusCode($recipe->wasRecentlyCreated ? 201 : 200);
+    }
+
+    public function preview(ImportRecipeRequest $request, Team $team, ImportRecipeFromUrl $import): JsonResponse
+    {
+        return response()->json(['data' => $this->read($request, $import)]);
+    }
+
+    /** @return array<string, mixed> */
+    private function read(ImportRecipeRequest $request, ImportRecipeFromUrl $import): array
+    {
+        try {
+            $data = $import->handle($request->validated('url'));
+        } catch (RecipePageUnavailable $exception) {
+            throw ValidationException::withMessages(['url' => $exception->getMessage()])->status(424);
+        } catch (Throwable) {
+            throw ValidationException::withMessages(['url' => 'No recipe data found on this page.']);
+        }
+
+        throw_if(blank($data['name'] ?? null), ValidationException::withMessages(['url' => 'No recipe name found on this page.']));
+
+        return $data;
     }
 }

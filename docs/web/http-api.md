@@ -216,6 +216,7 @@ user belongs to.
 | `GET` | `/api/teams/{team}/recipes` | List the team's recipes. |
 | `POST` | `/api/teams/{team}/recipes` | Create a recipe. |
 | `POST` | `/api/teams/{team}/recipes/import` | Create a recipe from a web page. |
+| `POST` | `/api/teams/{team}/recipes/import/preview` | Read a recipe from a web page without saving it. |
 | `GET` | `/api/teams/{team}/recipes/{recipe}` | Read a recipe. |
 | `PATCH` | `/api/teams/{team}/recipes/{recipe}` | Update a recipe. |
 | `DELETE` | `/api/teams/{team}/recipes/{recipe}` | Delete a recipe. |
@@ -404,6 +405,14 @@ has no recipe, it returns `422` on `url`. If SunnyHome can't open the page at
 all (the site returns an error, blocks the request, or doesn't answer), it
 returns `424` on `url`, so a client can tell the two apart. Imports are limited
 to 30 a minute.
+
+To fill in a form before saving, send the same `url` to
+`POST /api/teams/{team}/recipes/import/preview`. It saves nothing and returns
+`name`, `source`, `tags`, `servings`, `prep_time`, `cook_time`, `total_time`,
+`description`, `ingredients`, `instructions`, and `nutrition` with `200`.
+`ingredients` and `instructions` are text with one item per line, ready to send
+to `POST /api/teams/{team}/recipes`. It fails the same way as an import and
+counts toward the same limit.
 
 ### Copying and sharing
 

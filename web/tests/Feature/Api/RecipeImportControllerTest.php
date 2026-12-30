@@ -217,3 +217,42 @@ test('import never fetches an address inside the network', function () {
     Http::assertNothingSent();
     expect(Recipe::count())->toBe(0);
 });
+
+test('preview reads a recipe from a page without saving it', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), ['url' => 'https://example.com/apple-cider-donuts'])
+        ->assertOk()
+        ->assertJsonPath('data.name', 'Apple Cider Donuts')
+        ->assertJsonPath('data.source', 'https://example.com/apple-cider-donuts')
+        ->assertJsonPath('data.servings', '12')
+        ->assertJsonPath('data.ingredients', "1 cup apple cider\n2 cups flour")
+        ->assertJsonPath('data.instructions', 'Reduce the cider.');
+
+    expect(Recipe::withTrashed()->count())->toBe(0);
+});
+
+test('preview fails the way an import does', function (string $url, int $status, string $message) {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), ['url' => $url])
+        ->assertStatus($status)
+        ->assertJsonValidationErrors(['url' => $message]);
+})->with([
+    'no recipe' => ['https://example.com/not-a-recipe', 422, 'No recipe data found on this page.'],
+    'missing page' => ['https://example.com/missing', 424, 'Failed to fetch the URL. Please check the URL and try again.'],
+]);
+
+test('preview is only for members of the team', function () {
+    $team = User::factory()->create()->currentTeam;
+
+    $this->postJson(route('api.recipes.import.preview', $team), ['url' => 'https://example.com/apple-cider-donuts'])->assertUnauthorized();
+
+    $this->actingAs(User::factory()->create())
+        ->postJson(route('api.recipes.import.preview', $team), ['url' => 'https://example.com/apple-cider-donuts'])
+        ->assertForbidden();
+
+    Http::assertNothingSent();
+});

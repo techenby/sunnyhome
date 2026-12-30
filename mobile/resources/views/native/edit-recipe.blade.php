@@ -7,7 +7,7 @@
         'formRef' => 'edit-recipe',
         'submitLabel' => 'Save',
         'tagRows' => $this->tagRows,
-        'importCard' => $this->importCard,
+        'importCard' => null,
         'remixOf' => $this->remixOf,
     ])
 @else

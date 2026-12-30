@@ -2,10 +2,8 @@
 
 namespace App\Actions;
 
-use App\Http\Integrations\Sunny\Requests\ImportRecipeRequest;
+use App\Http\Integrations\Sunny\Requests\PreviewRecipeImportRequest;
 use App\Http\Integrations\Sunny\SunnyAuth;
-use App\Http\Integrations\Sunny\SunnyStore;
-use App\Http\Integrations\Sunny\SyncedKind;
 use Illuminate\Auth\AuthenticationException;
 use JsonException;
 use RuntimeException;
@@ -18,17 +16,16 @@ class ImportRecipe
 
     public function __construct(
         private readonly SunnyAuth $auth,
-        private readonly SunnyStore $store,
     ) {}
 
     /**
-     * @return array{status: 'imported', id: int}|array{status: 'no-recipe'|'unreachable'|'error', message: string}|array{status: 'offline'}
+     * @return array{status: 'imported', recipe: array<string, mixed>}|array{status: 'no-recipe'|'unreachable'|'error', message: string}|array{status: 'offline'}
      */
-    public function handle(int $teamId, string $teamSlug, string $url, string $clientUuid, #[\SensitiveParameter] ?string $token = null): array
+    public function handle(string $teamSlug, string $url, #[\SensitiveParameter] ?string $token = null): array
     {
         try {
             $record = $this->auth->authenticatedConnector($token)
-                ->send(new ImportRecipeRequest($teamSlug, $url, $clientUuid))
+                ->send(new PreviewRecipeImportRequest($teamSlug, $url))
                 ->json('data');
         } catch (FatalRequestException) {
             return ['status' => 'offline'];
@@ -47,12 +44,10 @@ class ImportRecipe
             return ['status' => 'error', 'message' => 'The server sent back something unexpected. Try again in a moment.'];
         }
 
-        if (! is_array($record) || ! is_int($record['id'] ?? null) || ($record['team_id'] ?? null) !== $teamId) {
+        if (! is_array($record) || ! is_string($record['name'] ?? null)) {
             return ['status' => 'error', 'message' => 'The server sent back something unexpected. Try again in a moment.'];
         }
 
-        $this->store->saveRecord(SyncedKind::Recipes, $record);
-
-        return ['status' => 'imported', 'id' => $record['id']];
+        return ['status' => 'imported', 'recipe' => $record];
     }
 }
