@@ -1,6 +1,6 @@
 # SunnyHome
 
-**PHP:** 8.4
+**PHP:** 8.5
 **Laravel:** 13
 **Node:** 22
 **Asset Compiler:** Vite

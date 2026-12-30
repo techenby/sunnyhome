@@ -1,6 +1,6 @@
 # Local Development
 
-SunnyHome is a Laravel 13 application built with PHP 8.4, Livewire 4, Flux UI 2,
+SunnyHome is a Laravel 13 application built with PHP 8.5, Livewire 4, Flux UI 2,
 Tailwind CSS 4, Vite, and Pest 4. The frontend toolchain uses Node.js 22.
 
 ## Initial setup
