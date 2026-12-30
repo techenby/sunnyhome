@@ -975,6 +975,10 @@ test('event details say when all-day and overnight events happen', function () {
         ->toMatchArray(['when' => 'All day', 'date' => 'Monday, May 18'])
         ->and($component->eventDetails($event(['starts_at' => $at('2026-05-15 22:00'), 'ends_at' => $at('2026-05-16 02:00')])))
         ->toMatchArray(['when' => 'Fri, May 15, 10:00 PM – Sat, May 16, 2:00 AM', 'date' => null])
+        ->and($component->eventDetails($event(['starts_at' => $at('2026-05-15 10:00'), 'ends_at' => $at('2026-05-15 10:00')])))
+        ->toMatchArray(['when' => '10:00 AM', 'date' => 'Friday, May 15'])
+        ->and($component->eventTimeRange($event(['starts_at' => $at('2026-05-15 10:00'), 'ends_at' => $at('2026-05-15 10:00')]), $at('2026-05-15')))
+        ->toBe('10:00 AM')
         ->and($component->eventDetails($event(['starts_at' => $at('2026-05-15 22:00')])))
         ->toMatchArray(['when' => '10:00 PM', 'date' => 'Friday, May 15', 'description' => null, 'url' => null]);
 });

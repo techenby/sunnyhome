@@ -92,6 +92,8 @@ test('tapping more in month view shows the whole day', function () {
 });
 
 test('day view marks the current time and opens near it', function () {
+    $this->travelTo(CarbonImmutable::now('America/Chicago')->setTime(10, 30));
+
     visit(route('kiosk.calendar', ['format' => 'day'], absolute: false))
         ->resize(1280, 800)
         ->assertNoJavaScriptErrors()
@@ -138,4 +140,31 @@ test('day view moves on to the new day after midnight', function () {
     $page->waitForText(now('America/Chicago')->format('F j'))
         ->assertPresent('[data-now-line]')
         ->assertNoJavaScriptErrors();
+});
+
+test('day view tries the new day again when the midnight request fails', function () {
+    $this->travelTo(now()->subDay());
+
+    $page = visit(route('kiosk.calendar', ['format' => 'day'], absolute: false))
+        ->resize(1280, 800)
+        ->waitForText(now('America/Chicago')->format('F j'))
+        ->assertPresent('[data-now-line]');
+
+    $this->travelBack();
+
+    $page->script(<<<'JS'
+        window.realFetch = window.fetch;
+        window.fetch = () => Promise.reject(new TypeError('offline'));
+        Alpine.$data(document.querySelector('[data-now-line]')).tick();
+        JS);
+
+    $page->script(<<<'JS'
+        window.fetch = window.realFetch;
+        const nowLine = Alpine.$data(document.querySelector('[data-now-line]'));
+        nowLine.rolloverTriedAt = 0;
+        nowLine.tick();
+        JS);
+
+    $page->waitForText(now('America/Chicago')->format('F j'))
+        ->assertPresent('[data-now-line]');
 });

@@ -9,6 +9,10 @@ use App\Models\CalendarFeed;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Dom\Element;
+use Dom\HTMLDocument;
+use Dom\Node;
+use Dom\Text;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Sabre\VObject\Component\VEvent;
@@ -142,31 +146,91 @@ class FetchCalendarEvents
         return mb_scrub(trim((string) $value), 'UTF-8');
     }
 
-    private function description(string $description): ?string
+    private function description(string $notes): ?string
     {
-        $tag = '/?[a-z][a-z0-9]*(\s[^<>]*)?/?>';
+        $text = $this->isHtml($notes) ? $this->htmlText($this->htmlBody($notes)) : $notes;
+        $text = trim(preg_replace("~[ \t]*\n[ \t]*~", "\n", $text));
 
-        if (preg_match("~<{$tag}~i", $description)) {
-            $description = preg_replace(['~<br\s*/?>|</p>~i', "~<(?!{$tag})~i"], ["\n", '&lt;'], $description);
-            $description = html_entity_decode(strip_tags($description));
-        }
-
-        $description = trim($description);
-
-        return $description === '' ? null : $description;
+        return $text === '' ? null : $text;
     }
 
     private function linkIn(string $notes): ?string
     {
-        preg_match_all('~(?|href\s*=\s*["\']([^"\']+)["\']|(https?://[^\s<>"\']+))~i', $notes, $matches);
+        if ($this->isHtml($notes)) {
+            $body = $this->htmlBody($notes);
 
-        foreach ($matches[1] as $link) {
-            if (($url = $this->url(html_entity_decode($link))) !== null) {
+            foreach ($body->querySelectorAll('a[href]') as $anchor) {
+                if (($url = $this->url($anchor->getAttribute('href') ?? '')) !== null) {
+                    return $url;
+                }
+            }
+
+            $notes = $this->htmlText($body);
+        }
+
+        preg_match_all('~https?://[^\s<>"\']+~i', $notes, $matches);
+
+        foreach ($matches[0] as $link) {
+            if (($url = $this->url($this->withoutTrailingPunctuation($link))) !== null) {
                 return $url;
             }
         }
 
         return null;
+    }
+
+    private function isHtml(string $notes): bool
+    {
+        return preg_match('~<!--|</?[a-z][a-z0-9:-]*(\s[^<>]*)?/?>~i', $notes) === 1;
+    }
+
+    private function htmlBody(string $notes): Element
+    {
+        $notes = preg_replace('~<(?!!--|/?[a-z][a-z0-9:-]*(?:[\s/>]|$))~i', '&lt;', $notes);
+        $document = HTMLDocument::createFromString('<!DOCTYPE html><body>' . $notes, LIBXML_NOERROR, 'UTF-8');
+
+        return $document->body ?? $document->createElement('body');
+    }
+
+    private function htmlText(Node $node): string
+    {
+        $text = '';
+
+        foreach ($node->childNodes as $child) {
+            if ($child instanceof Text) {
+                $text .= preg_replace('~\s+~', ' ', $child->data);
+            } elseif ($child instanceof Element) {
+                $name = strtolower($child->localName);
+
+                $text .= match (true) {
+                    in_array($name, ['script', 'style', 'head', 'title'], true) => '',
+                    $name === 'br' => "\n",
+                    in_array($name, ['p', 'div', 'li', 'tr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'table', 'blockquote'], true) => "\n" . $this->htmlText($child) . "\n",
+                    default => $this->htmlText($child),
+                };
+            }
+        }
+
+        return preg_replace("~\n{2,}~", "\n", $text);
+    }
+
+    private function withoutTrailingPunctuation(string $link): string
+    {
+        $pairs = [')' => '(', ']' => '[', '}' => '{'];
+
+        while ($link !== '') {
+            $last = substr($link, -1);
+
+            if (str_contains('.,;:!?\'"', $last)) {
+                $link = substr($link, 0, -1);
+            } elseif (isset($pairs[$last]) && substr_count($link, $pairs[$last]) < substr_count($link, $last)) {
+                $link = substr($link, 0, -1);
+            } else {
+                break;
+            }
+        }
+
+        return $link;
     }
 
     private function url(string $url): ?string

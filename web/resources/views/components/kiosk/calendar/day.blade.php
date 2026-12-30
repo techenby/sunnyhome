@@ -55,7 +55,7 @@
                             timezone: @js($this->team->timezone),
                             date: @js($this->day['date']->toDateString()),
                             minutes: {{ $this->dayNowMinutes }},
-                            rolledOverTo: null,
+                            rolloverTriedAt: 0,
                             timer: null,
                             init() {
                                 this.timer = setInterval(() => this.tick(), 15000);
@@ -76,8 +76,8 @@
                                 const today = `${parts.year}-${parts.month}-${parts.day}`;
 
                                 if (today > this.date) {
-                                    if (this.rolledOverTo !== today) {
-                                        this.rolledOverTo = today;
+                                    if (Date.now() - this.rolloverTriedAt >= 60000) {
+                                        this.rolloverTriedAt = Date.now();
                                         this.$wire.current();
                                     }
 

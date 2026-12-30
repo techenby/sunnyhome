@@ -330,7 +330,7 @@ new #[Layout('layouts::kiosk')] class extends Component
             return __('All day');
         }
 
-        if (! $event['ends_at'] instanceof CarbonImmutable) {
+        if (! $event['ends_at'] instanceof CarbonImmutable || $event['ends_at']->lessThanOrEqualTo($event['starts_at'])) {
             return $event['starts_at']->format('g:i A');
         }
 
@@ -418,7 +418,9 @@ new #[Layout('layouts::kiosk')] class extends Component
             return ['time' => $this->eventTimeRange($event, $date), 'until' => null];
         }
 
-        $endsToday = $event['ends_at'] instanceof CarbonImmutable && $event['ends_at']->lessThanOrEqualTo($date->startOfDay()->addDay());
+        $endsToday = $event['ends_at'] instanceof CarbonImmutable
+            && $event['ends_at']->greaterThan($event['starts_at'])
+            && $event['ends_at']->lessThanOrEqualTo($date->startOfDay()->addDay());
 
         return [
             'time' => $event['starts_at']->format('g:i A'),
@@ -448,7 +450,7 @@ new #[Layout('layouts::kiosk')] class extends Component
             ];
         }
 
-        if (! $endsAt instanceof CarbonImmutable) {
+        if (! $endsAt instanceof CarbonImmutable || $endsAt->lessThanOrEqualTo($startsAt)) {
             return ['when' => $startsAt->format('g:i A'), 'date' => $startsAt->format('l, F j')];
         }
 
