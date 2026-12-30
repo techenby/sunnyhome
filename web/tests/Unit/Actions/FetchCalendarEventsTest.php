@@ -441,3 +441,36 @@ test('it keeps a bracketed link in HTML notes', function () {
         ->description->toBe('Bring snacks. Join <https://zoom.us/j/123> now')
         ->url->toBe('https://zoom.us/j/123');
 });
+
+test('it reads notes as Google Calendar sends them', function () {
+    $feed = CalendarFeed::factory()->withIcs(file_get_contents(base_path('tests/Fixtures/ics/google-notes.ics')))->create();
+
+    $events = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
+
+    expect($events->map(fn (array $event): array => [$event['description'], $event['url']])->all())->toBe([
+        ["Meeting will primarily be in Galley 270.\nZoom information: https://example.zoom.us/j/85012300000\nPassword: SUNNY", 'https://example.zoom.us/j/85012300000'],
+        ["Galley 2nd Floor. Food and refreshments provided.\nLimited virtual participation from 4:30-5pm at: https://example.zoom.us/j/83735100000\nCome learn about our projects!\nMap Room Rebuild- Navigation Team\nGalley P&R- Kitchen Crew", 'https://example.zoom.us/j/83735100000'],
+        ["Dear crew,\nOn behalf of the Kitchen Committee we invite you to an event on the evening of Tuesday April 17th.\nSummary of event:\nInvitees: everyone on deck\nPurpose: share what is working", 'https://calendar.google.com/event?action=TEMPLATE&tmeid=ABC123&tmsrc=crew%40group.calendar.google.com'],
+        ["Details: https://www.example.edu/events/speaker-series\nJoin Zoom Meeting\nexample.zoom.us/j/89046500000 (ID: 89046500000)\nJoin by phone\n(US) +1 555-010-0140\nJoining instructions", 'https://example.zoom.us/j/89046500000'],
+        ["Site visit from the board.\nQuestions: nami@example.edu", null],
+    ]);
+});
+
+test('it reads notes as Outlook sends them', function () {
+    $feed = CalendarFeed::factory()->withIcs(file_get_contents(base_path('tests/Fixtures/ics/outlook-notes.ics')))->create();
+
+    $events = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
+
+    expect($events->map(fn (array $event): array => [$event['description'], $event['url']])->all())->toBe([
+        ["Microsoft Teams Need help? (https://aka.ms/JoinTeamsMeeting?omkt=en-US)\nJoin the meeting now (https://teams.microsoft.com/l/meetup-join/19%3ameeting_ABC123%40thread.v2/0?context=%7b%22Tid%22%3a%22abc%22%7d)\nMeeting ID: 262 533 515 116 74\nPasscode: kt62W4yJ\n\nFor organizers: Meeting options (https://teams.microsoft.com/meetingOptions/?organizerId=abc&tenantId=def)", 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ABC123%40thread.v2/0?context=%7b%22Tid%22%3a%22abc%22%7d'],
+        ["Reminder - next week - Monday April 27 @ 12pm ET\n\nPlease join Robin, recruiter at Ohara, to explore careers.\nCheck out Our Vision (https://example.com/vision) and www.example.com/careers (http://www.example.com/careers)\nQuestions: robin@example.edu", 'https://example.com/vision'],
+        [null, null],
+    ]);
+});
+
+test('every block tag also counts as a tag', function () {
+    $tags = explode('|', (new ReflectionClassConstant(FetchCalendarEvents::class, 'HTML_TAGS'))->getValue());
+
+    expect(explode('|', (new ReflectionClassConstant(FetchCalendarEvents::class, 'HTML_BLOCKS'))->getValue()))
+        ->each(fn ($block) => $block->toBeIn($tags));
+});

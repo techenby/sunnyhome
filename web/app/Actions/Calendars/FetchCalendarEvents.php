@@ -148,21 +148,35 @@ class FetchCalendarEvents
 
     private function description(string $notes): ?string
     {
-        $text = $this->isHtml($notes) ? $this->htmlText($this->htmlBody($notes)) : $notes;
-        $text = trim(preg_replace("~[ \t]*\n[ \t]*~", "\n", $text));
+        $text = $this->isHtml($notes) ? $this->htmlText($this->htmlBody($notes)) : $this->plainText($notes);
+        $text = preg_replace(['~[^\S\n]+~u', '~ ?\n ?~', '~\n{3,}~'], [' ', "\n", "\n\n"], $text);
+        $text = trim($text);
 
         return $text === '' ? null : $text;
     }
 
+    private function plainText(string $notes): string
+    {
+        return preg_replace([
+            '~^[ \t]*[_=-]{5,}[ \t]*$~m',
+            '~(\S+)<mailto:\1>~i',
+            '~(?<=\S)<((?:https?|mailto):[^\s<>]+)>~i',
+        ], [
+            '',
+            '$1',
+            ' ($1)',
+        ], str_replace("\r\n", "\n", $notes));
+    }
+
     private function linkIn(string $notes): ?string
     {
+        $links = [];
+
         if ($this->isHtml($notes)) {
             $body = $this->htmlBody($notes);
 
             foreach ($body->querySelectorAll('a[href]') as $anchor) {
-                if (($url = $this->url($anchor->getAttribute('href') ?? '')) !== null) {
-                    return $url;
-                }
+                $links[] = $anchor->getAttribute('href') ?? '';
             }
 
             $notes = $this->htmlText($body);
@@ -171,15 +185,21 @@ class FetchCalendarEvents
         preg_match_all('~https?://[^\s<>"\']+~i', $notes, $matches);
 
         foreach ($matches[0] as $link) {
-            if (($url = $this->url($this->withoutTrailingPunctuation($link))) !== null) {
-                return $url;
-            }
+            $links[] = $this->withoutTrailingPunctuation($link);
         }
 
-        return null;
+        return collect($links)
+            ->map(fn (string $link): ?string => $this->url($link))
+            ->filter()
+            ->sortBy(fn (string $url): int => match (true) {
+                (bool) preg_match('~^https?://([a-z0-9-]+\.)*(zoom\.us/[jw]/|teams\.microsoft\.com/(l/meetup-join|meet)/|teams\.live\.com/meet/|meet\.google\.com/|webex\.com/|meet\.goto\.com/|whereby\.com/)~i', $url) => 0,
+                (bool) preg_match('~^https?://(calendar\.google\.com/|www\.google\.com/calendar/|aka\.ms/|teams\.microsoft\.com/meetingOptions|applications\.zoom\.us/|support\.|help\.)~i', $url) => 2,
+                default => 1,
+            })
+            ->first();
     }
 
-    private const HTML_TAGS = 'a|abbr|address|article|aside|b|bdi|bdo|big|blockquote|body|br|caption|center|cite|code|col|colgroup|dd|del|details|dfn|div|dl|dt|em|figcaption|figure|font|footer|h[1-6]|head|header|hr|html|i|img|ins|kbd|label|link|main|mark|meta|nav|nobr|ol|p|picture|pre|q|s|samp|section|small|source|span|strike|strong|style|sub|summary|sup|table|tbody|td|tfoot|th|thead|time|title|tr|tt|u|ul|var|wbr|html-blob|script|[a-z][a-z0-9]*:[a-z][a-z0-9-]*';
+    private const HTML_TAGS = 'a|abbr|address|article|aside|b|bdi|bdo|big|blockquote|body|br|caption|center|cite|code|col|colgroup|dd|del|details|dfn|div|dl|dt|em|figcaption|figure|font|footer|h[1-6]|head|header|hr|html|i|img|ins|kbd|label|li|link|main|mark|meta|nav|nobr|ol|p|picture|pre|q|s|samp|section|small|source|span|strike|strong|style|sub|summary|sup|table|tbody|td|tfoot|th|thead|time|title|tr|tt|u|ul|var|wbr|html-blob|script|[a-z][a-z0-9]*:[a-z][a-z0-9-]*';
 
     private const HTML_BLOCKS = 'address|article|aside|blockquote|br|dd|details|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tr|ul';
 
@@ -207,13 +227,14 @@ class FetchCalendarEvents
 
         foreach ($node->childNodes as $child) {
             if ($child instanceof Text) {
-                $text .= preg_replace('~\s+~', ' ', $child->data);
+                $text .= preg_replace('~[\s\x{a0}]+~u', ' ', $child->data);
             } elseif ($child instanceof Element) {
                 $name = strtolower($child->localName);
 
                 $text .= match (true) {
                     in_array($name, ['script', 'style', 'head', 'title'], true) => '',
                     $name === 'br' => "\n",
+                    in_array($name, ['td', 'th'], true) => $this->htmlText($child) . ' ',
                     preg_match('~^(?:' . self::HTML_BLOCKS . ')$~', $name) === 1 => "\n" . $this->htmlText($child) . "\n",
                     default => $this->htmlText($child),
                 };
