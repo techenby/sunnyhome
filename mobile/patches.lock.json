@@ -1,6 +1,18 @@
 {
-    "_hash": "df37d1afc6c8373ba5e9c3c9736b7a86c8e3e254ef1b791f8959621c57c4ac91",
+    "_hash": "27ec11bca1deb76d578504954d466da372738d50bc3aabcbd603272caf3ee69b",
     "patches": {
+        "firstlightui/share-receiver": [
+            {
+                "package": "firstlightui/share-receiver",
+                "description": "iOS: find the app targets whatever order the Xcode project lists their keys in, since the Live Activities plugin sorts them and every local build after the first failed",
+                "url": "patches/firstlightui-share-receiver-ios-any-key-order.patch",
+                "sha256": "2486c1a266fd1a14581159cfe0499215a2e7aa93b580c299f2119a572e06310d",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ],
         "nativephp/mobile-camera": [
             {
                 "package": "nativephp/mobile-camera",

@@ -117,6 +117,12 @@
             "dont-discover": []
         },
         "patches": {
+            "firstlightui/share-receiver": [
+                {
+                    "description": "iOS: find the app targets whatever order the Xcode project lists their keys in, since the Live Activities plugin sorts them and every local build after the first failed",
+                    "url": "patches/firstlightui-share-receiver-ios-any-key-order.patch"
+                }
+            ],
             "nativephp/mobile-camera": [
                 {
                     "description": "iOS: hand back camera-roll HEIC photos as JPEG so Sunny can make thumbnails and every browser can show them",
