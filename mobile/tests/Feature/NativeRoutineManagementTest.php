@@ -517,7 +517,7 @@ it('moves a routine’s start date later and hides it from today until then', fu
         ->tap('edit-routine-starts-on')
         ->assertPickerValue('Starts on', '2026-09-01')
         ->pickDate('edit-routine-starts-on-calendar', $startsOn)
-        ->assertSee('It’ll show up on Today from '.$startsOn->format('F j').'.')
+        ->assertSee('It’ll show up on Today from '.$startsOn->format($startsOn->isCurrentYear() ? 'F j' : 'F j, Y').'.')
         ->tap('edit-routine-submit')
         ->assertWentBack();
 
