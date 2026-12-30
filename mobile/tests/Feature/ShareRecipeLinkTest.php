@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\File;
 use Native\Mobile\AsyncTask;
 use Native\Mobile\Testing\Native;
 use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\PendingRequest;
 use Saloon\Laravel\Facades\Saloon;
 
 const SHARED_COOKIES_URL = 'https://www.seriouseats.com/the-food-lab-best-chocolate-chip-cookie-recipe';
@@ -91,6 +92,78 @@ it('picks up a link shared while New recipe is already open', function (): void 
         ->assertReplacedWith('/recipes/78/edit');
 
     Saloon::assertSent(fn (ImportRecipeRequest $request): bool => $request->body()->all()['url'] === SHARED_COOKIES_URL);
+});
+
+it('imports into the empty New recipe screen that is already open instead of opening another', function (): void {
+    $screen = Native::visit('/recipes/create');
+
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => SHARED_COOKIES_URL]]);
+
+    $screen->emitNative('__deeplink', ['uri' => '/recipes/create'])
+        ->assertReplacedWith('/recipes/78/edit');
+
+    Saloon::assertSentCount(1);
+    expect(ShareReceiver::all())->toBe([]);
+});
+
+it('takes another share after the first link failed to import', function (): void {
+    Saloon::fake([ImportRecipeRequest::class => fn (PendingRequest $request): MockResponse => $request->body()->all()['url'] === SHARED_COOKIES_URL
+        ? MockResponse::make(['data' => sharedCookies()], 201)
+        : MockResponse::make(['message' => 'Blocked', 'errors' => ['url' => ['Blocked']]], 424)]);
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => 'https://example.com/blocked']]);
+
+    $screen = Native::visit('/recipes/create')->assertSet('importProblem', 'unreachable');
+
+    receiveShare('1765630000500-00000002', [['kind' => 'url', 'url' => SHARED_COOKIES_URL]]);
+
+    $screen->emitNative('__deeplink', ['uri' => '/recipes/create'])
+        ->assertReplacedWith('/recipes/78/edit');
+});
+
+it('keeps a recipe being written and opens the share on top of it', function (string $field, mixed $value): void {
+    $screen = Native::visit('/recipes/create')->set($field, $value);
+
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => SHARED_COOKIES_URL]]);
+
+    $screen->emitNative(ShareReceived::class, ['shareId' => '1765630000000-00000001', 'itemCount' => 1])
+        ->assertSet($field, $value);
+    Saloon::assertNothingSent();
+
+    $screen->emitNative('__deeplink', ['uri' => '/recipes/create'])
+        ->assertNavigatedTo('/recipes/create')
+        ->assertSet($field, $value);
+
+    expect(ShareReceiver::pending())->toHaveCount(1);
+})->with([
+    'name' => ['name', 'Grandma’s stew'],
+    'source' => ['source', 'Grandma'],
+    'tags' => ['tags', ['Dinner']],
+    'photo' => ['photoPath', '/tmp/stew.jpg'],
+]);
+
+it('stays on the screen when the link arrives after its share was already picked up', function (): void {
+    Native::visit('/recipes/create')
+        ->set('importing', true)
+        ->emitNative('__deeplink', ['uri' => '/recipes/create'])
+        ->assertNoNavigation()
+        ->assertSet('importing', true);
+});
+
+it('opens a second share on top while the first is still importing', function (): void {
+    $screen = Native::visit('/recipes/create')->set('importing', true);
+
+    receiveShare('1765630000500-00000002', [['kind' => 'url', 'url' => SHARED_COOKIES_URL]]);
+
+    $screen->emitNative('__deeplink', ['uri' => '/recipes/create'])
+        ->assertNavigatedTo('/recipes/create');
+
+    expect(ShareReceiver::pending())->toHaveCount(1);
+});
+
+it('still follows links to other screens from New recipe', function (): void {
+    Native::visit('/recipes/create')
+        ->emitNative('__deeplink', ['uri' => '/recipes'])
+        ->assertNavigatedTo('/recipes');
 });
 
 it('opens an empty form when nothing was shared', function (): void {

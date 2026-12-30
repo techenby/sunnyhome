@@ -12,6 +12,7 @@ use App\Models\Recipe;
 use App\Support\Offline;
 use FirstlightUI\ShareReceiver\Events\ShareReceived;
 use FirstlightUI\ShareReceiver\Facades\ShareReceiver;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Native\Mobile\AsyncTask;
@@ -49,6 +50,10 @@ class CreateRecipe extends Component
     #[On(ShareReceived::class)]
     public function importSharedLink(): void
     {
+        if ($this->importing || $this->importedId !== null || $this->hasDraft()) {
+            return;
+        }
+
         $url = null;
 
         foreach (ShareReceiver::pending() as $share) {
@@ -56,7 +61,7 @@ class CreateRecipe extends Component
             ShareReceiver::delete($share->id);
         }
 
-        if ($url === null || $this->importing || $this->importedId !== null) {
+        if ($url === null) {
             return;
         }
 
@@ -171,6 +176,29 @@ class CreateRecipe extends Component
     public function render(): View
     {
         return view('native.create-recipe');
+    }
+
+    /**
+     * @param  array<string, mixed>  $event
+     */
+    protected function dispatchNativeEvent(array $event): void
+    {
+        $opensThisScreen = ($event['event'] ?? '') === '__deeplink' && ($event['payload']['uri'] ?? null) === '/recipes/create';
+
+        if ($opensThisScreen && ($this->importing ? ShareReceiver::pending() === [] : ! $this->hasDraft())) {
+            $this->importSharedLink();
+
+            return;
+        }
+
+        parent::dispatchNativeEvent($event);
+    }
+
+    protected function hasDraft(): bool
+    {
+        return $this->photoPath !== null
+            || ! in_array(trim($this->source), ['', $this->importUrl], true)
+            || array_filter(Arr::except($this->recipePayload(), 'source')) !== [];
     }
 
     /**
