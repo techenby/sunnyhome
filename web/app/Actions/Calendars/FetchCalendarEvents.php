@@ -179,18 +179,20 @@ class FetchCalendarEvents
         return null;
     }
 
-    private const HTML_TAGS = 'a|b|i|u|s|em|strong|strike|small|sub|sup|span|font|center|code|pre|p|br|hr|div|img|ul|ol|li|table|thead|tbody|tr|td|th|h[1-6]|blockquote|html|head|body|meta|title|style|script|html-blob|o:p';
+    private const HTML_TAGS = 'a|abbr|address|article|aside|b|bdi|bdo|big|blockquote|body|br|caption|center|cite|code|col|colgroup|dd|del|details|dfn|div|dl|dt|em|figcaption|figure|font|footer|h[1-6]|head|header|hr|html|i|img|ins|kbd|label|link|main|mark|meta|nav|nobr|ol|p|picture|pre|q|s|samp|section|small|source|span|strike|strong|style|sub|summary|sup|table|tbody|td|tfoot|th|thead|time|title|tr|tt|u|ul|var|wbr|html-blob|script|[a-z][a-z0-9]*:[a-z][a-z0-9-]*';
+
+    private const HTML_BLOCKS = 'address|article|aside|blockquote|br|dd|details|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tr|ul';
 
     private function isHtml(string $notes): bool
     {
-        return preg_match('~<!--|</?(?:' . self::HTML_TAGS . ')(?=[\s/>])[^<>]*>~i', $notes) === 1;
+        return preg_match('~<!--|<!doctype|<\?xml|</?(?:' . self::HTML_TAGS . ')(?=[\s/>])[^<>]*>~i', $notes) === 1;
     }
 
     private function htmlBody(string $notes): Element
     {
-        $notes = preg_replace('~<(?!!--|/?(?:' . self::HTML_TAGS . ')(?=[\s/>]))~i', '&lt;', $notes);
+        $notes = preg_replace('~<(?!!--|!doctype|\?xml|/?(?:' . self::HTML_TAGS . ')(?=[\s/>]))~i', '&lt;', $notes);
 
-        if (! preg_match('~<(?:br|p|div|li|tr|h[1-6]|table|ul|ol|blockquote|pre)(?=[\s/>])~i', $notes)) {
+        if (! preg_match('~<(?:' . self::HTML_BLOCKS . ')(?=[\s/>])~i', $notes)) {
             $notes = str_replace(["\r\n", "\n"], '<br>', $notes);
         }
 
@@ -212,7 +214,7 @@ class FetchCalendarEvents
                 $text .= match (true) {
                     in_array($name, ['script', 'style', 'head', 'title'], true) => '',
                     $name === 'br' => "\n",
-                    in_array($name, ['p', 'div', 'li', 'tr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'table', 'blockquote'], true) => "\n" . $this->htmlText($child) . "\n",
+                    preg_match('~^(?:' . self::HTML_BLOCKS . ')$~', $name) === 1 => "\n" . $this->htmlText($child) . "\n",
                     default => $this->htmlText($child),
                 };
             }

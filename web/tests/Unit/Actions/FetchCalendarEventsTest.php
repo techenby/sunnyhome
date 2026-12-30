@@ -413,6 +413,9 @@ test('it reads rich-text notes with any tag name', function (string $notes, stri
     'a comment' => ['<!-- agenda -->Bring <i>snacks</i>', 'Bring snacks'],
     'a lone bracket' => ['Kids <10 eat free. Bring <b>snacks</b>', 'Kids <10 eat free. Bring snacks'],
     'a bracketed word' => ['Press <Enter> to <b>join</b>', 'Press <Enter> to join'],
+    'Outlook document' => ['<!DOCTYPE html><html><body><section>Agenda</section><dl><dt>Room</dt><dd>4</dd></dl></body></html>', "Agenda\nRoom\n4"],
+    'Word tags' => ['<w:Sdt><p>Bring <v:shape>snacks</v:shape></p></w:Sdt>', 'Bring snacks'],
+    'an XML prolog' => ['<?xml version="1.0"?><p>Bring snacks</p>', 'Bring snacks'],
     'line breaks and a link' => ['Agenda:\\n- intros\\n- budget\\nSee <a href="https://x.test">doc</a>', "Agenda:\n- intros\n- budget\nSee doc"],
 ]);
 

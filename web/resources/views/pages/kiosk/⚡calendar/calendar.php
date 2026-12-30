@@ -142,6 +142,12 @@ new #[Layout('layouts::kiosk')] class extends Component
                 $endsAt = $event['ends_at'] instanceof CarbonImmutable ? $event['ends_at'] : $event['starts_at']->addMinutes(30);
                 $startsAfterMidnight = $event['starts_at']->lessThan($dayStartsAt) ? 0 : $this->wallClockMinutes($event['starts_at']);
                 $endsAfterMidnight = $endsAt->greaterThan($dayEndsAt) ? 1440 : $this->wallClockMinutes($endsAt);
+
+                if ($endsAfterMidnight <= $startsAfterMidnight && $endsAt->greaterThan($event['starts_at'])) {
+                    $countFrom = $event['starts_at']->lessThan($dayStartsAt) ? $dayStartsAt : $event['starts_at'];
+                    $endsAfterMidnight = min(1440, $startsAfterMidnight + (int) round($countFrom->diffInMinutes($endsAt)));
+                }
+
                 $duration = max(15, $endsAfterMidnight - $startsAfterMidnight);
 
                 return [
@@ -382,7 +388,13 @@ new #[Layout('layouts::kiosk')] class extends Component
     /** @param array<string, mixed> $event */
     public function eventKey(array $event): string
     {
-        $identity = $event['uid'] ?? $event['title'] . "\n" . ($event['location'] ?? '');
+        $identity = $event['uid'] ?? implode("\n", [
+            $event['title'],
+            $event['location'] ?? '',
+            $event['ends_at']?->timestamp ?? '',
+            $event['description'] ?? '',
+            $event['url'] ?? '',
+        ]);
 
         return $event['feed_id'] . '-' . $event['starts_at']->timestamp . '-' . substr(md5($identity), 0, 12);
     }
