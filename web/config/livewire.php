@@ -4,6 +4,8 @@ use App\Actions\Photos\CreateThumbnail;
 
 return [
 
+    'release_token' => 'livewire-4.4.14',
+
     'temporary_file_upload' => [
         'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'),
         'rules' => ['required', 'file', 'max:' . CreateThumbnail::MAX_KILOBYTES],
