@@ -26,7 +26,7 @@
         "livewire/blaze": "^1.0",
         "livewire/flux": "^2.13.1",
         "livewire/flux-pro": "^2.13",
-        "livewire/livewire": "^4.1",
+        "livewire/livewire": "^4.4.14",
         "nunomaduro/essentials": "^1.2",
         "resend/resend-php": "^1.19",
         "sabre/vobject": "^5.0",

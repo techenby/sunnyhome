@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cd3c9cddf430d8fc5b3ddfe6350f7ee8",
+    "content-hash": "fb5311bb2725e49ac16d0bf70c81a845",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -13782,7 +13782,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-28T22:38:53+00:00"
+            "time": "2026-10-28T22:38:53+00:00",
+            "published-time": "2026-10-28T22:39:06+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
