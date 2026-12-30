@@ -32,7 +32,7 @@ SunnyHome keeps a family's recipes, lists, routines, calendars, and everything i
 
 ## Running it locally
 
-The web app is a Laravel 13 application using PHP 8.4, Livewire 4, Flux UI, and Node 22. It uses SQLite locally, so no database server is needed.
+The web app is a Laravel 13 application using PHP 8.5, Livewire 4, Flux UI, and Node 22. It uses SQLite locally, so no database server is needed.
 
 ```bash
 cd web
