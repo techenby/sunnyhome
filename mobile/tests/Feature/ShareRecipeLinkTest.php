@@ -3,6 +3,7 @@
 use App\Http\Integrations\Sunny\Requests\PreviewRecipeImportRequest;
 use FirstlightUI\ShareReceiver\Events\ShareReceived;
 use FirstlightUI\ShareReceiver\Facades\ShareReceiver;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Native\Mobile\AsyncTask;
 use Native\Mobile\Testing\Native;
@@ -170,6 +171,71 @@ it('opens a second share on top while the first is still importing', function ()
         ->assertNavigatedTo('/recipes/create');
 
     expect(ShareReceiver::pending())->toHaveCount(1);
+});
+
+it('starts an interrupted import again when they come back to it', function (): void {
+    Native::visit('/recipes/create')
+        ->set('source', SHARED_COOKIES_URL)
+        ->set('importing', true)
+        ->call('onResume')
+        ->assertSet('importing', false)
+        ->assertSet('name', 'Chocolate Chip Cookies')
+        ->assertSee('Look it over, then tap Create recipe to save it.');
+
+    Saloon::assertSentCount(1);
+});
+
+it('imports nothing on the way back when no import was running', function (): void {
+    Native::visit('/recipes/create')
+        ->set('source', SHARED_COOKIES_URL)
+        ->call('onResume')
+        ->assertSet('name', '');
+
+    Saloon::assertNothingSent();
+});
+
+it('shows what happens when a link they chose to fill in themselves is shared again', function (): void {
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make(['errors' => ['url' => ['Blocked']]], 424)]);
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => SHARED_COOKIES_URL]]);
+    $screen = Native::visit('/recipes/create')
+        ->assertSee('Couldn’t open that page')
+        ->tap('recipe-import-fill-in')
+        ->assertDontSee('Couldn’t open that page');
+
+    receiveShare('1765630000500-00000002', [['kind' => 'url', 'url' => SHARED_COOKIES_URL]]);
+
+    $screen->emitNative('__deeplink', ['uri' => '/recipes/create'])
+        ->assertSee('Couldn’t open that page');
+});
+
+it('goes back to Recipes when a share opened the app straight to New recipe', function (): void {
+    Native::visit('/recipes/create')
+        ->pressBack()
+        ->assertReplacedStackWith('/recipes');
+});
+
+it('keeps the share for after they sign in', function (): void {
+    DB::table('sunny_sync_states')->delete();
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => SHARED_COOKIES_URL]]);
+
+    Native::visit('/recipes/create')->assertReplacedStackWith('/');
+
+    Saloon::assertNothingSent();
+    expect(ShareReceiver::pending())->toHaveCount(1);
+});
+
+it('sends what they type while they are still in the field, so a share can’t replace it', function (): void {
+    $fields = collect();
+    $collect = function (array $node) use (&$collect, $fields): void {
+        if (isset($node['props']['sync_mode'])) {
+            $fields->push($node['props']['sync_mode']);
+        }
+        array_map($collect, $node['children'] ?? []);
+    };
+    $collect(Native::visit('/recipes/create')->tree());
+
+    expect($fields)->toHaveCount(11)
+        ->and($fields->unique()->values()->all())->toBe(['debounce']);
 });
 
 it('still follows links to other screens from New recipe', function (): void {

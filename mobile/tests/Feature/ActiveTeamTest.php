@@ -60,9 +60,11 @@ it('preserves selection through sync and falls back when membership disappears',
     $snapshot['teams'] = [$snapshot['teams'][0]];
     app(SunnyStore::class)->applySnapshot($snapshot);
     expect(app(SunnyTeam::class)->current()->id)->toBe(1);
+    $form = Native::visit('/recipes/create')->set('name', 'No team');
     app(SunnyStore::class)->clear();
     expect(app(SunnyTeam::class)->current())->toBeNull();
-    Native::visit('/recipes/create')->set('name', 'No team')->tap('create-recipe-submit')->assertNoNavigation();
+    $form->tap('create-recipe-submit')->assertNoNavigation();
+    Native::visit('/recipes/create')->assertReplacedStackWith('/');
 });
 
 it('falls back to the lowest team id without writing when no team is selected', function (): void {

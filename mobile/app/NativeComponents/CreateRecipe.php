@@ -5,6 +5,7 @@ namespace App\NativeComponents;
 use App\Actions\ImportRecipe;
 use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesRecipeForm;
+use App\Http\Integrations\Sunny\SunnyStore;
 use App\Http\Integrations\Sunny\SunnySyncCoordinator;
 use App\Http\Integrations\Sunny\SunnyTeam;
 use App\Http\Integrations\Sunny\SunnyTokenStore;
@@ -46,8 +47,33 @@ class CreateRecipe extends Component
 
     public function mount(): void
     {
+        if (app(SunnyStore::class)->lastSyncedAt() === null) {
+            $this->replaceStack('/');
+
+            return;
+        }
+
         $this->initializeTeam();
         $this->importSharedLink();
+    }
+
+    public function onResume(): void
+    {
+        if ($this->importing) {
+            $this->importing = false;
+            $this->importRecipe();
+        }
+    }
+
+    public function onBackPressed(): void
+    {
+        if ($this->nativeRouter?->isRootScreen()) {
+            $this->replaceStack('/recipes');
+
+            return;
+        }
+
+        $this->back();
     }
 
     #[On(ShareReceived::class)]
@@ -117,6 +143,7 @@ class CreateRecipe extends Component
         }
 
         $this->importUrl = $link['url'];
+        $this->importDismissed = false;
         $this->importProblem = '';
         $this->importMessage = '';
         $team = app(SunnyTeam::class)->current();
