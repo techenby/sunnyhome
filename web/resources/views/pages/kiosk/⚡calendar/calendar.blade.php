@@ -1,6 +1,6 @@
 <div
     class="flex h-full flex-col overflow-hidden"
-    x-on:kiosk-refresh.window="$wire.$refresh()"
+    x-on:kiosk-refresh.window="$wire.$refresh().then(() => $nextTick(() => $dispatch('kiosk-calendar-refreshed')))"
     x-data="{
         tap(event) {
             const target = event.target.closest('[data-event-key], [data-day]');

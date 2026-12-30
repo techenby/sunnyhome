@@ -1,17 +1,43 @@
 <div
     wire:ignore
-    x-data="{ day: null, events: {} }"
-    x-on:kiosk-calendar-day.window="
-        const index = JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex);
-        if (! index.days[$event.detail]) return;
-        events = index.events;
-        day = index.days[$event.detail];
-        $flux.modal('calendar-day').show();
-    "
+    x-data="{
+        day: null,
+        events: {},
+        index() {
+            return JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex);
+        },
+        open(date) {
+            const index = this.index();
+
+            if (! index.days[date]) return;
+
+            this.events = index.events;
+            this.day = index.days[date];
+            this.$flux.modal('calendar-day').show();
+        },
+        close() {
+            this.day = null;
+            this.$flux.modal('calendar-day').close();
+        },
+        reconcile() {
+            if (this.day === null) return;
+
+            const index = this.index();
+
+            if (! index.days[this.day.date]) return this.close();
+
+            this.events = index.events;
+            this.day = index.days[this.day.date];
+        },
+    }"
+    x-on:kiosk-calendar-day.window="open($event.detail)"
+    x-on:kiosk-calendar-refreshed.window="reconcile()"
+    x-on:kiosk-screensaver-shown.window="close()"
 >
-    <flux:modal name="calendar-day" flyout variant="floating" position="left" :closable="false" class="flex w-full max-w-xl flex-col !p-0">
+    <flux:modal name="calendar-day" :closable="false" variant="bare" class="inset-0 m-0 h-dvh max-h-none w-dvw max-w-none p-0">
+        <div class="flex size-full p-2" x-on:click.self="close()">
         <template x-if="day">
-            <div data-day-sheet class="flex min-h-0 flex-1 flex-col">
+            <div data-day-sheet class="flex w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white shadow-lg ring ring-black/5 dark:bg-zinc-800 dark:ring-zinc-700">
                 <div
                     class="flex shrink-0 items-start justify-between gap-4 px-7 py-6"
                     x-bind:class="day.today ? 'bg-blue-100 dark:bg-blue-900' : 'bg-zinc-50 dark:bg-zinc-900'"
@@ -95,5 +121,6 @@
                 </div>
             </div>
         </template>
+        </div>
     </flux:modal>
 </div>

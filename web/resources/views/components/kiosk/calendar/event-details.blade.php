@@ -1,20 +1,54 @@
 <div
     wire:ignore
-    x-data="{ event: null, qr: '' }"
-    x-on:kiosk-calendar-event.window="
-        event = JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex).events[$event.detail];
-        if (! event) return;
-        qr = '';
-        $flux.modal('calendar-event').show();
-        const url = event.url;
-        if (url) $wire.linkQrCode(url).then(svg => { if (event?.url === url) qr = svg });
-    "
+    x-data="{
+        key: null,
+        event: null,
+        qr: '',
+        index() {
+            return JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex);
+        },
+        open(key) {
+            const event = this.index().events[key];
+
+            if (! event) return;
+
+            this.key = key;
+            this.show(event, true);
+            this.$flux.modal('calendar-event').show();
+        },
+        show(event, fresh) {
+            const urlChanged = fresh || event.url !== this.event?.url;
+
+            this.event = event;
+
+            if (! urlChanged) return;
+
+            this.qr = '';
+
+            if (event.url) this.$wire.linkQrCode(event.url).then((svg) => { if (this.event?.url === event.url) this.qr = svg });
+        },
+        close() {
+            this.key = null;
+            this.$flux.modal('calendar-event').close();
+        },
+        reconcile() {
+            if (this.key === null) return;
+
+            const event = this.index().events[this.key];
+
+            event ? this.show(event, false) : this.close();
+        },
+    }"
+    x-on:kiosk-calendar-event.window="open($event.detail)"
+    x-on:kiosk-calendar-refreshed.window="reconcile()"
+    x-on:kiosk-screensaver-shown.window="close()"
 >
-    <flux:modal name="calendar-event" :closable="false" variant="bare" class="w-full max-w-3xl">
+    <flux:modal name="calendar-event" :closable="false" variant="bare" class="inset-0 m-0 h-dvh max-h-none w-dvw max-w-none p-0">
+        <div class="flex size-full items-center justify-center p-6" x-on:click.self="close()">
         <template x-if="event">
             <div
                 data-event-details
-                class="relative overflow-hidden rounded-2xl border-l-8 bg-white p-8 text-zinc-900 shadow-lg ring ring-black/5 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700"
+                class="relative max-h-full w-full max-w-3xl overflow-y-auto rounded-2xl border-l-8 bg-white p-8 text-zinc-900 shadow-lg ring ring-black/5 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700"
                 x-bind:style="`border-left-color: ${event.color}`"
             >
                 <flux:modal.close>
@@ -58,12 +92,13 @@
                     </div>
 
                     <div x-show="event.url" class="flex w-60 shrink-0 flex-col items-center gap-2 self-start rounded-xl border border-zinc-200 p-4 text-center dark:border-zinc-600">
-                        <div class="flex size-44 items-center justify-center rounded-lg bg-white p-2 [&_svg]:size-full" x-html="qr"></div>
+                        <div data-event-qr class="flex size-44 items-center justify-center rounded-lg bg-white p-2 [&_svg]:size-full" x-html="qr"></div>
                         <div class="text-base font-semibold">{{ __('Scan to open the link') }}</div>
                         <div class="w-full truncate text-sm text-zinc-500 dark:text-zinc-400" x-text="event.url?.replace(/^https?:\/\//, '')"></div>
                     </div>
                 </div>
             </div>
         </template>
+        </div>
     </flux:modal>
 </div>

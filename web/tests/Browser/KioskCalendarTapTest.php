@@ -3,6 +3,10 @@
 use App\Models\CalendarFeed;
 use App\Models\Team;
 use App\Models\User;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -12,9 +16,9 @@ use function Pest\Laravel\actingAs;
 beforeEach(function () {
     Storage::fake();
 
-    $team = Team::factory()->create(['timezone' => 'America/Chicago', 'screensaver_after' => 0, 'return_home_after' => 0]);
-    $user = User::factory()->memberOf($team)->create();
-    CalendarFeed::factory()->for($team)->create(['url' => 'https://example.com/family.ics', 'name' => 'Family']);
+    $this->team = Team::factory()->create(['timezone' => 'America/Chicago', 'screensaver_after' => 0, 'return_home_after' => 0]);
+    $user = User::factory()->memberOf($this->team)->create();
+    $this->feed = CalendarFeed::factory()->for($this->team)->create(['url' => 'https://example.com/family.ics', 'name' => 'Family']);
 
     $today = CarbonImmutable::now('America/Chicago')->format('Ymd');
 
@@ -54,7 +58,17 @@ ICS),
     actingAs($user);
 });
 
-test('tapping an event shows its details with a QR code for its link', function () {
+$qrPath = function (string $url): string {
+    $svg = new Writer(new ImageRenderer(new RendererStyle(240, 1), new SvgImageBackEnd))->writeString($url);
+
+    preg_match('~<path[^>]* d="([^"]+)"~', $svg, $match);
+
+    return $match[1];
+};
+
+$openDialogs = "document.querySelectorAll('dialog[open]').length";
+
+test('tapping an event shows its details with a QR code for its link', function () use ($qrPath) {
     visit(route('kiosk.calendar', ['format' => 'day'], absolute: false))
         ->resize(1280, 800)
         ->assertNoJavaScriptErrors()
@@ -66,9 +80,13 @@ test('tapping an event shows its details with a QR code for its link', function 
         ->assertSeeIn('[data-event-details]', 'Drum Kingdom Dental')
         ->assertSeeIn('[data-event-details]', 'example.com/appointments/4821')
         ->waitForEvent('networkidle')
-        ->assertScript("document.querySelector('[data-event-details] svg path, [data-event-details] svg rect') !== null")
+        ->assertScript("document.querySelector('[data-event-qr] svg path')?.getAttribute('d')", $qrPath('https://example.com/appointments/4821'))
         ->click('[data-event-details] [aria-label="Close"]')
         ->assertDontSee('Bring the insurance card.')
+        ->click('Family movie night')
+        ->waitForText('7:00 - 8:30 PM')
+        ->waitForEvent('networkidle')
+        ->assertScript("document.querySelector('[data-event-qr]').innerHTML", '')
         ->assertNoJavaScriptErrors();
 });
 
@@ -167,4 +185,100 @@ test('day view tries the new day again when the midnight request fails', functio
 
     $page->waitForText(now('America/Chicago')->format('F j'))
         ->assertPresent('[data-now-line]');
+});
+
+test('the screensaver closes the day sheet and the details on top of it', function () use ($openDialogs) {
+    $page = visit(route('kiosk.calendar', ['format' => 'month'], absolute: false))
+        ->resize(1920, 1080)
+        ->waitForText('School drop-off')
+        ->click('[data-day]')
+        ->waitForText('Open in Day view')
+        ->click('Family movie night')
+        ->waitForText('7:00 - 8:30 PM')
+        ->assertScript($openDialogs, 2);
+
+    $page->script("window.dispatchEvent(new CustomEvent('kiosk-screensaver-shown'))");
+
+    $page->assertScript($openDialogs, 0)
+        ->assertNoJavaScriptErrors();
+});
+
+test('dialogs turn with a rotated kiosk', function (int $rotation) use ($openDialogs) {
+    $this->team->update(['rotation' => $rotation]);
+
+    $hitsItself = fn (string $selector): string => <<<JS
+        (() => {
+            const target = document.querySelector('{$selector}');
+            const box = target.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+
+            return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight && target.contains(hit);
+        })()
+        JS;
+    $turnsWithBody = "[...document.querySelectorAll('dialog[open]')].every((dialog) => new DOMMatrix(getComputedStyle(dialog).transform).toString() === new DOMMatrix(getComputedStyle(document.body).transform).toString())";
+
+    $page = visit(route('kiosk.calendar', ['format' => 'month'], absolute: false))
+        ->resize(1280, 800)
+        ->waitForText('School drop-off')
+        ->click('[data-day]')
+        ->waitForText('Open in Day view')
+        ->assertScript($turnsWithBody)
+        ->assertScript($hitsItself('[data-day-sheet] [aria-label="Close"]'))
+        ->click('Family movie night')
+        ->waitForText('7:00 - 8:30 PM')
+        ->assertScript($turnsWithBody)
+        ->assertScript($hitsItself('[data-event-details]'))
+        ->assertScript($hitsItself('[data-event-details] [aria-label="Close"]'))
+        ->click('[data-event-details] [aria-label="Close"]')
+        ->assertScript($openDialogs, 1)
+        ->click('[data-day-sheet] [aria-label="Close"]')
+        ->assertScript($openDialogs, 0)
+        ->assertNoJavaScriptErrors();
+})->with([0, 90, 180, 270]);
+
+test('an open day sheet follows the calendar when it refreshes', function () use ($openDialogs) {
+    $page = visit(route('kiosk.calendar', ['format' => 'month'], absolute: false))
+        ->resize(1920, 1080)
+        ->waitForText('School drop-off')
+        ->click('[data-day]')
+        ->waitForText('Family movie night');
+
+    $this->travel(1)->minutes();
+    $this->feed->fresh()->storeIcs(str_replace('Family movie night', 'Family game night', $this->feed->fresh()->storedIcs()));
+
+    $page->script("window.dispatchEvent(new CustomEvent('kiosk-refresh'))");
+
+    $page->waitForText('Family game night')
+        ->assertDontSee('Family movie night')
+        ->click('Family game night')
+        ->waitForText('7:00 - 8:30 PM')
+        ->assertSeeIn('[data-event-details]', 'Family game night')
+        ->click('[data-event-details] [aria-label="Close"]');
+
+    $this->travel(1)->minutes();
+    $this->feed->fresh()->storeIcs(preg_replace('~BEGIN:VEVENT\s+UID:movie.*?END:VEVENT\s+~s', '', $this->feed->fresh()->storedIcs()));
+
+    $page->script("window.dispatchEvent(new CustomEvent('kiosk-refresh'))");
+
+    $page->waitForEvent('networkidle')
+        ->assertScript($openDialogs, 0)
+        ->assertDontSee('Family game night')
+        ->assertNoJavaScriptErrors();
+});
+
+test('open details close when their event is gone after a refresh', function () use ($openDialogs) {
+    $page = visit(route('kiosk.calendar', ['format' => 'day'], absolute: false))
+        ->resize(1280, 800)
+        ->waitForText('Chopper dentist')
+        ->click('Chopper dentist')
+        ->waitForText('Bring the insurance card.');
+
+    $this->travel(1)->minutes();
+    $this->feed->fresh()->storeIcs(preg_replace('~BEGIN:VEVENT\s+UID:dentist.*?END:VEVENT\s+~s', '', $this->feed->fresh()->storedIcs()));
+
+    $page->script("window.dispatchEvent(new CustomEvent('kiosk-refresh'))");
+
+    $page->waitForEvent('networkidle')
+        ->assertScript($openDialogs, 0)
+        ->assertNoJavaScriptErrors();
 });
