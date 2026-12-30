@@ -25,6 +25,7 @@ class FetchCalendarEvents
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -74,6 +75,7 @@ class FetchCalendarEvents
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -104,6 +106,7 @@ class FetchCalendarEvents
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -122,10 +125,11 @@ class FetchCalendarEvents
             'feed_id' => $feed->id,
             'feed_name' => $feed->name,
             'feed_color' => $feed->color,
-            'title' => blank((string) ($event->SUMMARY ?? '')) ? __('Untitled event') : (string) $event->SUMMARY,
-            'location' => blank((string) ($event->LOCATION ?? '')) ? null : (string) $event->LOCATION,
-            'description' => $this->description((string) ($event->DESCRIPTION ?? '')),
-            'url' => $this->url((string) ($event->URL ?? '')),
+            'uid' => blank($uid = $this->text($event->UID ?? '')) ? null : $uid,
+            'title' => blank($title = $this->text($event->SUMMARY ?? '')) ? __('Untitled event') : $title,
+            'location' => blank($location = $this->text($event->LOCATION ?? '')) ? null : $location,
+            'description' => $this->description($this->text($event->DESCRIPTION ?? '')),
+            'url' => $this->url($this->text($event->URL ?? '')),
             'starts_at' => $this->carbon($event->DTSTART->getDateTime($timezone), $timezone),
             'ends_at' => $this->endDate($event, $timezone),
             'all_day' => ! $event->DTSTART->hasTime(),
@@ -133,9 +137,18 @@ class FetchCalendarEvents
         ];
     }
 
+    private function text(mixed $value): string
+    {
+        return mb_scrub(trim((string) $value), 'UTF-8');
+    }
+
     private function description(string $description): ?string
     {
-        $description = trim(html_entity_decode(strip_tags(preg_replace('~<br\s*/?>|</p>~i', "\n", $description))));
+        if (preg_match('~</?[a-z][a-z0-9]*(\s[^<>]*)?/?>~i', $description)) {
+            $description = html_entity_decode(strip_tags(preg_replace('~<br\s*/?>|</p>~i', "\n", $description)));
+        }
+
+        $description = trim($description);
 
         return $description === '' ? null : $description;
     }
@@ -215,6 +228,7 @@ class FetchCalendarEvents
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -241,18 +255,19 @@ class FetchCalendarEvents
         ));
     }
 
-    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{title: string, location: string|null, description?: string|null, url?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
+    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{uid?: string|null, title: string, location: string|null, description?: string|null, url?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
     private function cached(CalendarFeed $feed): array
     {
         return Cache::get(self::cacheKey($feed), fn (): array => ['ics_fetched_at' => null, 'ranges' => []]);
     }
 
     /**
-     * @param  array{title: string, location: string|null, description?: string|null, url?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
+     * @param  array{uid?: string|null, title: string, location: string|null, description?: string|null, url?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
      * @return array{
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -269,6 +284,7 @@ class FetchCalendarEvents
             'feed_id' => $feed->id,
             'feed_name' => $feed->name,
             'feed_color' => $feed->color,
+            'uid' => $event['uid'] ?? null,
             'title' => $event['title'],
             'location' => $event['location'],
             'description' => $event['description'] ?? null,
@@ -285,6 +301,7 @@ class FetchCalendarEvents
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -309,6 +326,7 @@ class FetchCalendarEvents
         unset($ranges[$range]);
 
         $ranges[$range] = $events->map(fn (array $event): array => [
+            'uid' => $event['uid'],
             'title' => $event['title'],
             'location' => $event['location'],
             'description' => $event['description'],

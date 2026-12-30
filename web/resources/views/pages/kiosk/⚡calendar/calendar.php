@@ -367,7 +367,9 @@ new #[Layout('layouts::kiosk')] class extends Component
     /** @param array<string, mixed> $event */
     public function eventKey(array $event): string
     {
-        return $event['feed_id'] . '-' . $event['starts_at']->timestamp . '-' . substr(md5($event['title']), 0, 8);
+        $identity = $event['uid'] ?? $event['title'] . "\n" . ($event['location'] ?? '');
+
+        return $event['feed_id'] . '-' . $event['starts_at']->timestamp . '-' . substr(md5($identity), 0, 12);
     }
 
     /**

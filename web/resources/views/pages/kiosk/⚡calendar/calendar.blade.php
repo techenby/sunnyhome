@@ -18,7 +18,7 @@
     x-on:keydown.enter="tap($event)"
     x-on:keydown.space="tap($event)"
 >
-    <div hidden data-calendar-index="{{ json_encode($this->calendarIndex) }}"></div>
+    <div hidden data-calendar-index="{{ json_encode($this->calendarIndex, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) }}"></div>
 
     <div class="flex shrink-0 flex-col gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-700 sm:flex-row sm:items-center sm:justify-between">
         <x-ui.clock :timezone="$this->team->timezone"/>

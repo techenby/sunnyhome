@@ -285,3 +285,46 @@ test('it reads events cached before notes and links were kept', function () {
         ->description->toBeNull()
         ->url->toBeNull();
 });
+
+test('it keeps angle brackets in plain-text notes', function () {
+    $ics = <<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:practice@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T150000Z
+DTEND:20260505T160000Z
+SUMMARY:Practice
+DESCRIPTION:Under-12s team <10 players needed. Organizer <bob@example.com> & co.
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
+        ->description->toBe('Under-12s team <10 players needed. Organizer <bob@example.com> & co.');
+});
+
+test('it replaces text that is not valid UTF-8', function () {
+    $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:cafe@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Caf\xE9 lunch\r\nLOCATION:Caf\xE9 Baratie\r\nDESCRIPTION:Order the cr\xEApes\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    $event = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first();
+
+    expect(mb_check_encoding($event['title'] . $event['location'] . $event['description'], 'UTF-8'))->toBeTrue()
+        ->and($event['title'])->toBe('Caf? lunch')
+        ->and(json_encode($event, JSON_THROW_ON_ERROR))->toBeString();
+});
+
+test('it reads the uid of an event', function () {
+    $feed = CalendarFeed::factory()
+        ->withIcs(file_get_contents(base_path('tests/Fixtures/ics/events.ics')))
+        ->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->pluck('uid')->all())
+        ->toBe(['crew-meeting@example.com', 'shore-leave@example.com']);
+});

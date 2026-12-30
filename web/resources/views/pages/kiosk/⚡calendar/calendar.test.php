@@ -1072,3 +1072,57 @@ ICS),
         ->timeline_starts->toBe(9 * 60)
         ->timeline_ends->toBe(10 * 60);
 });
+
+test('events with the same title and time keep their own details', function () {
+    Http::fake([
+        'https://example.com/family.ics' => Http::response(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:practice-luffy
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260515T170000
+DTEND;TZID=America/Chicago:20260515T180000
+SUMMARY:Practice
+LOCATION:Field 1
+END:VEVENT
+BEGIN:VEVENT
+UID:practice-chopper
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260515T170000
+DTEND;TZID=America/Chicago:20260515T180000
+SUMMARY:Practice
+LOCATION:Field 2
+END:VEVENT
+BEGIN:VEVENT
+UID:dinner
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260515T190000
+DTEND;TZID=America/Chicago:20260515T200000
+SUMMARY:Dinner
+END:VEVENT
+END:VCALENDAR
+ICS),
+    ]);
+
+    $this->travelTo(Date::parse('2026-05-15 08:00:00', 'America/Chicago'));
+
+    $team = Team::factory()
+        ->has(CalendarFeed::factory()->state(['url' => 'https://example.com/family.ics']))
+        ->create();
+    $user = User::factory()->memberOf($team)->create();
+
+    $component = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'day');
+
+    expect(collect($component->get('calendarIndex')['events'])->pluck('location')->sort()->values()->all())
+        ->toBe([null, 'Field 1', 'Field 2']);
+
+    $index = $component->set('format', 'month')->get('calendarIndex');
+    $keys = collect($index['days']['2026-05-15']['groups'])->flatMap(fn (array $group): array => array_column($group['rows'], 'key'));
+
+    expect($keys)->toHaveCount(3)
+        ->and($keys->unique())->toHaveCount(3);
+});
