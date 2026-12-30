@@ -17,6 +17,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -35,9 +36,12 @@ new #[Layout('layouts::kiosk')] class extends Component
 
     public array $selectedFeeds = [];
 
+    #[Locked]
+    public string $renderedOn = '';
+
     public function mount(): void
     {
-        $this->focusedDate = CarbonImmutable::now($this->timezoneName())->toDateString();
+        $this->focusedDate = $this->renderedOn = CarbonImmutable::now($this->timezoneName())->toDateString();
 
         $view = CalendarView::tryFrom($this->chosenFormat);
 
@@ -49,6 +53,17 @@ new #[Layout('layouts::kiosk')] class extends Component
         $this->format = $view === CalendarView::Automatic ? '' : $view->value;
 
         $this->selectedFeeds = $this->feeds->pluck('id')->toArray();
+    }
+
+    public function hydrate(): void
+    {
+        $today = CarbonImmutable::now($this->timezoneName())->toDateString();
+
+        if ($this->renderedOn !== $today && $this->focusedDate === $this->renderedOn) {
+            $this->focusedDate = $today;
+        }
+
+        $this->renderedOn = $today;
     }
 
     /** @return EloquentCollection<int, CalendarFeed> */

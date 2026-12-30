@@ -412,6 +412,8 @@ test('it reads rich-text notes with any tag name', function (string $notes, stri
     'Outlook o:p' => ['<p>Bring snacks<o:p></o:p></p><p>Wear red</p>', "Bring snacks\nWear red"],
     'a comment' => ['<!-- agenda -->Bring <i>snacks</i>', 'Bring snacks'],
     'a lone bracket' => ['Kids <10 eat free. Bring <b>snacks</b>', 'Kids <10 eat free. Bring snacks'],
+    'a bracketed word' => ['Press <Enter> to <b>join</b>', 'Press <Enter> to join'],
+    'line breaks and a link' => ['Agenda:\\n- intros\\n- budget\\nSee <a href="https://x.test">doc</a>', "Agenda:\n- intros\n- budget\nSee doc"],
 ]);
 
 test('it leaves trailing punctuation off links in plain notes', function (string $notes, string $url) {
@@ -426,3 +428,13 @@ test('it leaves trailing punctuation off links in plain notes', function (string
     'end of a sentence' => ['Sign up at https://example.com/signup, then wait!', 'https://example.com/signup'],
     'brackets that belong' => ['See https://en.wikipedia.org/wiki/Foo_(bar).', 'https://en.wikipedia.org/wiki/Foo_(bar)'],
 ]);
+
+test('it keeps a bracketed link in HTML notes', function () {
+    $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:call@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Call\r\nDESCRIPTION:Bring <b>snacks</b>. Join <https://zoom.us/j/123> now\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
+        ->description->toBe('Bring snacks. Join <https://zoom.us/j/123> now')
+        ->url->toBe('https://zoom.us/j/123');
+});

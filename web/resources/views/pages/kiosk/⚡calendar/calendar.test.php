@@ -1130,3 +1130,38 @@ ICS),
     expect($keys)->toHaveCount(3)
         ->and($keys->unique())->toHaveCount(3);
 });
+
+test('a calendar showing today moves to the new day on its next refresh', function (string $format) {
+    $this->travelTo(Date::parse('2026-05-15 23:59:30', 'America/Chicago'));
+
+    $user = User::factory()->create();
+
+    $component = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', $format)
+        ->assertSet('focusedDate', '2026-05-15');
+
+    $this->travelTo(Date::parse('2026-05-16 00:00:05', 'America/Chicago'));
+
+    $component->call('$refresh')
+        ->assertSet('focusedDate', '2026-05-16')
+        ->assertSet('renderedOn', '2026-05-16');
+})->with(['day', 'week', 'month']);
+
+test('a calendar showing another day stays there after midnight', function () {
+    $this->travelTo(Date::parse('2026-05-15 23:59:30', 'America/Chicago'));
+
+    $user = User::factory()->create();
+
+    $component = Livewire::actingAs($user)
+        ->test('pages::kiosk.calendar')
+        ->set('format', 'day')
+        ->call('next')
+        ->assertSet('focusedDate', '2026-05-16');
+
+    $this->travelTo(Date::parse('2026-05-16 00:00:05', 'America/Chicago'));
+
+    $component->call('$refresh')
+        ->call('previous')
+        ->assertSet('focusedDate', '2026-05-15');
+});

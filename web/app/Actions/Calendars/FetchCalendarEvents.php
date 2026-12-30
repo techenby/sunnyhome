@@ -179,14 +179,21 @@ class FetchCalendarEvents
         return null;
     }
 
+    private const HTML_TAGS = 'a|b|i|u|s|em|strong|strike|small|sub|sup|span|font|center|code|pre|p|br|hr|div|img|ul|ol|li|table|thead|tbody|tr|td|th|h[1-6]|blockquote|html|head|body|meta|title|style|script|html-blob|o:p';
+
     private function isHtml(string $notes): bool
     {
-        return preg_match('~<!--|</?[a-z][a-z0-9:-]*(\s[^<>]*)?/?>~i', $notes) === 1;
+        return preg_match('~<!--|</?(?:' . self::HTML_TAGS . ')(?=[\s/>])[^<>]*>~i', $notes) === 1;
     }
 
     private function htmlBody(string $notes): Element
     {
-        $notes = preg_replace('~<(?!!--|/?[a-z][a-z0-9:-]*(?:[\s/>]|$))~i', '&lt;', $notes);
+        $notes = preg_replace('~<(?!!--|/?(?:' . self::HTML_TAGS . ')(?=[\s/>]))~i', '&lt;', $notes);
+
+        if (! preg_match('~<(?:br|p|div|li|tr|h[1-6]|table|ul|ol|blockquote|pre)(?=[\s/>])~i', $notes)) {
+            $notes = str_replace(["\r\n", "\n"], '<br>', $notes);
+        }
+
         $document = HTMLDocument::createFromString('<!DOCTYPE html><body>' . $notes, LIBXML_NOERROR, 'UTF-8');
 
         return $document->body ?? $document->createElement('body');
