@@ -328,3 +328,74 @@ test('it reads the uid of an event', function () {
     expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->pluck('uid')->all())
         ->toBe(['crew-meeting@example.com', 'shore-leave@example.com']);
 });
+
+test('it keeps stray angle brackets in notes that also have HTML', function () {
+    $ics = <<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:dinner@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T150000Z
+DTEND:20260505T160000Z
+SUMMARY:Dinner
+DESCRIPTION:Kids <10 eat free. Bring <b>snacks</b><br>Ask <bob@example.com>
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
+        ->description->toBe("Kids <10 eat free. Bring snacks\nAsk <bob@example.com>");
+});
+
+test('it takes the link from the notes when the event has none', function (string $description, ?string $url) {
+    $ics = <<<ICS
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:call@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T150000Z
+DTEND:20260505T160000Z
+SUMMARY:Call
+DESCRIPTION:{$description}
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
+        ->url->toBe($url);
+})->with([
+    'an HTML link' => ['<a href="javascript:void(0)">Skip</a> <a href="https://zoom.us/j/123?pwd=a&amp;b=c">Join Zoom Meeting</a>', 'https://zoom.us/j/123?pwd=a&b=c'],
+    'a plain address' => ['Join at https://meet.google.com/abc-defg-hij then wait', 'https://meet.google.com/abc-defg-hij'],
+    'no link' => ['Bring snacks', null],
+]);
+
+test('the event link wins over a link in the notes', function () {
+    $ics = <<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:call@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T150000Z
+DTEND:20260505T160000Z
+SUMMARY:Call
+DESCRIPTION:<a href="https://zoom.us/j/123">Join</a>
+URL:https://example.com/appointments/4821
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
+        ->url->toBe('https://example.com/appointments/4821');
+});

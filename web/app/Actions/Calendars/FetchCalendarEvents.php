@@ -128,8 +128,8 @@ class FetchCalendarEvents
             'uid' => blank($uid = $this->text($event->UID ?? '')) ? null : $uid,
             'title' => blank($title = $this->text($event->SUMMARY ?? '')) ? __('Untitled event') : $title,
             'location' => blank($location = $this->text($event->LOCATION ?? '')) ? null : $location,
-            'description' => $this->description($this->text($event->DESCRIPTION ?? '')),
-            'url' => $this->url($this->text($event->URL ?? '')),
+            'description' => $this->description($notes = $this->text($event->DESCRIPTION ?? '')),
+            'url' => $this->url($this->text($event->URL ?? '')) ?? $this->linkIn($notes),
             'starts_at' => $this->carbon($event->DTSTART->getDateTime($timezone), $timezone),
             'ends_at' => $this->endDate($event, $timezone),
             'all_day' => ! $event->DTSTART->hasTime(),
@@ -144,13 +144,29 @@ class FetchCalendarEvents
 
     private function description(string $description): ?string
     {
-        if (preg_match('~</?[a-z][a-z0-9]*(\s[^<>]*)?/?>~i', $description)) {
-            $description = html_entity_decode(strip_tags(preg_replace('~<br\s*/?>|</p>~i', "\n", $description)));
+        $tag = '/?[a-z][a-z0-9]*(\s[^<>]*)?/?>';
+
+        if (preg_match("~<{$tag}~i", $description)) {
+            $description = preg_replace(['~<br\s*/?>|</p>~i', "~<(?!{$tag})~i"], ["\n", '&lt;'], $description);
+            $description = html_entity_decode(strip_tags($description));
         }
 
         $description = trim($description);
 
         return $description === '' ? null : $description;
+    }
+
+    private function linkIn(string $notes): ?string
+    {
+        preg_match_all('~(?|href\s*=\s*["\']([^"\']+)["\']|(https?://[^\s<>"\']+))~i', $notes, $matches);
+
+        foreach ($matches[1] as $link) {
+            if (($url = $this->url(html_entity_decode($link))) !== null) {
+                return $url;
+            }
+        }
+
+        return null;
     }
 
     private function url(string $url): ?string
