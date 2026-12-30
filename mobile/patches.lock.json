@@ -1,5 +1,5 @@
 {
-    "_hash": "17fdf4f9395e44ffb8454320b91c32094101263469acf3ad6ec047c7902a1f3e",
+    "_hash": "df37d1afc6c8373ba5e9c3c9736b7a86c8e3e254ef1b791f8959621c57c4ac91",
     "patches": {
         "nativephp/mobile-camera": [
             {
@@ -101,6 +101,16 @@
                 "description": "iOS + PHP: let a screen replace the whole navigation stack (replaceStack) and redraw the stack root when its address changes, so logging out leaves nothing to go back to and a replace at the root is not dropped",
                 "url": "patches/nativephp-mobile-replace-whole-stack.patch",
                 "sha256": "5e40e3f3fc8bf7e4b47dcd720e843691271484b5368a544b975e14a3b56e1288",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "nativephp/mobile",
+                "description": "iOS: list each app extension's provisioning profile in the export options, so a store build with the share extension can be exported",
+                "url": "patches/nativephp-mobile-ios-export-extension-profiles.patch",
+                "sha256": "82eea052fa47842accc6d5a564d9755a66c61197ffbab00a9fb7d92f0902b662",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"

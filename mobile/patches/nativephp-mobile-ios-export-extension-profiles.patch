@@ -1,0 +1,42 @@
+--- a/src/Concerns/PackagesIos.php
++++ b/src/Concerns/PackagesIos.php
+@@ -559,6 +559,8 @@
+                 \Laravel\Prompts\error('No deterministic provisioning profile available (UUID or explicit name)');
+                 throw new \Exception('Missing deterministic provisioning profile for distribution build');
+             }
++
++            $exportOptions['provisioningProfiles'] += $this->getExtensionProvisioningProfiles($basePath.'/build/NativePHP.xcarchive');
+         }
+ 
+         $plistPath = $basePath.'/build/ExportOptions.plist';
+@@ -566,7 +568,30 @@
+ 
+         return $plistPath;
+     }
++
++    /**
++     * The profile each app extension in the archive was signed with, keyed by bundle ID.
++     *
++     * @return array<string, string>
++     */
++    protected function getExtensionProvisioningProfiles(string $archivePath): array
++    {
++        $profiles = [];
+ 
++        foreach (glob($archivePath.'/Products/Applications/*.app/PlugIns/*.appex') ?: [] as $extension) {
++            $bundleId = Process::run(['plutil', '-extract', 'CFBundleIdentifier', 'raw', $extension.'/Info.plist']);
++            $profile = Process::run(['security', 'cms', '-D', '-i', $extension.'/embedded.mobileprovision']);
++
++            if ($bundleId->successful() && $profile->successful()
++                && preg_match('/<key>UUID<\/key>\s*<string>([^<]+)<\/string>/', $profile->output(), $matches)) {
++                $profiles[trim($bundleId->output())] = $matches[1];
++                $this->components->twoColumnDetail('Extension profile', trim($bundleId->output()).' '.$matches[1]);
++            }
++        }
++
++        return $profiles;
++    }
++
+     protected function createPlistFile(string $path, array $data): void
+     {
+         $plist = new \DOMDocument('1.0', 'UTF-8');

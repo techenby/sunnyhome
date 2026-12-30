@@ -161,6 +161,10 @@
                 {
                     "description": "iOS + PHP: let a screen replace the whole navigation stack (replaceStack) and redraw the stack root when its address changes, so logging out leaves nothing to go back to and a replace at the root is not dropped",
                     "url": "patches/nativephp-mobile-replace-whole-stack.patch"
+                },
+                {
+                    "description": "iOS: list each app extension's provisioning profile in the export options, so a store build with the share extension can be exported",
+                    "url": "patches/nativephp-mobile-ios-export-extension-profiles.patch"
                 }
             ],
             "nativephp/mobile-secure-storage": [
