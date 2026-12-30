@@ -29,6 +29,7 @@
         "php": "^8.3",
         "bacon/bacon-qr-code": "^3.0",
         "cweagans/composer-patches": "^2.0",
+        "firstlightui/share-receiver": "^1.0@beta",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
         "nativephp/mobile": "^4.9",
@@ -116,6 +117,12 @@
             "dont-discover": []
         },
         "patches": {
+            "firstlightui/share-receiver": [
+                {
+                    "description": "iOS: find the app targets whatever order the Xcode project lists their keys in, since the Live Activities plugin sorts them and every local build after the first failed",
+                    "url": "patches/firstlightui-share-receiver-ios-any-key-order.patch"
+                }
+            ],
             "nativephp/mobile-camera": [
                 {
                     "description": "iOS: hand back camera-roll HEIC photos as JPEG so Sunny can make thumbnails and every browser can show them",
@@ -160,6 +167,10 @@
                 {
                     "description": "iOS + PHP: let a screen replace the whole navigation stack (replaceStack) and redraw the stack root when its address changes, so logging out leaves nothing to go back to and a replace at the root is not dropped",
                     "url": "patches/nativephp-mobile-replace-whole-stack.patch"
+                },
+                {
+                    "description": "iOS: list each app extension's provisioning profile in the export options, so a store build with the share extension can be exported",
+                    "url": "patches/nativephp-mobile-ios-export-extension-profiles.patch"
                 }
             ],
             "nativephp/mobile-secure-storage": [

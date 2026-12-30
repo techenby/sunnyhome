@@ -45,7 +45,7 @@
                 label="Name"
                 placeholder="Buttermilk Pancakes"
                 autocapitalize="words"
-                native:model.blur="name"
+                native:model.debounce.500ms="name"
             />
             <outlined-text-input
                 ref="recipe-source"
@@ -93,25 +93,25 @@
                 ref="recipe-servings"
                 label="Servings"
                 placeholder="e.g., 4 people"
-                native:model.blur="servings"
+                native:model.debounce.500ms="servings"
             />
             <outlined-text-input
                 ref="recipe-prep-time"
                 label="Prep time"
                 placeholder="e.g., 30 min"
-                native:model.blur="prepTime"
+                native:model.debounce.500ms="prepTime"
             />
             <outlined-text-input
                 ref="recipe-cook-time"
                 label="Cook time"
                 placeholder="e.g., 1 hour"
-                native:model.blur="cookTime"
+                native:model.debounce.500ms="cookTime"
             />
             <outlined-text-input
                 ref="recipe-total-time"
                 label="Total time"
                 placeholder="e.g., 1 hour 30 min"
-                native:model.blur="totalTime"
+                native:model.debounce.500ms="totalTime"
             />
         </column>
 
@@ -124,7 +124,7 @@
                 placeholder="Brief description of the recipe..."
                 multiline
                 :min-lines="3"
-                native:model.blur="description"
+                native:model.debounce.500ms="description"
             />
             <outlined-text-input
                 ref="recipe-ingredients"
@@ -132,7 +132,7 @@
                 placeholder="One ingredient per line. Start a line with # for a heading."
                 multiline
                 :min-lines="5"
-                native:model.blur="ingredients"
+                native:model.debounce.500ms="ingredients"
             />
             <outlined-text-input
                 ref="recipe-instructions"
@@ -140,7 +140,7 @@
                 placeholder="One step per line. Start a line with # for a heading."
                 multiline
                 :min-lines="5"
-                native:model.blur="instructions"
+                native:model.debounce.500ms="instructions"
             />
             <outlined-text-input
                 ref="recipe-notes"
@@ -148,7 +148,7 @@
                 placeholder="Additional notes, tips, or variations..."
                 multiline
                 :min-lines="4"
-                native:model.blur="notes"
+                native:model.debounce.500ms="notes"
             />
             <outlined-text-input
                 ref="recipe-nutrition"
@@ -156,7 +156,7 @@
                 placeholder="Nutritional information..."
                 multiline
                 :min-lines="4"
-                native:model.blur="nutrition"
+                native:model.debounce.500ms="nutrition"
             />
         </column>
 

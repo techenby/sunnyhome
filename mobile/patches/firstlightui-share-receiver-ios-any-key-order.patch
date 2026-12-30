@@ -1,0 +1,25 @@
+--- a/src/Build/IosShareExtension.php
++++ b/src/Build/IosShareExtension.php
+@@ -351,19 +351,19 @@
+     {
+         $quoted = preg_quote(str_contains($name, '-') ? '"'.$name.'"' : $name, '/');
+ 
+-        return self::match($pbxproj, '/\n\t\t([0-9A-F]{24}) \/\* '.preg_quote($name, '/').' \*\/ = \{\n\t\t\tisa = PBXNativeTarget;.*?\n\t\t\tname = '.$quoted.';/s', "the {$name} target");
++        return self::match($pbxproj, '/\n\t\t([0-9A-F]{24}) \/\* '.preg_quote($name, '/').' \*\/ = \{\n(?=(?:\t{3}[^\n]*\n)*?\t{3}isa = PBXNativeTarget;\n)(?:\t{3}[^\n]*\n)*?\t{3}name = '.$quoted.';/', "the {$name} target");
+     }
+ 
+     private static function inTarget(string $pbxproj, string $targetId, string $list, string $entry): string
+     {
+-        $pattern = '/(\n\t\t'.$targetId.' \/\*[^\n]*\*\/ = \{\n\t\t\tisa = PBXNativeTarget;.*?\n\t\t\t'.$list.' = \(\n.*?)(\t\t\t\);)/s';
++        $pattern = '/(\n\t\t'.$targetId.' \/\*[^\n]*\*\/ = \{\n(?:\t{3}[^\n]*\n)*?\t{3}'.$list.' = \(\n(?:\t{4}[^\n]*\n)*)(\t{3}\);)/';
+ 
+         return self::replaceOnce($pbxproj, $pattern, '$1'.self::escape("\t\t\t\t{$entry},\n").'$2', "the {$list} of target {$targetId}");
+     }
+ 
+     private static function intoGroup(string $pbxproj, string $groupId, string $entry): string
+     {
+-        $pattern = '/(\n\t\t'.$groupId.'(?: \/\*[^\n]*\*\/)? = \{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = \(\n)/';
++        $pattern = '/(\n\t\t'.$groupId.'(?: \/\*[^\n]*\*\/)? = \{\n(?:\t{3}[^\n]*\n)*?\t{3}children = \(\n)/';
+ 
+         return self::replaceOnce($pbxproj, $pattern, '$1'.self::escape("\t\t\t\t{$entry},\n"), "group {$groupId}");
+     }

@@ -194,9 +194,9 @@ trait ManagesRecipeForm
     /**
      * @return array{url: string, host: string, path: string, initial: string}|null
      */
-    protected function sourceLink(): ?array
+    protected function sourceLink(?string $source = null): ?array
     {
-        $url = trim($this->source);
+        $url = trim($source ?? $this->source);
 
         if (mb_strlen($url) > 500 || filter_var($url, FILTER_VALIDATE_URL) === false
             || ! in_array(mb_strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)) {

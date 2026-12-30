@@ -5,21 +5,28 @@ namespace App\NativeComponents;
 use App\Actions\ImportRecipe;
 use App\Concerns\ChecksSunnySync;
 use App\Concerns\ManagesRecipeForm;
+use App\Http\Integrations\Sunny\SunnyStore;
 use App\Http\Integrations\Sunny\SunnySyncCoordinator;
 use App\Http\Integrations\Sunny\SunnyTeam;
 use App\Http\Integrations\Sunny\SunnyTokenStore;
 use App\Models\Recipe;
 use App\Support\Offline;
+use FirstlightUI\ShareReceiver\Events\ShareReceived;
+use FirstlightUI\ShareReceiver\Facades\ShareReceiver;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Native\Mobile\AsyncTask;
 use Native\Mobile\Attributes\Computed;
+use Native\Mobile\Attributes\On;
 use RuntimeException;
 
 class CreateRecipe extends Component
 {
     use ChecksSunnySync;
     use ManagesRecipeForm;
+
+    private const IMPORTED_FIELDS = ['name', 'tags', 'servings', 'prepTime', 'cookTime', 'totalTime', 'description', 'ingredients', 'instructions', 'nutrition'];
 
     protected bool $hidesTabBar = true;
 
@@ -33,13 +40,63 @@ class CreateRecipe extends Component
 
     public ?string $importUrl = null;
 
-    public ?string $importUuid = null;
+    /** @var array<string, string|list<string>>|null */
+    public ?array $imported = null;
 
-    public ?int $importedId = null;
+    public ?string $importedUrl = null;
 
     public function mount(): void
     {
+        if (app(SunnyStore::class)->lastSyncedAt() === null) {
+            $this->replaceStack('/');
+
+            return;
+        }
+
         $this->initializeTeam();
+        $this->importSharedLink();
+    }
+
+    public function onResume(): void
+    {
+        if ($this->importing) {
+            $this->importing = false;
+            $this->importRecipe();
+        }
+    }
+
+    public function onBackPressed(): void
+    {
+        if ($this->nativeRouter?->isRootScreen()) {
+            $this->replaceStack('/recipes');
+
+            return;
+        }
+
+        $this->back();
+    }
+
+    #[On(ShareReceived::class)]
+    public function importSharedLink(): void
+    {
+        if ($this->importing || $this->hasDraft()) {
+            return;
+        }
+
+        $url = null;
+
+        foreach (ShareReceiver::pending() as $share) {
+            $url = $share->urls()[0]->url ?? $url;
+            ShareReceiver::delete($share->id);
+        }
+
+        if ($url === null) {
+            return;
+        }
+
+        $this->source = $url;
+        $this->updatedSource($url);
+        $this->importRecipe();
     }
 
     /**
@@ -54,7 +111,12 @@ class CreateRecipe extends Component
             return null;
         }
 
-        $state = $this->importing ? 'importing' : ($this->importProblem ?: 'ready');
+        $state = match (true) {
+            $this->importing => 'importing',
+            $this->importProblem !== '' => $this->importProblem,
+            $link['url'] === $this->importedUrl => 'imported',
+            default => 'ready',
+        };
 
         $message = $state === 'no-recipe'
             ? ($link['path'] === '' ? 'That looks like a home page.' : $this->importMessage).' Try the link to the recipe itself, or fill it in yourself.'
@@ -76,15 +138,12 @@ class CreateRecipe extends Component
     {
         $link = $this->sourceLink();
 
-        if ($this->importing || $this->importedId !== null || $link === null) {
+        if ($this->importing || $link === null) {
             return;
         }
 
-        if ($link['url'] !== $this->importUrl) {
-            $this->importUrl = $link['url'];
-            $this->importUuid = (string) Str::uuid();
-        }
-
+        $this->importUrl = $link['url'];
+        $this->importDismissed = false;
         $this->importProblem = '';
         $this->importMessage = '';
         $team = app(SunnyTeam::class)->current();
@@ -116,9 +175,9 @@ class CreateRecipe extends Component
         }
 
         $this->importing = true;
-        [$teamId, $teamSlug, $url, $uuid] = [$team->id, $team->slug, $link['url'], $this->importUuid];
+        [$teamSlug, $url] = [$team->slug, $link['url']];
 
-        AsyncTask::dispatch(static fn (): array => app(ImportRecipe::class)->handle($teamId, $teamSlug, $url, $uuid, $token))
+        AsyncTask::dispatch(static fn (): array => app(ImportRecipe::class)->handle($teamSlug, $url, $token))
             ->finished(fn (array $result) => $this->importFinished($result))
             ->failed(fn () => $this->importFinished(['status' => 'error', 'message' => 'The import couldn’t start. Try again.']));
     }
@@ -127,6 +186,11 @@ class CreateRecipe extends Component
     {
         $this->source = '';
         $this->updatedSource('');
+    }
+
+    public function dismissImported(): void
+    {
+        $this->importDismissed = true;
     }
 
     public function fillInMyself(): void
@@ -151,20 +215,64 @@ class CreateRecipe extends Component
     }
 
     /**
-     * @param  array{status: string, id?: int, message?: string}  $result
+     * @param  array<string, mixed>  $event
+     */
+    protected function dispatchNativeEvent(array $event): void
+    {
+        $opensThisScreen = ($event['event'] ?? '') === '__deeplink' && ($event['payload']['uri'] ?? null) === '/recipes/create';
+
+        if ($opensThisScreen && (ShareReceiver::pending() === [] || ! ($this->importing || $this->hasDraft()))) {
+            $this->importSharedLink();
+
+            return;
+        }
+
+        parent::dispatchNativeEvent($event);
+    }
+
+    protected function hasDraft(): bool
+    {
+        return $this->photoPath !== null
+            || ! in_array(trim($this->source), ['', $this->importUrl], true)
+            || array_filter(Arr::except($this->recipePayload(), 'source')) !== [];
+    }
+
+    /**
+     * @param  array{status: string, recipe?: array<string, mixed>, message?: string}  $result
      */
     protected function importFinished(array $result): void
     {
         $this->importing = false;
 
-        if ($result['status'] === 'imported' && isset($result['id'])) {
-            $this->importedId = $result['id'];
-            $this->replace('/recipes/'.$result['id'].'/edit', ['imported' => true]);
+        if ($result['status'] === 'imported') {
+            $this->fillFromImport($result['recipe'] ?? []);
 
             return;
         }
 
         $this->importProblem = $result['status'];
         $this->importMessage = $result['message'] ?? '';
+    }
+
+    /**
+     * @param  array<string, mixed>  $recipe
+     */
+    protected function fillFromImport(array $recipe): void
+    {
+        $imported = [];
+
+        foreach (self::IMPORTED_FIELDS as $field) {
+            $value = $recipe[Str::snake($field)] ?? null;
+            $imported[$field] = $field === 'tags' ? array_values(array_filter((array) $value, is_string(...))) : (is_scalar($value) ? (string) $value : '');
+
+            if (blank($this->{$field}) || $this->{$field} === ($this->imported[$field] ?? null)) {
+                $this->{$field} = $imported[$field];
+            }
+        }
+
+        $this->imported = $imported;
+        $this->importedUrl = $this->sourceLink((string) ($recipe['source'] ?? ''))['url'] ?? $this->importUrl;
+        $this->importUrl = $this->importedUrl;
+        $this->source = (string) $this->importedUrl;
     }
 }
