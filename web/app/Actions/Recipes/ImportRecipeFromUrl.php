@@ -15,7 +15,7 @@ class ImportRecipeFromUrl
     public function handle(string $url): array
     {
         try {
-            $response = resolve(PublicHttp::class)->get($url, [
+            ['response' => $response, 'url' => $pageUrl] = resolve(PublicHttp::class)->fetch($url, [
                 'User-Agent' => 'Mozilla/5.0 (compatible; RecipeImporter/1.0)',
             ]);
         } catch (ConnectionException $exception) {
@@ -28,7 +28,7 @@ class ImportRecipeFromUrl
 
         throw_unless($recipe, RuntimeException::class, 'No recipe data found on this page.');
 
-        return $this->mapToFormFields($recipe, $url);
+        return $this->mapToFormFields($recipe, $url, $pageUrl);
     }
 
     /**
@@ -79,7 +79,7 @@ class ImportRecipeFromUrl
      * @param  array<string, mixed>  $recipe
      * @return array<string, mixed>
      */
-    private function mapToFormFields(array $recipe, string $url): array
+    private function mapToFormFields(array $recipe, string $url, string $pageUrl): array
     {
         return [
             'name' => $this->limit($recipe['name'] ?? null, 255),
@@ -93,7 +93,7 @@ class ImportRecipeFromUrl
             'ingredients' => isset($recipe['recipeIngredient']) ? $this->formatIngredients($recipe['recipeIngredient']) : null,
             'instructions' => isset($recipe['recipeInstructions']) ? $this->formatInstructions($recipe['recipeInstructions']) : null,
             'nutrition' => isset($recipe['nutrition']) ? $this->formatNutrition($recipe['nutrition']) : null,
-            'image' => (new DownloadRecipePhoto)->urls($recipe['image'] ?? null, $url) ?: null,
+            'image' => (new DownloadRecipePhoto)->urls($recipe['image'] ?? null, $pageUrl) ?: null,
         ];
     }
 

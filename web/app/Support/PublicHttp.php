@@ -6,6 +6,7 @@ namespace App\Support;
 
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -27,14 +28,33 @@ class PublicHttp
      *
      * @throws ConnectionException
      */
-    public function get(string $url, array $headers = [], int $timeout = 10): Response
+    public function get(string $url, array $headers = [], int|float $timeout = 10): Response
     {
+        return $this->fetch($url, $headers, $timeout)['response'];
+    }
+
+    /**
+     * Fetch a public address, following redirects within one time limit, and say where it ended up.
+     *
+     * @param  array<string, string>  $headers
+     * @return array{response: Response, url: string}
+     *
+     * @throws ConnectionException
+     */
+    public function fetch(string $url, array $headers = [], int|float $timeout = 10): array
+    {
+        $deadline = now()->addMilliseconds((int) round($timeout * 1000));
+
         for ($redirects = 0; $redirects <= self::MAX_REDIRECTS; $redirects++) {
-            $response = $this->send($url, $headers, $timeout);
+            $remaining = now()->diffInMilliseconds($deadline) / 1000;
+
+            throw_if($remaining <= 0, ConnectionException::class, 'The address took too long to answer.');
+
+            $response = $this->send($url, $headers, $remaining);
             $location = $response->header('Location');
 
             if (! $response->redirect() || $location === '') {
-                return $response;
+                return ['response' => $this->decoded($response), 'url' => $url];
             }
 
             $url = $this->resolveRedirect($url, $location);
@@ -64,12 +84,13 @@ class PublicHttp
     }
 
     /** @param  array<string, string>  $headers */
-    private function send(string $url, array $headers, int $timeout): Response
+    private function send(string $url, array $headers, float $timeout): Response
     {
         [$host, $port] = $this->hostAndPort($url);
         $addresses = $this->publicAddresses($host);
 
         $options = [
+            'decode_content' => false,
             'progress' => function (int|float $downloadTotal, int|float $downloaded): void {
                 throw_if(max($downloadTotal, $downloaded) > self::MAX_BYTES, RuntimeException::class, 'The response is too large.');
             },
@@ -79,12 +100,39 @@ class PublicHttp
             $options['curl'] = [CURLOPT_RESOLVE => ["{$host}:{$port}:" . implode(',', $addresses)]];
         }
 
-        return Http::withHeaders($headers)
+        return Http::withHeaders(['Accept-Encoding' => 'gzip, deflate', ...$headers])
             ->withoutRedirecting()
-            ->connectTimeout(self::CONNECT_TIMEOUT)
+            ->connectTimeout(min(self::CONNECT_TIMEOUT, $timeout))
             ->timeout($timeout)
             ->withOptions($options)
             ->get($url);
+    }
+
+    /**
+     * Decompress the body ourselves, so the size limit applies to what is decoded and not only to what was sent.
+     *
+     * @throws ConnectionException
+     */
+    private function decoded(Response $response): Response
+    {
+        $encoding = strtolower(trim($response->header('Content-Encoding')));
+
+        if ($encoding === '' || $encoding === 'identity') {
+            throw_if(strlen($response->body()) > self::MAX_BYTES, ConnectionException::class, 'The response is too large.');
+
+            return $response;
+        }
+
+        throw_unless(in_array($encoding, ['gzip', 'x-gzip', 'deflate'], true), ConnectionException::class, 'The response is compressed in a way that cannot be read.');
+
+        $body = @zlib_decode($response->body(), self::MAX_BYTES + 1);
+
+        throw_if($body === false || strlen($body) > self::MAX_BYTES, ConnectionException::class, 'The response is too large or damaged.');
+
+        return new Response($response->toPsrResponse()
+            ->withBody(Utils::streamFor($body))
+            ->withoutHeader('Content-Encoding')
+            ->withoutHeader('Content-Length'));
     }
 
     /** @return array{string, int} */
