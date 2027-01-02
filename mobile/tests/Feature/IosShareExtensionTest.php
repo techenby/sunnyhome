@@ -1,6 +1,7 @@
 <?php
 
 use FirstlightUI\ShareReceiver\Build\IosShareExtension;
+use FirstlightUI\ShareReceiver\Build\ShareTargets;
 use Illuminate\Support\Facades\File;
 
 function shareExtensionProject(string $pbxproj): string
@@ -40,4 +41,13 @@ it('adds the share extension again after another plugin reorders the Xcode proje
 
 it('leaves nothing behind when the share extension is taken out of a reordered project', function (): void {
     expect(IosShareExtension::strip(movesIsaLast(shareExtensionProject($this->project))))->toBe(movesIsaLast($this->project));
+});
+
+it('has Safari read the shared page’s structured data for the extension', function (): void {
+    $plist = IosShareExtension::infoPlist(ShareTargets::fromConfig(config('share-receiver')), 'group.com.techenby.sunnyhome', 'Sunny', null);
+    $script = base_path('vendor/firstlightui/share-receiver/resources/ios/Extension/'.IosShareExtension::PAGE_SCRIPT.'.js');
+
+    expect($plist['NSExtension']['NSExtensionAttributes']['NSExtensionJavaScriptPreprocessingFile'])->toBe('ShareReceiverPage')
+        ->and($plist['NSExtension']['NSExtensionAttributes']['NSExtensionActivationRule'])->toContain('"public.url"', '"com.apple.property-list"')
+        ->and(File::get($script))->toContain('var ExtensionPreprocessingJS', 'application/ld+json');
 });

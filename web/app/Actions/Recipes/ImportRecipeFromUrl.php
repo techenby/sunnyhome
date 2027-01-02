@@ -24,7 +24,21 @@ class ImportRecipeFromUrl
 
         throw_unless($response->successful(), RecipePageUnavailable::class, 'Failed to fetch the URL. Please check the URL and try again.');
 
-        $recipe = $this->extractRecipeSchema($response->body());
+        return $this->fromStructuredData($this->extractStructuredData($response->body()), $url);
+    }
+
+    /**
+     * Map a page's application/ld+json documents to recipe fields, as if read from $url.
+     *
+     * @param  list<mixed>  $documents
+     * @return array<string, mixed>
+     */
+    public function fromStructuredData(array $documents, string $url): array
+    {
+        $recipe = collect($documents)
+            ->filter(fn ($item) => is_array($item)) // filters out null
+            ->map(fn (array $data) => $this->findRecipeInData($data))
+            ->first(fn ($recipe) => $recipe !== null);
 
         throw_unless($recipe, RuntimeException::class, 'No recipe data found on this page.');
 
@@ -43,16 +57,12 @@ class ImportRecipeFromUrl
         }
     }
 
-    /** @return array<string, mixed>|null */
-    private function extractRecipeSchema(string $html): ?array
+    /** @return list<mixed> */
+    private function extractStructuredData(string $html): array
     {
         preg_match_all('/<script[^>]*type=["\']application\/ld\+json["\'][^>]*>(.*?)<\/script>/si', $html, $matches);
 
-        return collect($matches[1])
-            ->map(fn (string $json) => json_decode(trim($json), true))
-            ->filter(fn ($item) => is_array($item)) // filters out null
-            ->map(fn (array $data) => $this->findRecipeInData($data))
-            ->first(fn ($recipe) => $recipe !== null);
+        return array_map(fn (string $json): mixed => json_decode(trim($json), true), $matches[1]);
     }
 
     /**

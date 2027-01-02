@@ -406,6 +406,14 @@ all (the site returns an error, blocks the request, or doesn't answer), it
 returns `424` on `url`, so a client can tell the two apart. Imports are limited
 to 30 a minute.
 
+Some sites refuse SunnyHome's request but show the page to a browser. A client
+that has the page open can send the page's structured data as `page_data`
+alongside `url`: a string of JSON holding one `application/ld+json` document or
+a list of them, up to 200,000 characters. SunnyHome then reads the recipe from
+that data without fetching the page, and keeps `url` as the source. If
+`page_data` has no recipe with a name, SunnyHome reads `url` as if it hadn't
+been sent.
+
 To fill in a form before saving, send the same `url` to
 `POST /api/teams/{team}/recipes/import/preview`. It saves nothing and returns
 `name`, `source`, `tags`, `servings`, `prep_time`, `cook_time`, `total_time`,

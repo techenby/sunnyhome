@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Integrations\Sunny\Requests\PreviewRecipeImportRequest;
+use App\Support\RecipePageData;
 use FirstlightUI\ShareReceiver\Events\ShareReceived;
 use FirstlightUI\ShareReceiver\Facades\ShareReceiver;
 use Illuminate\Support\Facades\DB;
@@ -252,4 +253,62 @@ it('opens an empty form when nothing was shared', function (): void {
         ->assertSee('Create recipe');
 
     $async->assertNotDispatched();
+});
+
+it('sends the recipe Safari read from the page along with the link', function (): void {
+    $recipe = ['@context' => 'https://schema.org', '@type' => 'Recipe', 'name' => 'Chocolate Chip Cookies', 'image' => ['https://www.seriouseats.com/cookies.jpg']];
+    receiveShare('1765630000000-00000001', [[
+        'kind' => 'url',
+        'url' => SHARED_COOKIES_URL,
+        'structuredData' => [
+            json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Serious Eats']),
+            'not json',
+            json_encode(['@context' => 'https://schema.org', '@graph' => [$recipe]]),
+        ],
+    ]]);
+
+    Native::visit('/recipes/create')->assertSet('name', 'Chocolate Chip Cookies');
+
+    Saloon::assertSent(function (PreviewRecipeImportRequest $request) use ($recipe): bool {
+        $body = $request->body()->all();
+
+        return $body['url'] === SHARED_COOKIES_URL
+            && json_decode($body['page_data'], true) === [['@context' => 'https://schema.org', '@graph' => [$recipe]]];
+    });
+});
+
+it('sends the link alone when the shared page had no recipe data', function (?array $structuredData): void {
+    receiveShare('1765630000000-00000001', [array_filter(['kind' => 'url', 'url' => SHARED_COOKIES_URL, 'structuredData' => $structuredData])]);
+
+    Native::visit('/recipes/create')->assertSet('name', 'Chocolate Chip Cookies');
+
+    Saloon::assertSent(fn (PreviewRecipeImportRequest $request): bool => $request->body()->all() === ['url' => SHARED_COOKIES_URL]);
+})->with([
+    'a browser that shares only the link' => [null],
+    'no recipe on the page' => [[json_encode(['@type' => 'WebSite', 'name' => 'Serious Eats'])]],
+    'too much data' => [[json_encode(['@type' => 'Recipe', 'name' => 'Cookies', 'description' => str_repeat('a', RecipePageData::MAX_LENGTH)])]],
+]);
+
+it('sends the page data again when an interrupted import starts over', function (): void {
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => SHARED_COOKIES_URL, 'structuredData' => [json_encode(['@type' => 'Recipe', 'name' => 'Chocolate Chip Cookies'])]]]);
+
+    Native::visit('/recipes/create')
+        ->assertSet('name', 'Chocolate Chip Cookies')
+        ->set('importing', true)
+        ->call('onResume')
+        ->assertSet('importing', false);
+
+    Saloon::assertSentCount(2);
+    Saloon::assertNotSent(fn (PreviewRecipeImportRequest $request): bool => ! isset($request->body()->all()['page_data']));
+});
+
+it('drops the page data once they change the link', function (): void {
+    Saloon::fake([PreviewRecipeImportRequest::class => MockResponse::make(['errors' => ['url' => ['No recipe']]], 422)]);
+    receiveShare('1765630000000-00000001', [['kind' => 'url', 'url' => SHARED_COOKIES_URL, 'structuredData' => [json_encode(['@type' => 'Recipe', 'name' => 'Chocolate Chip Cookies'])]]]);
+
+    Native::visit('/recipes/create')
+        ->input('recipe-source', 'https://example.com/another-recipe')
+        ->tap('recipe-import');
+
+    Saloon::assertSent(fn (PreviewRecipeImportRequest $request): bool => $request->body()->all() === ['url' => 'https://example.com/another-recipe']);
 });

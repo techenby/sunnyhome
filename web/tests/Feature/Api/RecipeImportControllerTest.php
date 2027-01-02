@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Requests\Api\ImportRecipeRequest;
 use App\Models\Recipe;
 use App\Models\User;
 use Illuminate\Http\Client\ConnectionException;
@@ -253,6 +254,93 @@ test('preview is only for members of the team', function () {
     $this->actingAs(User::factory()->create())
         ->postJson(route('api.recipes.import.preview', $team), ['url' => 'https://example.com/apple-cider-donuts'])
         ->assertForbidden();
+
+    Http::assertNothingSent();
+});
+
+test('import reads a recipe from page data the phone sent, without fetching the page', function (string $route) {
+    Http::fake(['allrecipes.example/*' => Http::response('Forbidden', 403)]);
+    $user = User::factory()->create();
+    $url = 'https://allrecipes.example/recipe/12345/apple-pie/';
+    $pageData = json_encode([
+        ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Allrecipes'],
+        ['@context' => 'https://schema.org', '@graph' => [[
+            '@type' => ['Recipe', 'NewsArticle'],
+            'name' => 'Apple Pie',
+            'image' => ['@type' => 'ImageObject', 'url' => 'https://allrecipes.example/apple-pie.jpg'],
+            'recipeYield' => ['8', '8 slices'],
+            'recipeIngredient' => ['6 apples', '1 pie crust'],
+            'recipeInstructions' => [['@type' => 'HowToStep', 'text' => 'Bake at 425°F.']],
+        ]]],
+    ]);
+
+    $this->actingAs($user)
+        ->postJson(route($route, $user->currentTeam), ['url' => $url, 'page_data' => $pageData])
+        ->assertSuccessful()
+        ->assertJsonPath('data.name', 'Apple Pie')
+        ->assertJsonPath('data.source', $url)
+        ->assertJsonPath('data.servings', '8');
+
+    Http::assertNothingSent();
+})->with(['import' => 'api.recipes.import', 'preview' => 'api.recipes.import.preview']);
+
+test('import accepts page data holding a single document', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), [
+            'url' => 'https://example.com/shared-pie',
+            'page_data' => json_encode(['@type' => 'Recipe', 'name' => 'Shared Pie']),
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.name', 'Shared Pie');
+
+    Http::assertNothingSent();
+});
+
+test('import reads the link as before when page data has no usable recipe', function (string $pageData) {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), [
+            'url' => 'https://example.com/apple-cider-donuts',
+            'page_data' => $pageData,
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.name', 'Apple Cider Donuts');
+
+    Http::assertSentCount(1);
+})->with([
+    'no recipe' => json_encode([['@type' => 'WebSite', 'name' => 'Example']]),
+    'nameless recipe' => json_encode(['@type' => 'Recipe', 'recipeYield' => '4']),
+    'not json' => '<script>alert(1)</script>',
+    'a bare string' => json_encode('Recipe'),
+    'nested too deeply' => str_repeat('[', 40) . json_encode(['@type' => 'Recipe', 'name' => 'Deep']) . str_repeat(']', 40),
+]);
+
+test('import still says a blocked page couldn’t be read when its page data has no recipe', function () {
+    Http::fake(['allrecipes.example/*' => Http::response('Forbidden', 403)]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), [
+            'url' => 'https://allrecipes.example/recipe/12345/apple-pie/',
+            'page_data' => json_encode([['@type' => 'WebSite', 'name' => 'Allrecipes']]),
+        ])
+        ->assertStatus(424)
+        ->assertJsonValidationErrors('url');
+});
+
+test('import refuses page data past the size limit', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), [
+            'url' => 'https://example.com/apple-cider-donuts',
+            'page_data' => json_encode(['@type' => 'Recipe', 'name' => 'Huge Pie', 'description' => str_repeat('a', ImportRecipeRequest::MAX_PAGE_DATA)]),
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('page_data');
 
     Http::assertNothingSent();
 });
