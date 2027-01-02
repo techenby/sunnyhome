@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Calendars\FetchCalendarEvents;
 use App\Enums\Appearance;
 use App\Enums\CalendarColor;
 use App\Enums\CalendarEventStyle;
@@ -10,7 +11,9 @@ use App\Models\KioskDevice;
 use App\Models\Team;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -934,9 +937,15 @@ ICS),
 
     $event = $component->get('dayTimedEvents')[0];
 
-    expect($component->get('calendarIndex')['events'])->toHaveCount(1)
-        ->and(array_values($component->get('calendarIndex')['events'])[0])
-        ->toMatchArray([...$component->instance()->eventDetails($event), 'look' => 'stripe'])
+    $index = $component->get('calendarIndex');
+    $indexed = $index['events'][$event['key']];
+    $details = $component->instance()->eventDetails($event);
+
+    expect($index['events'])->toHaveCount(1)
+        ->and($indexed)->toMatchArray(Arr::except($details, ['description', 'calendar', 'color']))
+        ->and($index['feeds'][$indexed['feed']])->toBe(Arr::only($details, ['calendar', 'color']))
+        ->and($index['notes'][$indexed['notes']])->toBe($details['description'])
+        ->and($index['looks'][$indexed['look']])->toMatchArray(['look' => 'stripe'])
         ->toHaveKeys(['class', 'style']);
 
     expect($component->instance()->eventDetails($event))->toBe([
@@ -1188,7 +1197,9 @@ ICS),
         ->test('pages::kiosk.calendar')
         ->set('format', 'day');
 
-    expect(collect($component->get('calendarIndex')['events'])->pluck('description')->sort()->values()->all())
+    $index = $component->get('calendarIndex');
+
+    expect(collect($index['events'])->map(fn (array $event): string => $index['notes'][$event['notes']])->sort()->values()->all())
         ->toBe(['Notes A', 'Notes B']);
 });
 
@@ -1224,4 +1235,139 @@ ICS),
     expect($event)
         ->timeline_starts->toBe(90)
         ->timeline_ends->toBe(135);
+});
+
+test('a moved occurrence keeps its own details when it lands on another occurrence', function () {
+    $ics = fn (string $movedNotes): string => <<<ICS
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:practice
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260501T170000
+DTEND;TZID=America/Chicago:20260501T180000
+RRULE:FREQ=WEEKLY
+SUMMARY:Practice
+DESCRIPTION:Weekly notes
+END:VEVENT
+BEGIN:VEVENT
+UID:practice
+DTSTAMP:20260501T120000Z
+RECURRENCE-ID;TZID=America/Chicago:20260508T170000
+DTSTART;TZID=America/Chicago:20260515T170000
+DTEND;TZID=America/Chicago:20260515T180000
+SUMMARY:Practice (moved)
+DESCRIPTION:{$movedNotes}
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+    $this->travelTo(Date::parse('2026-05-15 08:00:00', 'America/Chicago'));
+
+    $team = Team::factory()->create();
+    $feed = CalendarFeed::factory()->for($team)->withIcs($ics('Moved notes'))->create();
+    $user = User::factory()->memberOf($team)->create();
+
+    $notesByTitle = function () use ($user): array {
+        $component = Livewire::actingAs($user)->test('pages::kiosk.calendar')->set('format', 'day');
+        $index = $component->get('calendarIndex');
+        $keys = collect($component->get('dayTimedEvents'))->pluck('key');
+
+        expect($keys)->toHaveCount(2)
+            ->and($keys->unique())->toHaveCount(2)
+            ->and(array_keys($index['events']))->toEqualCanonicalizing($keys->all());
+
+        $component->assertSeeHtml('wire:key="calendar-timed-event-' . $keys[0] . '"')
+            ->assertSeeHtml('wire:key="calendar-timed-event-' . $keys[1] . '"');
+
+        return collect($index['events'])
+            ->mapWithKeys(fn (array $event): array => [$event['title'] => $index['notes'][$event['notes']]])
+            ->sortKeys()
+            ->all();
+    };
+
+    expect($notesByTitle())->toBe(['Practice' => 'Weekly notes', 'Practice (moved)' => 'Moved notes']);
+
+    // Served from the cache: the stored feed no longer parses, so only cached events can show
+    Storage::put($feed->icsPath(), 'not a calendar');
+
+    expect($notesByTitle())->toBe(['Practice' => 'Weekly notes', 'Practice (moved)' => 'Moved notes']);
+
+    $this->travel(1)->minutes();
+    $feed->fresh()->storeIcs($ics('Moved again'));
+
+    expect($notesByTitle())->toBe(['Practice' => 'Weekly notes', 'Practice (moved)' => 'Moved again']);
+});
+
+test('a recurring event sends its notes once however many times it repeats', function () {
+    $notes = str_repeat('Bring the long list of things. ', 66);
+    $events = collect(range(1, 8))->map(fn (int $i): string => <<<ICS
+BEGIN:VEVENT
+UID:daily-{$i}
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260401T0{$i}0000
+DTEND;TZID=America/Chicago:20260401T0{$i}3000
+RRULE:FREQ=DAILY
+SUMMARY:Daily {$i}
+DESCRIPTION:{$i} {$notes}
+END:VEVENT
+ICS)->implode("\n");
+
+    $this->travelTo(Date::parse('2026-05-15 08:00:00', 'America/Chicago'));
+
+    $team = Team::factory()->create();
+    CalendarFeed::factory()->for($team)->withIcs("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Sunny//Tests//EN\n{$events}\nEND:VCALENDAR\n")->create();
+    $user = User::factory()->memberOf($team)->create();
+
+    $component = Livewire::actingAs($user)->test('pages::kiosk.calendar')->set('format', 'month');
+    $index = $component->get('calendarIndex');
+    $html = $component->html();
+
+    expect(mb_strlen($notes))->toBeGreaterThan(2000)
+        ->and($index['events'])->toHaveCount(8 * 42)
+        ->and($index['notes'])->toHaveCount(8)
+        ->and($index['looks'])->toHaveCount(1)
+        ->and(collect($index['notes'])->every(fn (string $note): bool => mb_strlen($note) <= FetchCalendarEvents::NOTES_LIMIT + 1))->toBeTrue()
+        // Eight 2 KB notes copied into all 336 occurrences would be over 700 KB on their own
+        ->and(strlen(json_encode($index, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)))->toBeLessThan(120_000)
+        ->and(preg_match('~data-calendar-index="([^"]*)"~', $html, $match))->toBe(1)
+        ->and(strlen($match[1]))->toBeLessThan(200_000);
+});
+
+test('more feeds do not mean more queries', function () {
+    $this->travelTo(Date::parse('2026-05-15 08:00:00', 'America/Chicago'));
+
+    $team = Team::factory()->create();
+    $user = User::factory()->memberOf($team)->create(['email' => 'luffy@example.com']);
+    $addFeed = fn (int $i) => CalendarFeed::factory()->for($team)->withIcs(<<<ICS
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Tests//EN
+BEGIN:VEVENT
+UID:meeting-{$i}
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260515T1{$i}0000
+DTEND;TZID=America/Chicago:20260515T1{$i}3000
+SUMMARY:Meeting {$i}
+ATTENDEE;PARTSTAT=ACCEPTED:mailto:luffy@example.com
+END:VEVENT
+END:VCALENDAR
+ICS)->create();
+    $queriesToRender = function (string $sees) use ($user): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        Livewire::actingAs($user)->test('pages::kiosk.calendar')->set('format', 'day')->assertSee($sees);
+
+        return count(DB::getQueryLog());
+    };
+
+    $addFeed(1);
+    $oneFeed = $queriesToRender('Meeting 1');
+
+    $addFeed(2);
+    $addFeed(3);
+
+    expect($queriesToRender('Meeting 3'))->toBe($oneFeed);
 });

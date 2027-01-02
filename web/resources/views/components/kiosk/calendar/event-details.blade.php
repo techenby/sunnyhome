@@ -3,11 +3,8 @@
     x-data="{
         key: null,
         event: null,
-        index() {
-            return JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex);
-        },
         open(key) {
-            const event = this.index().events[key];
+            const event = this.calendarEvent(key);
 
             if (! event) return;
 
@@ -27,7 +24,7 @@
         reconcile() {
             if (this.key === null) return;
 
-            const event = this.index().events[this.key];
+            const event = this.calendarEvent(this.key);
 
             if (! event) return this.close();
 
@@ -37,21 +34,18 @@
     x-on:kiosk-calendar-event.window="open($event.detail)"
     x-on:kiosk-calendar-refreshed.window="reconcile()"
     x-on:kiosk-screensaver-shown.window="close()"
-    x-on:close.capture="if ($event.target.matches('dialog')) reset()"
+    x-on:close.capture="if ($event.target.matches('dialog') && ! $event.target.open) reset()"
 >
     <flux:modal name="calendar-event" :closable="false" variant="bare" class="inset-0 m-0 h-dvh max-h-none w-dvw max-w-none p-0">
         <div class="flex size-full justify-end p-2" x-on:click.self="close()">
         <template x-if="event">
             <div data-event-details class="flex w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white text-zinc-900 shadow-lg ring ring-black/5 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700">
-                <div class="flex shrink-0 items-start justify-between gap-4 bg-zinc-50 px-7 py-6 dark:bg-zinc-900">
-                    <div class="min-w-0">
-                        <span class="inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1 text-base font-medium dark:bg-zinc-700">
-                            <span class="size-2.5 rounded-full" x-bind:style="`background: ${event.color}`"></span>
-                            <span x-text="event.calendar"></span>
-                        </span>
-
-                        <h2 class="mt-3 text-3xl font-semibold leading-tight wrap-break-word" x-text="event.title"></h2>
-                    </div>
+                {{-- Only the calendar and the close button stay put, so a long title can't push the close button or the details out of reach --}}
+                <div class="flex shrink-0 items-center justify-between gap-4 bg-zinc-50 px-7 py-4 dark:bg-zinc-900">
+                    <span class="inline-flex min-w-0 items-center gap-2 rounded-full bg-zinc-100 px-3 py-1 text-base font-medium dark:bg-zinc-700">
+                        <span class="size-2.5 shrink-0 rounded-full" x-bind:style="`background: ${event.color}`"></span>
+                        <span class="truncate" x-text="event.calendar"></span>
+                    </span>
 
                     <flux:modal.close>
                         <button
@@ -64,7 +58,9 @@
                     </flux:modal.close>
                 </div>
 
-                <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-7 py-6 text-xl">
+                <div data-event-details-body class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-7 py-6 text-xl">
+                    <h2 class="text-3xl font-semibold leading-tight wrap-break-word" x-text="event.title"></h2>
+
                     <div class="flex gap-4">
                         <flux:icon.clock class="mt-1 size-6 shrink-0 text-zinc-400" />
                         <div>
@@ -80,7 +76,7 @@
 
                     <div class="flex gap-4" x-show="event.description">
                         <flux:icon.document-text class="mt-1 size-6 shrink-0 text-zinc-400" />
-                        <div class="min-w-0 wrap-break-word whitespace-pre-line" x-text="event.description"></div>
+                        <div data-event-notes class="min-w-0 wrap-break-word whitespace-pre-line" x-text="event.description"></div>
                     </div>
                 </div>
             </div>

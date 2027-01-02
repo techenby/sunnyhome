@@ -2,18 +2,26 @@
     wire:ignore
     x-data="{
         day: null,
-        events: {},
         stacked: false,
-        index() {
-            return JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex);
+        sheet(date) {
+            const day = this.calendarIndex().days[date];
+
+            if (! day) return null;
+
+            return {
+                ...day,
+                groups: day.groups.map((group) => ({
+                    ...group,
+                    rows: group.rows.map((row) => ({ ...row, event: this.calendarEvent(row.key) })).filter((row) => row.event),
+                })),
+            };
         },
         open(date) {
-            const index = this.index();
+            const day = this.sheet(date);
 
-            if (! index.days[date]) return;
+            if (! day) return;
 
-            this.events = index.events;
-            this.day = index.days[date];
+            this.day = day;
             this.$flux.modal('calendar-day').show();
         },
         close() {
@@ -21,18 +29,16 @@
         },
         reset() {
             this.day = null;
-            this.events = {};
             this.stacked = false;
         },
         reconcile() {
             if (this.day === null) return;
 
-            const index = this.index();
+            const day = this.sheet(this.day.date);
 
-            if (! index.days[this.day.date]) return this.close();
+            if (! day) return this.close();
 
-            this.events = index.events;
-            this.day = index.days[this.day.date];
+            this.day = day;
         },
     }"
     x-on:kiosk-calendar-day.window="open($event.detail)"
@@ -40,7 +46,7 @@
     x-on:kiosk-calendar-details-hidden.window="stacked = false"
     x-on:kiosk-calendar-refreshed.window="reconcile()"
     x-on:kiosk-screensaver-shown.window="close()"
-    x-on:close.capture="if ($event.target.matches('dialog')) reset()"
+    x-on:close.capture="if ($event.target.matches('dialog') && ! $event.target.open) reset()"
 >
     <flux:modal name="calendar-day" :closable="false" variant="bare" class="inset-0 m-0 h-dvh max-h-none w-dvw max-w-none p-0">
         <div class="flex size-full justify-end p-2" x-on:click.self="close()">
@@ -88,9 +94,9 @@
                                         role="button"
                                         tabindex="0"
                                         x-bind:data-event-key="row.key"
-                                        x-bind:data-event-style="events[row.key].look"
-                                        x-bind:class="events[row.key].class"
-                                        x-bind:style="events[row.key].style"
+                                        x-bind:data-event-style="row.event.look"
+                                        x-bind:class="row.event.class"
+                                        x-bind:style="row.event.style"
                                         class="flex min-h-16 cursor-pointer select-none items-center gap-4 rounded-lg px-4 py-3 active:opacity-75"
                                     >
                                         <div class="w-24 shrink-0 text-sm font-medium leading-snug">
@@ -99,10 +105,10 @@
                                         </div>
 
                                         <div class="min-w-0 flex-1">
-                                            <div class="truncate text-lg font-semibold" x-text="events[row.key].title"></div>
-                                            <div class="flex items-center gap-1 truncate text-sm text-(--event-muted)" x-show="events[row.key].location">
+                                            <div class="truncate text-lg font-semibold" x-text="row.event.title"></div>
+                                            <div class="flex items-center gap-1 truncate text-sm text-(--event-muted)" x-show="row.event.location">
                                                 <flux:icon.map-pin variant="micro" class="shrink-0" />
-                                                <span class="truncate" x-text="events[row.key].location"></span>
+                                                <span class="truncate" x-text="row.event.location"></span>
                                             </div>
                                         </div>
 

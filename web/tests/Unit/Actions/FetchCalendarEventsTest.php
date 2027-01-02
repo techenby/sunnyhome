@@ -406,3 +406,64 @@ test('every block tag also counts as a tag', function () {
     expect(explode('|', (new ReflectionClassConstant(FetchCalendarEvents::class, 'HTML_BLOCKS'))->getValue()))
         ->each(fn ($block) => $block->toBeIn($tags));
 });
+
+test('it keeps which occurrence an event was, through the cache', function () {
+    config(['cache.default' => 'database']);
+
+    $feed = CalendarFeed::factory()->withIcs(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:practice@example.com
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260501T170000
+DTEND;TZID=America/Chicago:20260501T180000
+RRULE:FREQ=WEEKLY
+SUMMARY:Practice
+END:VEVENT
+BEGIN:VEVENT
+UID:practice@example.com
+DTSTAMP:20260501T120000Z
+RECURRENCE-ID;TZID=America/Chicago:20260508T170000
+DTSTART;TZID=America/Chicago:20260515T170000
+DTEND;TZID=America/Chicago:20260515T180000
+SUMMARY:Practice (moved)
+END:VEVENT
+BEGIN:VEVENT
+UID:dentist@example.com
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260515T090000
+DTEND;TZID=America/Chicago:20260515T100000
+SUMMARY:Dentist
+END:VEVENT
+END:VCALENDAR
+ICS)->create();
+    $from = CarbonImmutable::parse('2026-05-15', 'America/Chicago');
+    $occurrences = fn () => resolve(FetchCalendarEvents::class)->handle($feed, 1, $from)
+        ->map(fn (array $event): array => [$event['title'], $event['starts_at']->format('H:i'), $event['recurrence_id']])
+        ->all();
+    $expected = [
+        ['Dentist', '09:00', null],
+        ['Practice', '17:00', CarbonImmutable::parse('2026-05-15 17:00', 'America/Chicago')->getTimestamp()],
+        ['Practice (moved)', '17:00', CarbonImmutable::parse('2026-05-08 17:00', 'America/Chicago')->getTimestamp()],
+    ];
+
+    expect($occurrences())->toEqualCanonicalizing($expected)
+        ->and(Cache::has(FetchCalendarEvents::cacheKey($feed)))->toBeTrue();
+
+    // Only the cache can answer now
+    Storage::put($feed->icsPath(), 'not a calendar');
+
+    expect($occurrences())->toEqualCanonicalizing($expected);
+});
+
+test('it cuts long notes short', function () {
+    $notes = str_repeat('a', FetchCalendarEvents::NOTES_LIMIT + 500);
+    $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:long@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Long\r\nDESCRIPTION:{$notes}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first()['description'])
+        ->toBe(str_repeat('a', FetchCalendarEvents::NOTES_LIMIT) . '…');
+});

@@ -13,7 +13,8 @@
         </div>
 
         @if (count($this->dayAllDayEvents) > 0)
-            <div class="grid grid-cols-[4rem_1fr] border-b border-zinc-100 dark:border-zinc-700">
+            {{-- Scrolls on its own past a third of the column, so a busy day still leaves room for the timeline --}}
+            <div data-all-day class="grid max-h-[30%] min-h-0 shrink-0 grid-cols-[4rem_1fr] overflow-y-auto border-b border-zinc-100 dark:border-zinc-700">
                 <div class="border-r border-zinc-100 px-3 py-3 text-right text-xs font-medium uppercase text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
                     {{ __('All day') }}
                 </div>
@@ -26,10 +27,12 @@
             </div>
         @endif
 
+        {{-- x-init stays the same on every render so a refresh leaves the scroll alone; a new day remounts through the wire:key and starts from data-scroll-minutes --}}
         <div
             wire:key="calendar-day-scroll-{{ $this->day['date']->toDateString() }}"
-            class="min-h-0 flex-1 overflow-y-auto"
-            x-init="$nextTick(() => $el.scrollTop = $el.scrollHeight * {{ $this->dayScrollMinutes }} / 1440)"
+            class="min-h-32 flex-1 overflow-y-auto"
+            data-scroll-minutes="{{ $this->dayScrollMinutes }}"
+            x-init="$nextTick(() => $el.scrollTop = $el.scrollHeight * Number($el.dataset.scrollMinutes) / 1440)"
         >
             <div class="relative grid min-h-[120rem] grid-cols-[4rem_1fr]">
                 @foreach (range(0, 23) as $hour)
@@ -111,7 +114,7 @@
                             :$event
                             :date="$this->day['date']"
                             truncate
-                            wire:key="calendar-timed-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
+                            wire:key="calendar-timed-event-{{ $this->eventKey($event) }}"
                             class="pointer-events-auto absolute overflow-hidden"
                             style="top: {{ $event['timeline_top'] }}%; height: {{ $event['timeline_height'] }}%; left: {{ $event['timeline_left'] }}%; width: calc({{ $event['timeline_width'] }}% - 0.25rem); min-height: 2.5rem"
                         />

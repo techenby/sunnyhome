@@ -24,12 +24,19 @@ class FetchCalendarEvents
 {
     public const int CACHED_RANGES = 6;
 
+    /** Notes longer than this are cut short, so one long note can't swell every view that shows it */
+    public const int NOTES_LIMIT = 2000;
+
+    /** @var array<string, string|null> */
+    private array $descriptions = [];
+
     /**
      * @return Collection<int, array{
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
      *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -79,6 +86,7 @@ class FetchCalendarEvents
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
      *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -109,6 +117,7 @@ class FetchCalendarEvents
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
      *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -127,6 +136,7 @@ class FetchCalendarEvents
             'feed_name' => $feed->name,
             'feed_color' => $feed->color,
             'uid' => blank($uid = $this->text($event->UID ?? '')) ? null : $uid,
+            'recurrence_id' => isset($event->{'RECURRENCE-ID'}) ? $event->{'RECURRENCE-ID'}->getDateTime($timezone)->getTimestamp() : null,
             'title' => blank($title = $this->text($event->SUMMARY ?? '')) ? __('Untitled event') : $title,
             'location' => blank($location = $this->text($event->LOCATION ?? '')) ? null : $location,
             'description' => $this->description($this->text($event->DESCRIPTION ?? '')),
@@ -142,11 +152,21 @@ class FetchCalendarEvents
         return mb_scrub(trim((string) $value), 'UTF-8');
     }
 
+    /** Every occurrence of a recurring event shares its notes, so each distinct note is only read once */
     private function description(string $notes): ?string
+    {
+        return $this->descriptions[$notes] ??= $this->readDescription($notes);
+    }
+
+    private function readDescription(string $notes): ?string
     {
         $text = $this->isHtml($notes) ? $this->htmlText($this->htmlBody($notes)) : $this->plainText($notes);
         $text = preg_replace(['~[^\S\n]+~u', '~ ?\n ?~', '~\n{3,}~'], [' ', "\n", "\n\n"], $text);
         $text = trim($text);
+
+        if (mb_strlen($text) > self::NOTES_LIMIT) {
+            $text = rtrim(mb_substr($text, 0, self::NOTES_LIMIT)) . '…';
+        }
 
         return $text === '' ? null : $text;
     }
@@ -278,6 +298,7 @@ class FetchCalendarEvents
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
      *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -303,19 +324,20 @@ class FetchCalendarEvents
         ));
     }
 
-    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{uid?: string|null, title: string, location: string|null, description?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
+    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{uid?: string|null, recurrence_id?: int|null, title: string, location: string|null, description?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
     private function cached(CalendarFeed $feed): array
     {
         return Cache::get(self::cacheKey($feed), fn (): array => ['ics_fetched_at' => null, 'ranges' => []]);
     }
 
     /**
-     * @param  array{uid?: string|null, title: string, location: string|null, description?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
+     * @param  array{uid?: string|null, recurrence_id?: int|null, title: string, location: string|null, description?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
      * @return array{
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
      *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -332,6 +354,7 @@ class FetchCalendarEvents
             'feed_name' => $feed->name,
             'feed_color' => $feed->color,
             'uid' => $event['uid'] ?? null,
+            'recurrence_id' => $event['recurrence_id'] ?? null,
             'title' => $event['title'],
             'location' => $event['location'],
             'description' => $event['description'] ?? null,
@@ -348,6 +371,7 @@ class FetchCalendarEvents
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
      *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
      *     description: string|null,
@@ -372,6 +396,7 @@ class FetchCalendarEvents
 
         $ranges[$range] = $events->map(fn (array $event): array => [
             'uid' => $event['uid'],
+            'recurrence_id' => $event['recurrence_id'],
             'title' => $event['title'],
             'location' => $event['location'],
             'description' => $event['description'],

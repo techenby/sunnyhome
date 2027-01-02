@@ -36,7 +36,7 @@
                                 :$event
                                 compact
                                 tappable
-                                wire:key="calendar-month-event-{{ $event['feed_id'] }}-{{ $event['starts_at']->timestamp }}-{{ str($event['title'])->slug() }}"
+                                wire:key="calendar-month-event-{{ $day['date']->toDateString() }}-{{ $this->eventKey($event) }}"
                                 class="truncate rounded-sm px-1.5 py-1 text-xs leading-tight"
                             >
                                 <span class="font-medium">{{ $this->eventTimeRange($event, $day['date']) }}</span>

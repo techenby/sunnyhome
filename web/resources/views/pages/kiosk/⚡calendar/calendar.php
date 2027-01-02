@@ -65,10 +65,14 @@ new #[Layout('layouts::kiosk')] class extends Component
     #[Computed]
     public function feeds(): EloquentCollection
     {
-        return $this->team
+        $team = $this->team->loadMissing('members');
+
+        // Each feed reads its team's timezone and members; hand them the one already loaded
+        return $team
             ->calendarFeeds()
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->each(fn (CalendarFeed $feed): CalendarFeed => $feed->setRelation('team', $team));
     }
 
     /**
@@ -247,7 +251,13 @@ new #[Layout('layouts::kiosk')] class extends Component
             ->all();
     }
 
-    /** @return array{events: array<string, array<string, mixed>>, days: array<string, array<string, mixed>>} */
+    /**
+     * What a tap needs to open an event or a day without a round trip. Every
+     * occurrence of a recurring event shares one copy of its notes, look and
+     * calendar, so a long note on a daily event is sent once rather than per day.
+     *
+     * @return array{events: array<string, array<string, mixed>>, notes: array<string, string>, looks: array<string, array{look: string, class: string, style: string}>, feeds: array<int, array{calendar: string, color: string}>, days: array<string, array<string, mixed>>}
+     */
     #[Computed]
     public function calendarIndex(): array
     {
@@ -259,16 +269,37 @@ new #[Layout('layouts::kiosk')] class extends Component
         };
 
         $eventStyle = $this->team->calendar_event_style;
+        $notes = [];
+        $looks = [];
+        $feeds = [];
+        $indexed = [];
+
+        foreach ($events as $event) {
+            $details = $this->eventDetails($event);
+            $description = Arr::pull($details, 'description');
+            $feeds[$event['feed_id']] ??= Arr::only($details, ['calendar', 'color']);
+            $look = [
+                'look' => $eventStyle->lookFor($event),
+                'class' => Arr::toCssClasses($eventStyle->classesFor($event)),
+                'style' => CalendarEventStyle::cssVariables($event),
+            ];
+            $lookId = substr(md5(implode("\n", $look)), 0, 8);
+            $notesId = $description === null ? null : substr(md5($description), 0, 12);
+
+            $looks[$lookId] ??= $look;
+
+            if ($notesId !== null) {
+                $notes[$notesId] ??= $description;
+            }
+
+            $indexed[$this->eventKey($event)] = [...Arr::except($details, ['calendar', 'color']), 'feed' => $event['feed_id'], 'notes' => $notesId, 'look' => $lookId];
+        }
 
         return [
-            'events' => collect($events)
-                ->mapWithKeys(fn (array $event): array => [$this->eventKey($event) => [
-                    ...$this->eventDetails($event),
-                    'look' => $eventStyle->lookFor($event),
-                    'class' => Arr::toCssClasses($eventStyle->classesFor($event)),
-                    'style' => CalendarEventStyle::cssVariables($event),
-                ]])
-                ->all(),
+            'events' => $indexed,
+            'notes' => $notes,
+            'looks' => $looks,
+            'feeds' => $feeds,
             'days' => $this->format === 'month'
                 ? collect($this->monthDays)
                     ->filter(fn (array $day): bool => count($day['events']) > 2)
@@ -369,17 +400,31 @@ new #[Layout('layouts::kiosk')] class extends Component
         ];
     }
 
-    /** @param array<string, mixed> $event */
+    /**
+     * One occurrence of an event: its feed, UID and the start it was first
+     * given (RECURRENCE-ID), so a moved occurrence keeps its own key even
+     * when it lands on another occurrence's time. Events loaded for a view
+     * carry this key already, made unique across the view.
+     *
+     * @param  array<string, mixed>  $event
+     */
     public function eventKey(array $event): string
     {
-        $identity = $event['uid'] ?? implode("\n", [
-            $event['title'],
-            $event['location'] ?? '',
-            $event['ends_at']?->timestamp ?? '',
-            $event['description'] ?? '',
-        ]);
+        if (isset($event['key'])) {
+            return $event['key'];
+        }
 
-        return $event['feed_id'] . '-' . $event['starts_at']->timestamp . '-' . substr(md5($identity), 0, 12);
+        $identity = isset($event['uid'])
+            ? $event['uid'] . "\n" . ($event['recurrence_id'] ?? $event['starts_at']->timestamp)
+            : implode("\n", [
+                $event['starts_at']->timestamp,
+                $event['title'],
+                $event['location'] ?? '',
+                $event['ends_at']?->timestamp ?? '',
+                $event['description'] ?? '',
+            ]);
+
+        return $event['feed_id'] . '-' . substr(md5($identity), 0, 16);
     }
 
     /**
@@ -570,6 +615,8 @@ new #[Layout('layouts::kiosk')] class extends Component
     /** @return array<int, array<string, mixed>> */
     private function eventsForRange(CarbonImmutable $startsAt, int $days): array
     {
+        $seen = [];
+
         return $this->feeds
             ->whereIn('id', $this->selectedFeeds)
             ->flatMap(function (CalendarFeed $feed) use ($days, $startsAt) {
@@ -577,6 +624,14 @@ new #[Layout('layouts::kiosk')] class extends Component
             })
             ->sortBy('starts_at')
             ->values()
+            ->map(function (array $event) use (&$seen): array {
+                $key = $this->eventKey($event);
+
+                // A feed can list the very same event twice; number the repeats so every tap and wire:key stays distinct
+                $seen[$key] = ($seen[$key] ?? 0) + 1;
+
+                return [...$event, 'key' => $seen[$key] === 1 ? $key : "{$key}-{$seen[$key]}"];
+            })
             ->all();
     }
 
