@@ -7,6 +7,7 @@ namespace App\Actions\Recipes;
 use App\Actions\Photos\CreateThumbnail;
 use App\Support\DownloadedFile;
 use App\Support\PublicHttp;
+use GdImage;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
 use Illuminate\Http\UploadedFile;
@@ -30,13 +31,24 @@ class DownloadRecipePhoto
 
     public const int MAX_DIMENSION = 10_000;
 
+    /** Seconds all the attempts may take together, so an import stays well inside a phone's 30 second wait. */
+    public const int MAX_SECONDS = 10;
+
     /**
-     * Download the first photo that works, or null when none does.
+     * Download the first photo that works, or null when none does in time.
      */
     public function handle(mixed $image, ?string $pageUrl = null): ?UploadedFile
     {
+        $deadline = now()->addSeconds(self::MAX_SECONDS);
+
         foreach ($this->urls($image, $pageUrl) as $url) {
-            $photo = $this->download($url);
+            $remaining = now()->diffInMilliseconds($deadline) / 1000;
+
+            if ($remaining < 1) {
+                return null;
+            }
+
+            $photo = $this->download($url, $remaining);
 
             if ($photo instanceof UploadedFile) {
                 return $photo;
@@ -94,13 +106,13 @@ class DownloadRecipePhoto
         return in_array($uri->getScheme(), ['http', 'https'], true) && $uri->getHost() !== '' ? (string) $uri : null;
     }
 
-    private function download(string $url): ?UploadedFile
+    private function download(string $url, float $timeout): ?UploadedFile
     {
         try {
             $response = resolve(PublicHttp::class)->get($url, [
                 'User-Agent' => 'Mozilla/5.0 (compatible; RecipeImporter/1.0)',
                 'Accept' => implode(', ', array_keys(self::TYPES)),
-            ]);
+            ], $timeout);
         } catch (Throwable) {
             return null;
         }
@@ -119,12 +131,30 @@ class DownloadRecipePhoto
             || ! array_key_exists($size['mime'], self::TYPES)
             || $size[0] > self::MAX_DIMENSION
             || $size[1] > self::MAX_DIMENSION
-            || strlen($contents) > CreateThumbnail::MAX_KILOBYTES * 1024
+            || $size[0] * $size[1] > CreateThumbnail::MAX_PIXELS
+            || strlen($contents) > min(PublicHttp::MAX_BYTES, CreateThumbnail::MAX_KILOBYTES * 1024)
+            || ! $this->decodes($contents)
         ) {
             return null;
         }
 
         return DownloadedFile::fromContents($contents, $this->filename($url, $size['mime']), $size['mime']);
+    }
+
+    /**
+     * Check the whole photo can be read, the same way thumbnails are made, so a damaged file is never saved.
+     */
+    private function decodes(string $contents): bool
+    {
+        $image = @imagecreatefromstring($contents);
+
+        if (! $image instanceof GdImage) {
+            return false;
+        }
+
+        unset($image);
+
+        return true;
     }
 
     private function filename(string $url, string $mimeType): string

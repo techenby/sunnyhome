@@ -1,8 +1,19 @@
 <?php
 
 use App\Actions\Recipes\DownloadRecipePhoto;
+use App\Support\PublicHttp;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+
+function fakePng(): string
+{
+    $image = imagecreatetruecolor(40, 30);
+
+    ob_start();
+    imagepng($image);
+
+    return (string) ob_get_clean();
+}
 
 test('it reads every shape of the image value', function (mixed $image, array $urls) {
     expect((new DownloadRecipePhoto)->urls($image, 'https://example.com/recipes/cake'))->toBe($urls);
@@ -62,6 +73,9 @@ test('it refuses what is not a photo it accepts', function (Closure $response) {
     'text sent as a photo' => fn () => fn () => Http::response('not really a photo', 200, ['Content-Type' => 'image/jpeg']),
     'a photo sent as something else' => fn () => fn () => fakePhotoResponse('application/octet-stream'),
     'an error' => fn () => fn () => Http::response('', 500),
+    'a photo with too many pixels' => fn () => fn () => Http::response(substr_replace(fakePng(), pack('NN', 10_000, 10_000), 16, 8), 200, ['Content-Type' => 'image/png']),
+    'a damaged photo' => fn () => fn () => Http::response(substr_replace(fakePng(), str_repeat("\0", 20), strpos(fakePng(), 'IDAT') + 4, 20), 200, ['Content-Type' => 'image/png']),
+    'a photo that is too large' => fn () => fn () => Http::response(str_repeat('a', PublicHttp::MAX_BYTES + 1), 200, ['Content-Type' => 'image/jpeg']),
 ]);
 
 test('it refuses photos on private addresses', function () {
@@ -71,4 +85,20 @@ test('it refuses photos on private addresses', function () {
     expect((new DownloadRecipePhoto)->handle('https://router.example.com/cake.jpg'))->toBeNull();
 
     Http::assertNothingSent();
+});
+
+test('it stops trying once the photos have taken too long', function () {
+    Http::preventStrayRequests();
+    Http::fake([
+        'cdn.example.com/slow.jpg' => function () {
+            $this->travel(DownloadRecipePhoto::MAX_SECONDS)->seconds();
+
+            return Http::response('', 504);
+        },
+        'cdn.example.com/*' => fakePhotoResponse(),
+    ]);
+
+    expect((new DownloadRecipePhoto)->handle(['https://cdn.example.com/slow.jpg', 'https://cdn.example.com/cake.jpg']))->toBeNull();
+
+    Http::assertSentCount(1);
 });

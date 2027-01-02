@@ -5,27 +5,42 @@ declare(strict_types=1);
 namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
 use RuntimeException;
 
 /**
- * A file the server fetched, handled like an upload. Its temporary copy is deleted once the object is gone.
+ * A file the server fetched, handled like an upload.
+ *
+ * It lives in a tmpfile(), which PHP deletes itself when the handle is closed or the process ends, even if a request fails part way.
  */
 class DownloadedFile extends UploadedFile
 {
+    /** @var resource */
+    private $temporaryFile;
+
     public static function fromContents(string $contents, string $name, string $mimeType): self
     {
-        $path = tempnam(sys_get_temp_dir(), 'download');
+        $temporaryFile = tmpfile();
 
-        throw_if($path === false || file_put_contents($path, $contents) === false, RuntimeException::class, 'The download could not be saved.');
+        throw_if($temporaryFile === false, RuntimeException::class, 'The download could not be saved.');
 
-        return new self($path, $name, $mimeType, test: true);
+        $path = stream_get_meta_data($temporaryFile)['uri'] ?? null;
+
+        if ($path === null || fwrite($temporaryFile, $contents) !== strlen($contents) || ! fflush($temporaryFile)) {
+            fclose($temporaryFile);
+
+            throw new RuntimeException('The download could not be saved.');
+        }
+
+        $file = new self($path, $name, $mimeType, test: true);
+        $file->temporaryFile = $temporaryFile;
+
+        return $file;
     }
 
     public function __destruct()
     {
-        if (is_file($this->getPathname())) {
-            File::delete($this->getPathname());
+        if (is_resource($this->temporaryFile)) {
+            fclose($this->temporaryFile);
         }
     }
 }
