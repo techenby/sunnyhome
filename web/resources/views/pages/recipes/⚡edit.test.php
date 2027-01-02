@@ -60,7 +60,6 @@ test('can upload a photo to a recipe', function () {
 
 test('import replaces the photo once the recipe is saved', function () {
     Storage::fake();
-    Storage::fake('tmp-for-tests');
     Http::fake([
         'https://example.com/*' => Http::response(fakeRecipeHtml([
             '@type' => 'Recipe',
