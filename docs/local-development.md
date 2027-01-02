@@ -110,23 +110,33 @@ repository settings:
 The setup script links the workspace's `web/` as its own site, grouped under
 the main one at `https://<workspace>.sunnyhome.test`. It copies `auth.json`
 from the main checkout, clones `vendor/` and `node_modules/` when the lockfiles
-match, and builds the assets. It picks the database the way lerd does for a
-worktree, by comparing the workspace's migrations with the main checkout's:
+match, and builds the assets.
 
-| Migrations | Database |
-| --- | --- |
-| The same | Shares the main checkout's database |
-| Extra ones in the workspace | A copy of the main database, then the new migrations |
-| Some of the main checkout's missing | An empty database, migrated and seeded with the demo team |
+Every workspace gets a database of its own and never shares the main
+checkout's. By default it is a copy of the main database, with the branch's own
+migrations run on top. Set `SUNNY_LERD_DB=empty` for an empty database instead,
+migrated and seeded with the Strawhat Pirates demo team
+(`luffy@strawhat.pirates`, password `password`). When the main checkout has
+migrations the branch lacks, the copy is ahead of the code and the script says
+so: merge `main` into the branch.
 
-Set `SUNNY_LERD_DB` to `share`, `clone-main` or `empty` to choose for yourself.
 A workspace stores files on the local disk inside its own folder, runs queued
 jobs inline, and starts no workers, so it never writes to the main checkout's
 bucket or runs a second scheduler. The script writes the site's name and
-database to `.context/lerd.env`, and running it again is safe.
+database to `.context/lerd.env`, and running it again only migrates. A
+workspace set up when the script still shared the main database gets its own
+copy the next time the script runs.
 
 The archive script unlinks the site and drops the workspace's own database. It
 never drops the main checkout's.
+
+### Agents
+
+With lerd, agents should use its MCP tools with `web/` as the path: `test` for
+the Pest suite (browser tests included), `exec` for Artisan and Composer, and
+`logs`, `request` and `diag` for logs, queries and browser errors. Don't use
+lerd's `worktree` tool in this repository, since lerd can't serve worktrees of
+an app in a subfolder.
 
 ## Quality checks
 

@@ -6,14 +6,12 @@
 # of sites linked at a repository root, so it cannot see a workspace as a branch
 # of the main site. This script does what its worktree pipeline would instead:
 # it links the workspace's web/ as a site of its own, groups it under the main
-# site as https://<workspace>.sunnyhome.test, installs dependencies, builds the
-# assets and picks the database the way lerd does for a worktree.
+# site as https://<workspace>.sunnyhome.test, installs dependencies and builds
+# the assets.
 #
-# Database, decided by comparing this checkout's migrations with the main
-# checkout's (override with SUNNY_LERD_DB=share|clone-main|empty):
-#   same set                  share the main checkout's database
-#   extra ones here           copy the main database, then run the new ones
-#   main has ones this lacks  empty database, migrated from scratch
+# Database: every workspace gets its own, never the main checkout's. By default
+# it is a copy of the main database, migrated to this branch. Set
+# SUNNY_LERD_DB=empty for an empty one, migrated and seeded with the demo team.
 #
 # Files are kept on the local disk, inside the workspace, so seeders and
 # uploads never touch the main checkout's bucket or another workspace's files.
@@ -96,30 +94,34 @@ env_overrides:
 YAML
 fi
 
+db_name() { sed -n 's/^DB_DATABASE=//p' "$1/.env" | tr -d '"' | head -1; }
+main_db="$(db_name "$main_app")"
+
+# A workspace set up before this script stopped sharing may still record
+# DB_MODE=share. It gets its own copy now, like any other workspace.
+previous_mode="$(sed -n 's/^DB_MODE=//p' "$state" 2>/dev/null || true)"
+db_mode="${SUNNY_LERD_DB:-}"
+if [[ -z "$db_mode" && ( "$previous_mode" == clone-main || "$previous_mode" == empty ) ]]; then
+    db_mode="$previous_mode"
+fi
+db_mode="${db_mode:-clone-main}"
+case "$db_mode" in
+    clone-main|empty) ;;
+    share) echo "SUNNY_LERD_DB=share is not supported: a workspace never shares the main checkout's database."; exit 1 ;;
+    *) echo "Unknown SUNNY_LERD_DB: $db_mode (use clone-main or empty)"; exit 1 ;;
+esac
+
+# The database is provisioned once; later runs only migrate it.
+provisioned=false
+[[ "$previous_mode" == "$db_mode" ]] && provisioned=true
+
 migrations() { (cd "$1/database/migrations" && ls -1 *.php 2>/dev/null) | sort; }
 only_main="$(comm -23 <(migrations "$main_app") <(migrations "$app") | wc -l | tr -d ' ')"
-only_here="$(comm -13 <(migrations "$main_app") <(migrations "$app") | wc -l | tr -d ' ')"
-
-db_mode="${SUNNY_LERD_DB:-}"
-if [[ -z "$db_mode" && -f "$state" ]]; then
-    db_mode="$(sed -n 's/^DB_MODE=//p' "$state")"
+echo "Database: $db_mode, a database of this workspace's own."
+if [[ "$db_mode" == clone-main ]] && (( only_main > 0 )); then
+    echo "Warning: the main checkout has $only_main migration(s) this branch lacks, so the copy is ahead of this code."
+    echo "Merge main into this branch, or run again with SUNNY_LERD_DB=empty after the archive script."
 fi
-if [[ -z "$db_mode" ]]; then
-    if (( only_main > 0 )); then
-        db_mode=empty
-        reason="the main checkout has $only_main migration(s) this branch lacks, so it is behind: merge main, or keep this empty database"
-    elif (( only_here > 0 )); then
-        db_mode=clone-main
-        reason="this branch adds $only_here migration(s), so it gets a copy of the main database to run them on"
-    else
-        db_mode=share
-        reason="the migrations match the main checkout's"
-    fi
-else
-    reason="chosen before (SUNNY_LERD_DB or an earlier run)"
-fi
-case "$db_mode" in share|clone-main|empty) ;; *) echo "Unknown SUNNY_LERD_DB: $db_mode"; exit 1 ;; esac
-echo "Database: $db_mode, $reason."
 
 say "Linking $site"
 if [[ -z "$(site_for_path "$app")" ]]; then
@@ -131,15 +133,23 @@ site_has_domain() {
 }
 
 if ! site_has_domain "$site" "$label.$main_site.test"; then
-    if [[ "$db_mode" == share ]]; then
-        lerd group add "$main_site" "$label" --share-db
-    else
-        lerd group add "$main_site" "$label"
-    fi
+    lerd group add "$main_site" "$label"
 fi
 
 say "Writing .env"
 lerd env
+
+# A workspace grouped with --share-db by an earlier version of this script
+# still points at the main database after lerd env. Give it its own.
+if [[ "$(db_name .)" == "$main_db" ]]; then
+    lerd group db separate
+    lerd env
+fi
+
+if [[ -z "$(db_name .)" || "$(db_name .)" == "$main_db" ]]; then
+    echo "Refusing to continue: .env points at the main checkout's database ($main_db)."
+    exit 1
+fi
 
 if [[ ! -d vendor ]] && cmp -s composer.lock "$main_app/composer.lock" && [[ -f "$main_app/vendor/autoload.php" ]]; then
     say "Cloning vendor/ from the main checkout"
@@ -159,28 +169,25 @@ fi
 say "Building assets"
 lerd npm run build
 
-db_name() { sed -n 's/^DB_DATABASE=//p' "$1/.env" | tr -d '"' | head -1; }
-
-if [[ ! -f "$state" ]]; then
-    case "$db_mode" in
-        clone-main)
-            say "Copying the main database into $(db_name .)"
-            dump_dir="$(mktemp -d -t sunnyhome-db)"
-            (cd "$main_app" && lerd db:export --database "$(db_name "$main_app")" --output "$dump_dir/main.sql")
-            lerd db:import "$dump_dir/main.sql" --database "$(db_name .)" --fresh
-            rm -rf "$dump_dir"
-            ;;
-    esac
+if [[ "$provisioned" == false ]]; then
+    lerd db:create
+    if [[ "$db_mode" == clone-main ]]; then
+        say "Copying the main database ($main_db) into $(db_name .)"
+        dump_dir="$(mktemp -d -t sunnyhome-db)"
+        (cd "$main_app" && lerd db:export --database "$main_db" --output "$dump_dir/main.sql")
+        lerd db:import "$dump_dir/main.sql" --database "$(db_name .)" --fresh
+        rm -rf "$dump_dir"
+    fi
 fi
 
-if [[ "$db_mode" != share ]]; then
-    say "Running migrations"
-    lerd php artisan migrate --force --no-interaction
-fi
+# Runs the migrations this branch adds on top of the copy, or all of them on
+# an empty database.
+say "Running migrations"
+lerd php artisan migrate --force --no-interaction
 
 # A new empty database gets the Strawhat Pirates demo team, once, so there is
 # someone to sign in as. The seeder is not safe to run twice.
-if [[ "$db_mode" == empty && ! -f "$state" ]]; then
+if [[ "$db_mode" == empty && "$provisioned" == false ]]; then
     say "Seeding the demo team (luffy@strawhat.pirates / password)"
     lerd php artisan db:seed --force --no-interaction
 fi
