@@ -223,7 +223,7 @@ test('deleting a feed forgets its cached events', function () {
     expect(Cache::has(FetchCalendarEvents::cacheKey($feed)))->toBeFalse();
 });
 
-test('it reads the notes and link of an event', function () {
+test('it reads the notes of an event', function () {
     $ics = <<<'ICS'
 BEGIN:VCALENDAR
 VERSION:2.0
@@ -235,7 +235,6 @@ DTSTART:20260505T150000Z
 DTEND:20260505T160000Z
 SUMMARY:Dentist
 DESCRIPTION:<p>Bring the insurance card.<br>Ask about the sealant &amp; floss.</p>
-URL:https://example.com/appointments/4821
 END:VEVENT
 BEGIN:VEVENT
 UID:scrub@example.com
@@ -243,7 +242,6 @@ DTSTAMP:20260501T120000Z
 DTSTART:20260505T170000Z
 DTEND:20260505T180000Z
 SUMMARY:Scrub the deck
-URL:javascript:alert(1)
 END:VEVENT
 END:VCALENDAR
 ICS;
@@ -254,13 +252,11 @@ ICS;
 
     expect($events[0])
         ->description->toBe("Bring the insurance card.\nAsk about the sealant & floss.")
-        ->url->toBe('https://example.com/appointments/4821')
         ->and($events[1])
-        ->description->toBeNull()
-        ->url->toBeNull();
+        ->description->toBeNull();
 });
 
-test('it reads events cached before notes and links were kept', function () {
+test('it reads events cached before notes were kept', function () {
     config(['cache.default' => 'database']);
 
     $feed = CalendarFeed::factory()
@@ -282,8 +278,7 @@ test('it reads events cached before notes and links were kept', function () {
 
     expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, $from)->first())
         ->title->toBe('Crew Meeting')
-        ->description->toBeNull()
-        ->url->toBeNull();
+        ->description->toBeNull();
 });
 
 test('it keeps angle brackets in plain-text notes', function () {
@@ -351,55 +346,6 @@ ICS;
         ->description->toBe("Kids <10 eat free. Bring snacks\nAsk <bob@example.com>");
 });
 
-test('it takes the link from the notes when the event has none', function (string $description, ?string $url) {
-    $ics = <<<ICS
-BEGIN:VCALENDAR
-VERSION:2.0
-PRODID:-//Sunny//Calendar Test//EN
-BEGIN:VEVENT
-UID:call@example.com
-DTSTAMP:20260501T120000Z
-DTSTART:20260505T150000Z
-DTEND:20260505T160000Z
-SUMMARY:Call
-DESCRIPTION:{$description}
-END:VEVENT
-END:VCALENDAR
-ICS;
-
-    $feed = CalendarFeed::factory()->withIcs($ics)->create();
-
-    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
-        ->url->toBe($url);
-})->with([
-    'an HTML link' => ['<a href="javascript:void(0)">Skip</a> <a href="https://zoom.us/j/123?pwd=a&amp;b=c">Join Zoom Meeting</a>', 'https://zoom.us/j/123?pwd=a&b=c'],
-    'a plain address' => ['Join at https://meet.google.com/abc-defg-hij then wait', 'https://meet.google.com/abc-defg-hij'],
-    'no link' => ['Bring snacks', null],
-]);
-
-test('the event link wins over a link in the notes', function () {
-    $ics = <<<'ICS'
-BEGIN:VCALENDAR
-VERSION:2.0
-PRODID:-//Sunny//Calendar Test//EN
-BEGIN:VEVENT
-UID:call@example.com
-DTSTAMP:20260501T120000Z
-DTSTART:20260505T150000Z
-DTEND:20260505T160000Z
-SUMMARY:Call
-DESCRIPTION:<a href="https://zoom.us/j/123">Join</a>
-URL:https://example.com/appointments/4821
-END:VEVENT
-END:VCALENDAR
-ICS;
-
-    $feed = CalendarFeed::factory()->withIcs($ics)->create();
-
-    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
-        ->url->toBe('https://example.com/appointments/4821');
-});
-
 test('it reads rich-text notes with any tag name', function (string $notes, string $description) {
     $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:dinner@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Dinner\r\nDESCRIPTION:{$notes}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
@@ -419,27 +365,13 @@ test('it reads rich-text notes with any tag name', function (string $notes, stri
     'line breaks and a link' => ['Agenda:\\n- intros\\n- budget\\nSee <a href="https://x.test">doc</a>', "Agenda:\n- intros\n- budget\nSee doc"],
 ]);
 
-test('it leaves trailing punctuation off links in plain notes', function (string $notes, string $url) {
-    $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:call@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Call\r\nDESCRIPTION:{$notes}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
-
-    $feed = CalendarFeed::factory()->withIcs($ics)->create();
-
-    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
-        ->url->toBe($url);
-})->with([
-    'in brackets' => ['Join the call (https://zoom.us/j/123).', 'https://zoom.us/j/123'],
-    'end of a sentence' => ['Sign up at https://example.com/signup, then wait!', 'https://example.com/signup'],
-    'brackets that belong' => ['See https://en.wikipedia.org/wiki/Foo_(bar).', 'https://en.wikipedia.org/wiki/Foo_(bar)'],
-]);
-
 test('it keeps a bracketed link in HTML notes', function () {
     $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:call@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Call\r\nDESCRIPTION:Bring <b>snacks</b>. Join <https://zoom.us/j/123> now\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
     $feed = CalendarFeed::factory()->withIcs($ics)->create();
 
     expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
-        ->description->toBe('Bring snacks. Join <https://zoom.us/j/123> now')
-        ->url->toBe('https://zoom.us/j/123');
+        ->description->toBe('Bring snacks. Join <https://zoom.us/j/123> now');
 });
 
 test('it reads notes as Google Calendar sends them', function () {
@@ -447,12 +379,12 @@ test('it reads notes as Google Calendar sends them', function () {
 
     $events = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
 
-    expect($events->map(fn (array $event): array => [$event['description'], $event['url']])->all())->toBe([
-        ["Meeting will primarily be in Galley 270.\nZoom information: https://example.zoom.us/j/85012300000\nPassword: SUNNY", 'https://example.zoom.us/j/85012300000'],
-        ["Galley 2nd Floor. Food and refreshments provided.\nLimited virtual participation from 4:30-5pm at: https://example.zoom.us/j/83735100000\nCome learn about our projects!\nMap Room Rebuild- Navigation Team\nGalley P&R- Kitchen Crew", 'https://example.zoom.us/j/83735100000'],
-        ["Dear crew,\nOn behalf of the Kitchen Committee we invite you to an event on the evening of Tuesday April 17th.\nSummary of event:\nInvitees: everyone on deck\nPurpose: share what is working", 'https://calendar.google.com/event?action=TEMPLATE&tmeid=ABC123&tmsrc=crew%40group.calendar.google.com'],
-        ["Details: https://www.example.edu/events/speaker-series\nJoin Zoom Meeting\nexample.zoom.us/j/89046500000 (ID: 89046500000)\nJoin by phone\n(US) +1 555-010-0140\nJoining instructions", 'https://example.zoom.us/j/89046500000'],
-        ["Site visit from the board.\nQuestions: nami@example.edu", null],
+    expect($events->pluck('description')->all())->toBe([
+        "Meeting will primarily be in Galley 270.\nZoom information: https://example.zoom.us/j/85012300000\nPassword: SUNNY",
+        "Galley 2nd Floor. Food and refreshments provided.\nLimited virtual participation from 4:30-5pm at: https://example.zoom.us/j/83735100000\nCome learn about our projects!\nMap Room Rebuild- Navigation Team\nGalley P&R- Kitchen Crew",
+        "Dear crew,\nOn behalf of the Kitchen Committee we invite you to an event on the evening of Tuesday April 17th.\nSummary of event:\nInvitees: everyone on deck\nPurpose: share what is working",
+        "Details: https://www.example.edu/events/speaker-series\nJoin Zoom Meeting\nexample.zoom.us/j/89046500000 (ID: 89046500000)\nJoin by phone\n(US) +1 555-010-0140\nJoining instructions",
+        "Site visit from the board.\nQuestions: nami@example.edu",
     ]);
 });
 
@@ -461,10 +393,10 @@ test('it reads notes as Outlook sends them', function () {
 
     $events = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
 
-    expect($events->map(fn (array $event): array => [$event['description'], $event['url']])->all())->toBe([
-        ["Microsoft Teams Need help? (https://aka.ms/JoinTeamsMeeting?omkt=en-US)\nJoin the meeting now (https://teams.microsoft.com/l/meetup-join/19%3ameeting_ABC123%40thread.v2/0?context=%7b%22Tid%22%3a%22abc%22%7d)\nMeeting ID: 262 533 515 116 74\nPasscode: kt62W4yJ\n\nFor organizers: Meeting options (https://teams.microsoft.com/meetingOptions/?organizerId=abc&tenantId=def)", 'https://teams.microsoft.com/l/meetup-join/19%3ameeting_ABC123%40thread.v2/0?context=%7b%22Tid%22%3a%22abc%22%7d'],
-        ["Reminder - next week - Monday April 27 @ 12pm ET\n\nPlease join Robin, recruiter at Ohara, to explore careers.\nCheck out Our Vision (https://example.com/vision) and www.example.com/careers (http://www.example.com/careers)\nQuestions: robin@example.edu", 'https://example.com/vision'],
-        [null, null],
+    expect($events->pluck('description')->all())->toBe([
+        "Microsoft Teams Need help? (https://aka.ms/JoinTeamsMeeting?omkt=en-US)\nJoin the meeting now (https://teams.microsoft.com/l/meetup-join/19%3ameeting_ABC123%40thread.v2/0?context=%7b%22Tid%22%3a%22abc%22%7d)\nMeeting ID: 262 533 515 116 74\nPasscode: kt62W4yJ\n\nFor organizers: Meeting options (https://teams.microsoft.com/meetingOptions/?organizerId=abc&tenantId=def)",
+        "Reminder - next week - Monday April 27 @ 12pm ET\n\nPlease join Robin, recruiter at Ohara, to explore careers.\nCheck out Our Vision (https://example.com/vision) and www.example.com/careers (http://www.example.com/careers)\nQuestions: robin@example.edu",
+        null,
     ]);
 });
 

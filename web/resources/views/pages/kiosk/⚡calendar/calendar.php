@@ -6,10 +6,6 @@ use App\Enums\CalendarEventStyle;
 use App\Enums\CalendarView;
 use App\Livewire\Traits\WithKioskTeam;
 use App\Models\CalendarFeed;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-use BaconQrCode\Writer;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -18,7 +14,6 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
-use Livewire\Attributes\Renderless;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -305,16 +300,6 @@ new #[Layout('layouts::kiosk')] class extends Component
         $this->clearCalendarState();
     }
 
-    #[Renderless]
-    public function linkQrCode(string $url): string
-    {
-        if (mb_strlen($url) > 2048 || ! filter_var($url, FILTER_VALIDATE_URL) || ! preg_match('~^https?://~i', $url)) {
-            return '';
-        }
-
-        return new Writer(new ImageRenderer(new RendererStyle(240, 1), new SvgImageBackEnd))->writeString($url);
-    }
-
     public function previous(): void
     {
         $this->focusedDate = match ($this->format) {
@@ -369,7 +354,7 @@ new #[Layout('layouts::kiosk')] class extends Component
             : __('All day');
     }
 
-    /** @return array{title: string, when: string, date: string|null, calendar: string, color: string, location: string|null, description: string|null, url: string|null} */
+    /** @return array{title: string, when: string, date: string|null, calendar: string, color: string, location: string|null, description: string|null} */
     public function eventDetails(array $event): array
     {
         $color = $event['feed_color'] instanceof CalendarColor ? $event['feed_color']->value : $event['feed_color'];
@@ -381,7 +366,6 @@ new #[Layout('layouts::kiosk')] class extends Component
             'color' => $color,
             'location' => $event['location'] ?? null,
             'description' => $event['description'] ?? null,
-            'url' => $event['url'] ?? null,
         ];
     }
 
@@ -393,7 +377,6 @@ new #[Layout('layouts::kiosk')] class extends Component
             $event['location'] ?? '',
             $event['ends_at']?->timestamp ?? '',
             $event['description'] ?? '',
-            $event['url'] ?? '',
         ]);
 
         return $event['feed_id'] . '-' . $event['starts_at']->timestamp . '-' . substr(md5($identity), 0, 12);

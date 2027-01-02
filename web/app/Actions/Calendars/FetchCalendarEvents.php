@@ -33,7 +33,6 @@ class FetchCalendarEvents
      *     title: string,
      *     location: string|null,
      *     description: string|null,
-     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -83,7 +82,6 @@ class FetchCalendarEvents
      *     title: string,
      *     location: string|null,
      *     description: string|null,
-     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -114,7 +112,6 @@ class FetchCalendarEvents
      *     title: string,
      *     location: string|null,
      *     description: string|null,
-     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -132,8 +129,7 @@ class FetchCalendarEvents
             'uid' => blank($uid = $this->text($event->UID ?? '')) ? null : $uid,
             'title' => blank($title = $this->text($event->SUMMARY ?? '')) ? __('Untitled event') : $title,
             'location' => blank($location = $this->text($event->LOCATION ?? '')) ? null : $location,
-            'description' => $this->description($notes = $this->text($event->DESCRIPTION ?? '')),
-            'url' => $this->url($this->text($event->URL ?? '')) ?? $this->linkIn($notes),
+            'description' => $this->description($this->text($event->DESCRIPTION ?? '')),
             'starts_at' => $this->carbon($event->DTSTART->getDateTime($timezone), $timezone),
             'ends_at' => $this->endDate($event, $timezone),
             'all_day' => ! $event->DTSTART->hasTime(),
@@ -166,37 +162,6 @@ class FetchCalendarEvents
             '$1',
             ' ($1)',
         ], str_replace("\r\n", "\n", $notes));
-    }
-
-    private function linkIn(string $notes): ?string
-    {
-        $links = [];
-
-        if ($this->isHtml($notes)) {
-            $body = $this->htmlBody($notes);
-
-            foreach ($body->querySelectorAll('a[href]') as $anchor) {
-                $links[] = $anchor->getAttribute('href') ?? '';
-            }
-
-            $notes = $this->htmlText($body);
-        }
-
-        preg_match_all('~https?://[^\s<>"\']+~i', $notes, $matches);
-
-        foreach ($matches[0] as $link) {
-            $links[] = $this->withoutTrailingPunctuation($link);
-        }
-
-        return collect($links)
-            ->map(fn (string $link): ?string => $this->url($link))
-            ->filter()
-            ->sortBy(fn (string $url): int => match (true) {
-                (bool) preg_match('~^https?://([a-z0-9-]+\.)*(zoom\.us/[jw]/|teams\.microsoft\.com/(l/meetup-join|meet)/|teams\.live\.com/meet/|meet\.google\.com/|webex\.com/|meet\.goto\.com/|whereby\.com/)~i', $url) => 0,
-                (bool) preg_match('~^https?://(calendar\.google\.com/|www\.google\.com/calendar/|aka\.ms/|teams\.microsoft\.com/meetingOptions|applications\.zoom\.us/|support\.|help\.)~i', $url) => 2,
-                default => 1,
-            })
-            ->first();
     }
 
     private const HTML_TAGS = 'a|abbr|address|article|aside|b|bdi|bdo|big|blockquote|body|br|caption|center|cite|code|col|colgroup|dd|del|details|dfn|div|dl|dt|em|figcaption|figure|font|footer|h[1-6]|head|header|hr|html|i|img|ins|kbd|label|li|link|main|mark|meta|nav|nobr|ol|p|picture|pre|q|s|samp|section|small|source|span|strike|strong|style|sub|summary|sup|table|tbody|td|tfoot|th|thead|time|title|tr|tt|u|ul|var|wbr|html-blob|script|[a-z][a-z0-9]*:[a-z][a-z0-9-]*';
@@ -242,32 +207,6 @@ class FetchCalendarEvents
         }
 
         return preg_replace("~\n{2,}~", "\n", $text);
-    }
-
-    private function withoutTrailingPunctuation(string $link): string
-    {
-        $pairs = [')' => '(', ']' => '[', '}' => '{'];
-
-        while ($link !== '') {
-            $last = substr($link, -1);
-
-            if (str_contains('.,;:!?\'"', $last)) {
-                $link = substr($link, 0, -1);
-            } elseif (isset($pairs[$last]) && substr_count($link, $pairs[$last]) < substr_count($link, $last)) {
-                $link = substr($link, 0, -1);
-            } else {
-                break;
-            }
-        }
-
-        return $link;
-    }
-
-    private function url(string $url): ?string
-    {
-        $url = trim($url);
-
-        return filter_var($url, FILTER_VALIDATE_URL) && preg_match('~^https?://~i', $url) ? $url : null;
     }
 
     private function endDate(VEvent $event, DateTimeZone $timezone): ?CarbonImmutable
@@ -342,7 +281,6 @@ class FetchCalendarEvents
      *     title: string,
      *     location: string|null,
      *     description: string|null,
-     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -365,14 +303,14 @@ class FetchCalendarEvents
         ));
     }
 
-    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{uid?: string|null, title: string, location: string|null, description?: string|null, url?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
+    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{uid?: string|null, title: string, location: string|null, description?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
     private function cached(CalendarFeed $feed): array
     {
         return Cache::get(self::cacheKey($feed), fn (): array => ['ics_fetched_at' => null, 'ranges' => []]);
     }
 
     /**
-     * @param  array{uid?: string|null, title: string, location: string|null, description?: string|null, url?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
+     * @param  array{uid?: string|null, title: string, location: string|null, description?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
      * @return array{
      *     feed_id: int,
      *     feed_name: string,
@@ -381,7 +319,6 @@ class FetchCalendarEvents
      *     title: string,
      *     location: string|null,
      *     description: string|null,
-     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -398,7 +335,6 @@ class FetchCalendarEvents
             'title' => $event['title'],
             'location' => $event['location'],
             'description' => $event['description'] ?? null,
-            'url' => $event['url'] ?? null,
             'starts_at' => CarbonImmutable::parse($event['starts_at'])->setTimezone($timezone),
             'ends_at' => $event['ends_at'] === null ? null : CarbonImmutable::parse($event['ends_at'])->setTimezone($timezone),
             'all_day' => $event['all_day'],
@@ -415,7 +351,6 @@ class FetchCalendarEvents
      *     title: string,
      *     location: string|null,
      *     description: string|null,
-     *     url: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -440,7 +375,6 @@ class FetchCalendarEvents
             'title' => $event['title'],
             'location' => $event['location'],
             'description' => $event['description'],
-            'url' => $event['url'],
             'starts_at' => $event['starts_at']->toIso8601String(),
             'ends_at' => $event['ends_at']?->toIso8601String(),
             'all_day' => $event['all_day'],

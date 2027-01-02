@@ -910,7 +910,6 @@ DTEND;TZID=America/Chicago:20260515T113000
 SUMMARY:Dentist
 LOCATION:Drum Kingdom Dental
 DESCRIPTION:Bring the insurance card.
-URL:https://example.com/appointments/4821
 END:VEVENT
 END:VCALENDAR
 ICS),
@@ -948,7 +947,6 @@ ICS),
         'color' => CalendarColor::Orange->value,
         'location' => 'Drum Kingdom Dental',
         'description' => 'Bring the insurance card.',
-        'url' => 'https://example.com/appointments/4821',
     ]);
 });
 
@@ -980,18 +978,7 @@ test('event details say when all-day and overnight events happen', function () {
         ->and($component->eventTimeRange($event(['starts_at' => $at('2026-05-15 10:00'), 'ends_at' => $at('2026-05-15 10:00')]), $at('2026-05-15')))
         ->toBe('10:00 AM')
         ->and($component->eventDetails($event(['starts_at' => $at('2026-05-15 22:00')])))
-        ->toMatchArray(['when' => '10:00 PM', 'date' => 'Friday, May 15', 'description' => null, 'url' => null]);
-});
-
-test('a link becomes a QR code to scan', function () {
-    $user = User::factory()->create();
-
-    Livewire::actingAs($user)
-        ->test('pages::kiosk.calendar')
-        ->call('linkQrCode', 'https://example.com/appointments/4821')
-        ->assertReturned(fn (string $svg): bool => str_starts_with($svg, '<?xml') && str_contains($svg, '<svg'))
-        ->call('linkQrCode', 'javascript:alert(1)')
-        ->assertReturned('');
+        ->toMatchArray(['when' => '10:00 PM', 'date' => 'Friday, May 15', 'description' => null]);
 });
 
 test('day view marks the current time and opens near it', function () {

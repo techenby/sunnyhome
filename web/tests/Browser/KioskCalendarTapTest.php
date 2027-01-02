@@ -3,10 +3,6 @@
 use App\Models\CalendarFeed;
 use App\Models\Team;
 use App\Models\User;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-use BaconQrCode\Writer;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -42,7 +38,6 @@ DTEND;TZID=America/Chicago:{$today}T110000
 SUMMARY:Chopper dentist
 LOCATION:Drum Kingdom Dental
 DESCRIPTION:Bring the insurance card.
-URL:https://example.com/appointments/4821
 END:VEVENT
 BEGIN:VEVENT
 UID:movie
@@ -58,17 +53,9 @@ ICS),
     actingAs($user);
 });
 
-$qrPath = function (string $url): string {
-    $svg = new Writer(new ImageRenderer(new RendererStyle(240, 1), new SvgImageBackEnd))->writeString($url);
-
-    preg_match('~<path[^>]* d="([^"]+)"~', $svg, $match);
-
-    return $match[1];
-};
-
 $openDialogs = "document.querySelectorAll('dialog[open]').length";
 
-test('tapping an event shows its details with a QR code for its link', function () use ($qrPath) {
+test('tapping an event shows its details', function () {
     visit(route('kiosk.calendar', ['format' => 'day'], absolute: false))
         ->resize(1280, 800)
         ->assertNoJavaScriptErrors()
@@ -78,15 +65,10 @@ test('tapping an event shows its details with a QR code for its link', function 
         ->assertSeeIn('[data-event-details]', 'Family')
         ->assertSeeIn('[data-event-details]', '10:00 - 11:00 AM')
         ->assertSeeIn('[data-event-details]', 'Drum Kingdom Dental')
-        ->assertSeeIn('[data-event-details]', 'example.com/appointments/4821')
-        ->waitForEvent('networkidle')
-        ->assertScript("document.querySelector('[data-event-qr] svg path')?.getAttribute('d')", $qrPath('https://example.com/appointments/4821'))
         ->click('[data-event-details] [aria-label="Close"]')
         ->assertDontSee('Bring the insurance card.')
         ->click('Family movie night')
         ->waitForText('7:00 - 8:30 PM')
-        ->waitForEvent('networkidle')
-        ->assertScript("document.querySelector('[data-event-qr]').innerHTML", '')
         ->assertNoJavaScriptErrors();
 });
 
@@ -351,18 +333,18 @@ test('closing a dialog with its button forgets what it showed', function () {
         ->waitForEvent('networkidle')
         ->click('[data-event-details] [aria-label="Close"]')
         ->assertMissing('[data-event-details]')
-        ->assertScript("(() => { const data = Alpine.\$data(document.querySelector('[data-modal=\"calendar-event\"]')); return data.key === null && data.event === null && data.qr === ''; })()")
+        ->assertScript("(() => { const data = Alpine.\$data(document.querySelector('[data-modal=\"calendar-event\"]')); return data.key === null && data.event === null; })()")
         ->click('[data-day-sheet] [aria-label="Close"]')
         ->assertMissing('[data-day-sheet]')
         ->assertScript("Alpine.\$data(document.querySelector('[data-modal=\"calendar-day\"]')).day", null);
 
     $this->travel(1)->minutes();
-    $this->feed->fresh()->storeIcs(str_replace('https://example.com/appointments/4821', 'https://example.com/appointments/9999', $this->feed->fresh()->storedIcs()));
+    $this->feed->fresh()->storeIcs(str_replace('Bring the insurance card.', 'Bring the new insurance card.', $this->feed->fresh()->storedIcs()));
 
     $page->script("window.dispatchEvent(new CustomEvent('kiosk-refresh'))");
 
     $page->waitForEvent('networkidle')
         ->assertScript("document.querySelectorAll('dialog[open]').length", 0)
-        ->assertScript("Alpine.\$data(document.querySelector('[data-modal=\"calendar-event\"]')).qr", '')
+        ->assertScript("Alpine.\$data(document.querySelector('[data-modal=\"calendar-event\"]')).event", null)
         ->assertNoJavaScriptErrors();
 });

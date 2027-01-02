@@ -3,7 +3,6 @@
     x-data="{
         key: null,
         event: null,
-        qr: '',
         index() {
             return JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex);
         },
@@ -13,20 +12,9 @@
             if (! event) return;
 
             this.key = key;
-            this.show(event, true);
+            this.event = event;
             this.$flux.modal('calendar-event').show();
             this.$dispatch('kiosk-calendar-details-shown');
-        },
-        show(event, fresh) {
-            const urlChanged = fresh || event.url !== this.event?.url;
-
-            this.event = event;
-
-            if (! urlChanged) return;
-
-            this.qr = '';
-
-            if (event.url) this.$wire.linkQrCode(event.url).then((svg) => { if (this.event?.url === event.url) this.qr = svg });
         },
         close() {
             this.$flux.modal('calendar-event').close();
@@ -34,7 +22,6 @@
         reset() {
             this.key = null;
             this.event = null;
-            this.qr = '';
             this.$dispatch('kiosk-calendar-details-hidden');
         },
         reconcile() {
@@ -42,7 +29,9 @@
 
             const event = this.index().events[this.key];
 
-            event ? this.show(event, false) : this.close();
+            if (! event) return this.close();
+
+            this.event = event;
         },
     }"
     x-on:kiosk-calendar-event.window="open($event.detail)"
@@ -92,14 +81,6 @@
                     <div class="flex gap-4" x-show="event.description">
                         <flux:icon.document-text class="mt-1 size-6 shrink-0 text-zinc-400" />
                         <div class="min-w-0 wrap-break-word whitespace-pre-line" x-text="event.description"></div>
-                    </div>
-
-                    <div x-show="event.url" class="flex items-center gap-5 rounded-xl border border-zinc-200 p-4 dark:border-zinc-600">
-                        <div data-event-qr class="flex size-40 shrink-0 items-center justify-center rounded-lg bg-white p-2 [&_svg]:size-full" x-html="qr"></div>
-                        <div class="min-w-0">
-                            <div class="text-base font-semibold">{{ __('Scan to open the link') }}</div>
-                            <div class="truncate text-sm text-zinc-500 dark:text-zinc-400" x-text="event.url?.replace(/^https?:\/\//, '')"></div>
-                        </div>
                     </div>
                 </div>
             </div>
