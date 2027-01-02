@@ -1,9 +1,15 @@
 <?php
 
 use App\Models\Recipe;
+use Illuminate\Support\Facades\Cache;
+use Native\Mobile\Events\App\AppBackgrounded;
+use Native\Mobile\Events\App\AppForegrounded;
 use Native\Mobile\Testing\Native;
 use Native\Mobile\Testing\TestableComponent;
 use NativePHP\LocalNotifications\Events\PermissionGranted;
+use Techenby\Ring\Events\AlarmRepeated;
+use Techenby\Ring\Events\AlarmStopped;
+use Techenby\Ring\Events\PermissionChanged;
 use Vos\LiveActivities\ActivityContent;
 use Vos\LiveActivities\Capabilities;
 use Vos\LiveActivities\Support\ActivityFixture;
@@ -274,14 +280,28 @@ it('returns to the top when switching tabs and brings the current step into view
 it('schedules a notification for when a timer ends', function () {
     $this->freezeSecond();
 
-    Native::visit('/recipes/1/cook')->call('toggleTimer', 2);
+    Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->assertSet('timerAlert', 'notification');
 
-    Native::fakeBridge()
-        ->assertCalled('LocalNotification.RequestPermission')
-        ->assertScheduled(fn (array $notification): bool => $notification['id'] === 'cook-timer-1'
-            && $notification['title'] === 'Step 2 timer is done'
-            && $notification['body'] === 'Buttermilk Pancakes'
-            && $notification['url'] === '/recipes/1/cook');
+    expect(alertCalls())->toBe([
+        'Ring.Schedule cook-timer-1-step-2',
+        'Ring.Cancel cook-timer-1-step-2',
+        'LocalNotification.RequestPermission',
+        'LocalNotification.Schedule cook-timer-1-step-2',
+    ]);
+
+    Native::fakeBridge()->assertScheduled(fn (array $notification): bool => $notification['id'] === 'cook-timer-1-step-2'
+        && $notification['title'] === 'Step 2 timer is done'
+        && $notification['body'] === 'Buttermilk Pancakes'
+        && $notification['url'] === '/recipes/1/cook'
+        && $notification['scheduledAt'] === now()->addSeconds(300)->timestamp);
+});
+
+it('never schedules the notification before the timer ends, partway through a second', function () {
+    $this->travelTo(now()->startOfSecond()->addMilliseconds(600));
+
+    $screen = Native::visit('/recipes/1/cook')->call('toggleTimer', 2);
+
+    Native::fakeBridge()->assertScheduled(fn (array $notification): bool => $notification['scheduledAt'] === $screen->get('timerEndsAt'));
 });
 
 it('rings an alarm instead of a notification where the phone can ring one', function () {
@@ -289,9 +309,11 @@ it('rings an alarm instead of a notification where the phone can ring one', func
 
     $bridge = Native::fakeBridge()->allowAlarms();
 
-    Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->assertSet('timerRings', true);
+    Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->assertSet('timerAlert', 'alarm');
 
-    $bridge->assertAlarmScheduled(fn (array $alarm): bool => $alarm['id'] === 'cook-timer-1'
+    expect(alertCalls())->toBe(['Ring.Schedule cook-timer-1-step-2', 'LocalNotification.Cancel cook-timer-1-step-2']);
+
+    $bridge->assertAlarmScheduled(fn (array $alarm): bool => $alarm['id'] === 'cook-timer-1-step-2'
         && $alarm['firesAt'] === now()->addSeconds(300)->timestamp
         && $alarm['title'] === 'Step 2 timer · Buttermilk Pancakes'
         && $alarm['repeatLabel'] === '+1 min'
@@ -301,26 +323,147 @@ it('rings an alarm instead of a notification where the phone can ring one', func
         ->assertNothingSent();
 });
 
-it('leaves the alert to the alarm when a timer ends', function () {
-    $this->freezeSecond();
+it('leaves the alert to a ringing alarm when a timer ends', function () {
+    $screen = endedTimer(alarmStatus());
 
+    Native::fakeBridge()->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2', ringing: true)]);
+
+    $screen->firePoll('tick')->assertSet('timerStep', null)->assertSet('endedTimers', []);
+
+    expect(alertCalls())->toBe([]);
+    assertNoInAppAlert();
+});
+
+it('waits a moment for an alarm that is about to ring', function () {
+    $screen = endedTimer(alarmStatus());
+
+    Native::fakeBridge()->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2')]);
+
+    $screen->firePoll('tick')->assertSet('endedTimers', [2 => ['endsAt' => now()->timestamp, 'alert' => 'alarm']]);
+
+    $this->travel(1)->seconds();
+    Native::fakeBridge()->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2', ringing: true)]);
+
+    $screen->firePoll('tick')->assertSet('endedTimers', []);
+
+    expect(alertCalls())->toBe([]);
+    assertNoInAppAlert();
+});
+
+it('says nothing more when the alarm is stopped straight away', function () {
+    $screen = endedTimer(alarmStatus());
+
+    Native::fakeBridge()->withScheduledAlarms([]);
+
+    $screen->firePoll('tick')
+        ->emitNative(AlarmStopped::class, ['id' => 'cook-timer-1-step-2', 'url' => '/recipes/1/cook']);
+
+    $this->travel(6)->seconds();
+
+    $screen->firePoll('tick')->assertSet('endedTimers', [])->assertSet('alarmsHeard', []);
+
+    expect(alertCalls())->toBe([]);
+    assertNoInAppAlert();
+});
+
+it('alerts in the app when the alarm was removed before it rang', function () {
+    $screen = endedTimer(alarmStatus());
+
+    Native::fakeBridge()->withScheduledAlarms([]);
+
+    $screen->firePoll('tick')->assertSet('endedTimers', [2 => ['endsAt' => now()->timestamp, 'alert' => 'alarm']]);
+    assertNoInAppAlert();
+
+    $this->travel(6)->seconds();
+
+    $screen->firePoll('tick')->assertSet('endedTimers', [])->assertToastShown(fn (array $params): bool => $params['message'] === 'Step 2 timer is done');
+
+    Native::fakeBridge()->assertCalled('Device.Vibrate');
+});
+
+it('alerts in the app when an alarm should have rung by now and hasn’t', function () {
+    $screen = endedTimer(alarmStatus());
+
+    $this->travel(10)->seconds();
+    Native::fakeBridge()->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2', firesAt: now()->timestamp - 10)]);
+
+    $screen->firePoll('tick')->assertToastShown(fn (array $params): bool => $params['message'] === 'Step 2 timer is done');
+
+    expect(alertCalls())->toBe(['Ring.Cancel cook-timer-1-step-2']);
+});
+
+it('leaves a snoozed alarm alone and says nothing more', function () {
+    $screen = endedTimer(alarmStatus());
+
+    $this->travel(20)->seconds();
+    Native::fakeBridge()->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2', firesAt: now()->timestamp + 40)]);
+
+    $screen->firePoll('tick')->assertSet('endedTimers', []);
+
+    expect(alertCalls())->toBe([]);
+    assertNoInAppAlert();
+});
+
+it('takes the phone’s word that an alarm was snoozed', function () {
+    $screen = endedTimer(alarmStatus());
+
+    Native::fakeBridge()->withScheduledAlarms([]);
+
+    $screen->emitNative(AlarmRepeated::class, ['id' => 'cook-timer-1-step-2', 'firesAt' => now()->timestamp + 60])
+        ->firePoll('tick')
+        ->assertSet('endedTimers', []);
+
+    expect(alertCalls())->toBe([]);
+    assertNoInAppAlert();
+});
+
+it('leaves a snoozed alarm for one step ringing when another step’s timer starts', function () {
+    $screen = endedTimer(alarmStatus());
+
+    $this->travel(20)->seconds();
+    Native::fakeBridge()->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2', firesAt: now()->timestamp + 40)]);
+
+    $screen->firePoll('tick')->tap('cook-step-3-timer')->assertSet('timerStep', 3);
+
+    expect(alertCalls())->toBe(['Ring.Schedule cook-timer-1-step-3', 'LocalNotification.Cancel cook-timer-1-step-3']);
+});
+
+it('leaves an ended timer’s alarm alone when another step’s timer starts before cook mode has looked at it', function () {
+    $screen = endedTimer(alarmStatus());
+
+    $this->travel(30)->seconds();
+
+    $screen->call('toggleTimer', 3)
+        ->assertSet('timerStep', 3)
+        ->assertSet('endedTimers', [2 => ['endsAt' => now()->timestamp - 30, 'alert' => 'alarm']]);
+
+    expect(alertCalls())->toBe(['Ring.Schedule cook-timer-1-step-3', 'LocalNotification.Cancel cook-timer-1-step-3']);
+});
+
+it('cancels the running timer’s alarm when another step’s timer starts', function () {
     Native::fakeBridge()->allowAlarms();
 
-    $screen = Native::visit('/recipes/1/cook')->call('showTab', 1)->tap('cook-step-2-timer');
+    Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->call('toggleTimer', 3)->assertSet('timerStep', 3);
 
-    $this->travel(300)->seconds();
-
-    $screen->firePoll('tick')->assertSet('timerStep', null)->assertSet('timerRings', false);
-
-    Native::fakeBridge()->assertNotCalled('ToastKit.Show');
+    expect(alertCalls())->toBe([
+        'Ring.Schedule cook-timer-1-step-2',
+        'LocalNotification.Cancel cook-timer-1-step-2',
+        'Ring.Cancel cook-timer-1-step-2',
+        'LocalNotification.Cancel cook-timer-1-step-2',
+        'Ring.Schedule cook-timer-1-step-3',
+        'LocalNotification.Cancel cook-timer-1-step-3',
+    ]);
 });
 
 it('cancels the alarm when a timer is stopped', function () {
     Native::fakeBridge()->allowAlarms();
 
-    Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->tap('cook-timer-stop');
+    $screen = Native::visit('/recipes/1/cook')->call('toggleTimer', 2);
+    Native::fakeBridge()->calls = [];
 
-    Native::fakeBridge()->assertAlarmCancelled('cook-timer-1');
+    $screen->tap('cook-timer-stop');
+
+    expect(alertCalls())->toBe(['Ring.Cancel cook-timer-1-step-2', 'LocalNotification.Cancel cook-timer-1-step-2']);
 });
 
 it('shows a running timer as a live activity where the phone supports it', function () {
@@ -353,7 +496,7 @@ it('starts no live activity when live activities are switched off for the build'
 
     Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->assertSet('timerStep', 2);
 
-    $bridge->assertScheduled(fn (array $notification): bool => $notification['id'] === 'cook-timer-1')
+    $bridge->assertScheduled(fn (array $notification): bool => $notification['id'] === 'cook-timer-1-step-2')
         ->assertNotCalled('LiveActivities.Capabilities')
         ->assertNotCalled('LiveActivities.Start');
 });
@@ -367,7 +510,7 @@ it('cancels the notification and ends the live activity when a timer is stopped'
         ->call('toggleTimer', 2)
         ->tap('cook-timer-stop');
 
-    $bridge->assertCancelled('cook-timer-1')->assertLiveActivityEnded('activity-1');
+    $bridge->assertCancelled('cook-timer-1-step-2')->assertLiveActivityEnded('activity-1');
 });
 
 it('leaves the alert to the notification once notifications are allowed', function () {
@@ -380,10 +523,332 @@ it('leaves the alert to the notification once notifications are allowed', functi
         ->tap('cook-step-2-timer');
 
     $this->travel(300)->seconds();
+    Native::fakeBridge()->calls = [];
 
-    $screen->firePoll('tick')->assertSet('timerStep', null);
+    $screen->firePoll('tick')->assertSet('timerStep', null)->assertSet('endedTimers', []);
 
-    Native::fakeBridge()
-        ->assertNotCalled('ToastKit.Show')
-        ->assertCalledTimes('LocalNotification.Cancel', 1);
+    expect(alertCalls())->toBe([]);
+    assertNoInAppAlert();
 });
+
+it('alerts in the app and cancels the late alarm where Android only allows inexact alarms', function () {
+    $screen = endedTimer(alarmStatus(exact: false), platform: 'android', notifies: true);
+
+    $screen->assertSet('timerAlert', 'late-alarm');
+    Native::fakeBridge()->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2')]);
+
+    $screen->firePoll('tick')
+        ->assertSet('endedTimers', [])
+        ->assertToastShown(fn (array $params): bool => $params['message'] === 'Step 2 timer is done');
+
+    expect(alertCalls())->toBe(['Ring.Cancel cook-timer-1-step-2']);
+    Native::fakeBridge()->assertCalled('Device.Vibrate');
+});
+
+it('leaves a late alarm to ring while the app is in the background', function () {
+    $this->freezeSecond();
+
+    Native::fakeBridge()->respondTo('Ring.Status', alarmStatus(exact: false))->respondTo('Ring.Schedule', ['scheduled' => true, 'exact' => false]);
+
+    $screen = Native::visit('/recipes/1/cook', platform: 'android')->call('showTab', 1)->tap('cook-step-2-timer')->emitNative(AppBackgrounded::class);
+
+    $this->travel(300)->seconds();
+    Native::fakeBridge()->calls = [];
+    Native::fakeBridge()->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2', firesAt: now()->timestamp)]);
+
+    $screen->firePoll('tick')->assertSet('endedTimers', [2 => ['endsAt' => now()->timestamp, 'alert' => 'late-alarm']]);
+
+    $this->travel(120)->seconds();
+    Native::fakeBridge()->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2', firesAt: now()->timestamp - 120, ringing: true)]);
+
+    $screen->firePoll('tick')->emitNative(AppForegrounded::class, ['secondsAway' => 420])->firePoll('tick')->assertSet('endedTimers', []);
+
+    expect(alertCalls())->toBe([]);
+    assertNoInAppAlert();
+});
+
+it('asks iOS about alarms without waiting and sends a notification for the first timer', function () {
+    $this->freezeSecond();
+
+    Native::fakeBridge()->respondTo('Ring.Status', alarmStatus('notDetermined'));
+
+    Native::visit('/recipes/1/cook', platform: 'ios')->call('toggleTimer', 2)->assertSet('timerAlert', 'notification');
+
+    expect(alertCalls())->toBe(['Ring.RequestPermission', 'LocalNotification.Schedule cook-timer-1-step-2']);
+});
+
+it('rings the running timer as an alarm once iOS alarms are allowed, before removing the notification', function () {
+    $this->freezeSecond();
+
+    $bridge = Native::fakeBridge()->respondTo('Ring.Status', alarmStatus('notDetermined'));
+
+    $screen = Native::visit('/recipes/1/cook', platform: 'ios')->call('toggleTimer', 2);
+
+    $this->travel(20)->seconds();
+    $bridge->allowAlarms();
+    $bridge->calls = [];
+
+    $screen->emitNative(PermissionChanged::class, ['authorization' => 'authorized'])
+        ->assertSet('timerStep', 2)
+        ->assertSet('timerAlert', 'alarm');
+
+    expect(alertCalls())->toBe(['Ring.Schedule cook-timer-1-step-2', 'LocalNotification.Cancel cook-timer-1-step-2']);
+    $bridge->assertAlarmScheduled(fn (array $alarm): bool => $alarm['firesAt'] === now()->addSeconds(280)->timestamp);
+});
+
+it('asks for notifications once iOS alarms are denied', function () {
+    $bridge = Native::fakeBridge()->respondTo('Ring.Status', alarmStatus('notDetermined'));
+
+    $screen = Native::visit('/recipes/1/cook', platform: 'ios')->call('toggleTimer', 2);
+
+    $bridge->allowAlarms(false);
+    $bridge->calls = [];
+
+    $screen->emitNative(PermissionChanged::class, ['authorization' => 'denied'])->assertSet('timerAlert', 'notification');
+
+    expect(alertCalls())->toBe([
+        'Ring.Schedule cook-timer-1-step-2',
+        'Ring.Cancel cook-timer-1-step-2',
+        'LocalNotification.RequestPermission',
+        'LocalNotification.Schedule cook-timer-1-step-2',
+    ]);
+});
+
+it('sets up the alarm when cook mode opens again after the app closed before iOS had an answer', function () {
+    $this->freezeSecond();
+
+    $bridge = Native::fakeBridge()->respondTo('Ring.Status', alarmStatus('notDetermined'));
+
+    Native::visit('/recipes/1/cook', platform: 'ios')->call('toggleTimer', 2);
+
+    $this->travel(30)->seconds();
+    $bridge->allowAlarms();
+    $bridge->calls = [];
+
+    Native::visit('/recipes/1/cook', platform: 'ios')->assertSet('timerStep', 2)->assertSet('timerAlert', 'alarm');
+
+    expect(alertCalls())->toBe(['Ring.Schedule cook-timer-1-step-2', 'LocalNotification.Cancel cook-timer-1-step-2']);
+    $bridge->assertAlarmScheduled(fn (array $alarm): bool => $alarm['firesAt'] === now()->addSeconds(270)->timestamp);
+});
+
+it('schedules Android alarms straight away, since asking there never holds up the screen', function () {
+    Native::fakeBridge()->respondTo('Ring.Status', alarmStatus('notDetermined'))->respondTo('Ring.Schedule', ['scheduled' => true]);
+
+    Native::visit('/recipes/1/cook', platform: 'android')->call('toggleTimer', 2);
+
+    expect(alertCalls())->toBe(['Ring.Schedule cook-timer-1-step-2', 'LocalNotification.Cancel cook-timer-1-step-2']);
+});
+
+it('sets the alarm up again when cook mode opens after the app was closed', function () {
+    $this->freezeSecond();
+
+    $bridge = Native::fakeBridge()->allowAlarms();
+
+    Native::visit('/recipes/1/cook', platform: 'android')->call('toggleTimer', 2);
+
+    $this->travel(60)->seconds();
+    $bridge->calls = [];
+
+    Native::visit('/recipes/1/cook', platform: 'android')->assertSet('timerStep', 2);
+
+    expect(alertCalls())->toBe(['Ring.Schedule cook-timer-1-step-2', 'LocalNotification.Cancel cook-timer-1-step-2']);
+    $bridge->assertAlarmScheduled(fn (array $alarm): bool => $alarm['firesAt'] === now()->addSeconds(240)->timestamp);
+});
+
+it('sets the alarm up again when the app comes back from the background', function () {
+    $this->freezeSecond();
+
+    $bridge = Native::fakeBridge()->allowAlarms();
+
+    $screen = Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->emitNative(AppBackgrounded::class);
+
+    $this->travel(60)->seconds();
+    $bridge->respondTo('Ring.Status', alarmStatus('denied'))->respondTo('Ring.Schedule', ['scheduled' => false]);
+    $bridge->calls = [];
+
+    $screen->emitNative(AppForegrounded::class, ['secondsAway' => 60])->assertSet('timerAlert', 'notification');
+
+    expect(alertCalls())->toBe([
+        'Ring.Schedule cook-timer-1-step-2',
+        'Ring.Cancel cook-timer-1-step-2',
+        'LocalNotification.RequestPermission',
+        'LocalNotification.Schedule cook-timer-1-step-2',
+    ]);
+});
+
+it('alerts in the app when a timer ended while its alarm was lost', function () {
+    $this->freezeSecond();
+
+    $bridge = Native::fakeBridge()->allowAlarms();
+
+    Native::visit('/recipes/1/cook', platform: 'android')->call('toggleTimer', 2);
+
+    $this->travel(360)->seconds();
+    $bridge->withScheduledAlarms([scheduledAlarm('cook-timer-1-step-2', firesAt: now()->timestamp - 60)]);
+    $bridge->calls = [];
+
+    Native::visit('/recipes/1/cook', platform: 'android')
+        ->firePoll('tick')
+        ->assertSet('endedTimers', [])
+        ->assertToastShown(fn (array $params): bool => $params['message'] === 'Step 2 timer is done');
+
+    expect(alertCalls())->toBe(['Ring.Cancel cook-timer-1-step-2']);
+    $bridge->assertCalled('Device.Vibrate');
+});
+
+it('alerts in the app when alarms were switched off while a timer ran', function () {
+    $screen = endedTimer(alarmStatus());
+
+    Native::fakeBridge()->respondTo('Ring.Status', alarmStatus('denied'))->withScheduledAlarms([]);
+
+    $screen->firePoll('tick')->assertToastShown(fn (array $params): bool => $params['message'] === 'Step 2 timer is done');
+
+    Native::fakeBridge()->assertCalled('Device.Vibrate');
+});
+
+it('says the timer is done without buzzing when the cook comes back and can’t be told whether the alarm rang', function () {
+    $this->freezeSecond();
+
+    $bridge = Native::fakeBridge()->allowAlarms()->withScheduledAlarms([]);
+
+    Native::visit('/recipes/1/cook')->call('toggleTimer', 2);
+
+    $this->travel(360)->seconds();
+
+    $screen = Native::visit('/recipes/1/cook')->firePoll('tick')->assertSet('endedTimers', [2 => ['endsAt' => now()->timestamp - 60, 'alert' => 'alarm']]);
+
+    $this->travel(5)->seconds();
+
+    $screen->firePoll('tick')->assertSet('endedTimers', [])->assertToastShown(fn (array $params): bool => $params['message'] === 'Step 2 timer is done');
+    $bridge->assertNotCalled('Device.Vibrate');
+});
+
+it('says nothing more when word of the stopped alarm arrives after the cook comes back', function () {
+    $this->freezeSecond();
+
+    Native::fakeBridge()->allowAlarms()->withScheduledAlarms([]);
+
+    $screen = Native::visit('/recipes/1/cook')->call('toggleTimer', 2)->emitNative(AppBackgrounded::class);
+
+    $this->travel(360)->seconds();
+
+    $screen->firePoll('tick')
+        ->emitNative(AppForegrounded::class, ['secondsAway' => 360])
+        ->firePoll('tick')
+        ->emitNative(AlarmStopped::class, ['id' => 'cook-timer-1-step-2', 'url' => '/recipes/1/cook']);
+
+    $this->travel(5)->seconds();
+
+    $screen->firePoll('tick')->assertSet('endedTimers', []);
+    assertNoInAppAlert();
+});
+
+it('moves a timer started before each step had its own alarm onto the step’s alarm', function () {
+    $this->freezeSecond();
+    Cache::put('cook-recipe.1', ['tab' => 1, 'step' => 2, 'timerStep' => 2, 'timerEndsAt' => now()->timestamp + 200, 'timerSeconds' => 300, 'timerRings' => true, 'timerPositions' => [], 'notifies' => false]);
+
+    $bridge = Native::fakeBridge()->allowAlarms();
+
+    $screen = Native::visit('/recipes/1/cook')->assertSet('timerStep', 2)->assertSet('timerAlert', 'alarm');
+
+    expect(alertCalls())->toBe([
+        'Ring.Cancel cook-timer-1',
+        'LocalNotification.Cancel cook-timer-1',
+        'Ring.Schedule cook-timer-1-step-2',
+        'LocalNotification.Cancel cook-timer-1-step-2',
+    ]);
+    $bridge->assertAlarmScheduled(fn (array $alarm): bool => $alarm['firesAt'] === now()->addSeconds(200)->timestamp);
+
+    $bridge->calls = [];
+    $screen->tap('cook-timer-stop');
+
+    expect(alertCalls())->toBe(['Ring.Cancel cook-timer-1-step-2', 'LocalNotification.Cancel cook-timer-1-step-2']);
+});
+
+it('leaves the alarm of an ended timer from before each step had its own alone', function () {
+    $this->freezeSecond();
+    Cache::put('cook-recipe.1', ['timerStep' => 2, 'timerEndsAt' => now()->timestamp - 30, 'timerSeconds' => 300, 'timerRings' => true]);
+
+    Native::fakeBridge()->allowAlarms();
+
+    Native::visit('/recipes/1/cook')->firePoll('tick')->assertSet('endedTimers', [2 => ['endsAt' => now()->timestamp - 30, 'alert' => 'alarm']]);
+
+    expect(alertCalls())->toBe([]);
+});
+
+it('stays on cook mode when the alarm it set opens it again', function (string $uri) {
+    Native::visit('/recipes/1/cook')
+        ->emitNative('__deeplink', ['uri' => $uri])
+        ->assertNoNavigation();
+})->with(['/recipes/1/cook', '/recipes/1/cook/', '/recipes/1/cook?from=alarm']);
+
+it('still follows links to other screens from cook mode', function () {
+    Native::visit('/recipes/1/cook')
+        ->emitNative('__deeplink', ['uri' => '/recipes/2/cook'])
+        ->assertNavigatedTo('/recipes/2/cook');
+});
+
+/**
+ * Cook mode with step 2's five-minute timer just ended and its alarm set up
+ * as the status says, before the first tick looks at it. Calls made to set
+ * it up are cleared.
+ *
+ * @param  array<string, mixed>  $status
+ */
+function endedTimer(array $status, string $platform = 'ios', bool $notifies = false): TestableComponent
+{
+    test()->freezeSecond();
+
+    Native::fakeBridge()->respondTo('Ring.Status', $status)->respondTo('Ring.Schedule', ['scheduled' => $status['authorization'] === 'authorized', 'exact' => $status['exact']]);
+
+    $screen = Native::visit('/recipes/1/cook', platform: $platform)->call('showTab', 1);
+
+    if ($notifies) {
+        $screen->emitNative(PermissionGranted::class, ['granted' => true]);
+    }
+
+    $screen->tap('cook-step-2-timer');
+
+    test()->travel(300)->seconds();
+
+    Native::fakeBridge()->calls = [];
+
+    return $screen;
+}
+
+/**
+ * The alarm and notification calls cook mode made, in order.
+ *
+ * @return list<string>
+ */
+function alertCalls(): array
+{
+    $methods = ['Ring.Schedule', 'Ring.Cancel', 'Ring.RequestPermission', 'LocalNotification.Schedule', 'LocalNotification.Cancel', 'LocalNotification.RequestPermission'];
+
+    return collect(Native::fakeBridge()->calls)
+        ->filter(fn (array $call): bool => in_array($call['method'], $methods, true))
+        ->map(fn (array $call): string => trim($call['method'].' '.($call['params']['id'] ?? '')))
+        ->values()
+        ->all();
+}
+
+/**
+ * @return array{supported: bool, authorization: string, exact: bool, fullScreen: bool}
+ */
+function alarmStatus(string $authorization = 'authorized', bool $exact = true): array
+{
+    return ['supported' => true, 'authorization' => $authorization, 'exact' => $exact, 'fullScreen' => true];
+}
+
+/**
+ * @return array{id: string, title: string, firesAt: int, ringing: bool, url: string}
+ */
+function scheduledAlarm(string $id, ?int $firesAt = null, bool $ringing = false): array
+{
+    return ['id' => $id, 'title' => 'Step 2 timer · Buttermilk Pancakes', 'firesAt' => $firesAt ?? now()->timestamp, 'ringing' => $ringing, 'url' => '/recipes/1/cook'];
+}
+
+function assertNoInAppAlert(): void
+{
+    Native::fakeBridge()->assertNotCalled('ToastKit.Show')->assertNotCalled('Device.Vibrate');
+}
