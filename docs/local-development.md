@@ -52,6 +52,82 @@ and Vite together. When using Laravel Herd, the site is also available through
 its Herd `.test` domain; Vite and the queue listener are still needed while
 developing interactive features.
 
+## Run it with lerd
+
+[lerd](https://lerd.sh) serves the app at `https://sunnyhome.test` on
+PostgreSQL, like production, with Mailpit for mail, RustFS for S3 storage, and
+a queue worker and the scheduler running in the background.
+
+`.lerd.yaml` is gitignored, so write `web/.lerd.yaml` yourself:
+
+```yaml
+domains:
+  - sunnyhome
+php_version: "8.5"
+node_version: "22"
+framework: laravel
+secured: true
+services:
+  - mailpit
+  - postgres
+  - rustfs
+workers:
+  - queue
+  - schedule
+worker_options:
+  queue:
+    timeout: "180"
+env_overrides:
+  DB_QUEUE_RETRY_AFTER: "190"
+  QUEUE_CONNECTION: database
+```
+
+The longer queue timeout leaves room for the team export job, which may run
+for up to 170 seconds. Then, from `web/`:
+
+```bash
+lerd link sunnyhome
+lerd setup
+```
+
+`lerd setup` installs the dependencies, writes `.env`, runs the migrations and
+starts the workers. Run the tests with `lerd test`, and Artisan with
+`lerd php artisan`. To keep an existing database, set its name in
+`.env.lerd_override` (`lerd env:override DB_DATABASE=<name>`) and run
+`lerd env`.
+
+### Conductor workspaces
+
+lerd gives each git worktree of a site a `<branch>.<site>.test` address, but
+only for a site linked at the root of its repository. This app is linked from
+`web/`, so lerd never sees a worktree's copy of it. `.agents/conductor-setup`
+does that work for a Conductor workspace instead. Set these in Conductor's
+repository settings:
+
+- **Setup script:** `bash .agents/conductor-setup`
+- **Archive script:** `bash .agents/conductor-archive`
+
+The setup script links the workspace's `web/` as its own site, grouped under
+the main one at `https://<workspace>.sunnyhome.test`. It copies `auth.json`
+from the main checkout, clones `vendor/` and `node_modules/` when the lockfiles
+match, and builds the assets. It picks the database the way lerd does for a
+worktree, by comparing the workspace's migrations with the main checkout's:
+
+| Migrations | Database |
+| --- | --- |
+| The same | Shares the main checkout's database |
+| Extra ones in the workspace | A copy of the main database, then the new migrations |
+| Some of the main checkout's missing | An empty database, migrated and seeded with the demo team |
+
+Set `SUNNY_LERD_DB` to `share`, `clone-main` or `empty` to choose for yourself.
+A workspace stores files on the local disk inside its own folder, runs queued
+jobs inline, and starts no workers, so it never writes to the main checkout's
+bucket or runs a second scheduler. The script writes the site's name and
+database to `.context/lerd.env`, and running it again is safe.
+
+The archive script unlinks the site and drops the workspace's own database. It
+never drops the main checkout's.
+
 ## Quality checks
 
 ```bash

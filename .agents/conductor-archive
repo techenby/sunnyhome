@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+#
+# Conductor archive script: removes what .agents/conductor-setup made for
+# this workspace. It unlinks the workspace's lerd site (its vhost, certificate
+# and place in the main site's group) and drops its own database, never the
+# main checkout's. Files on the local disk go with the workspace folder.
+
+set -euo pipefail
+
+workspace="${CONDUCTOR_WORKSPACE_PATH:-$(git rev-parse --show-toplevel)}"
+root="${CONDUCTOR_ROOT_PATH:-$(dirname "$(git -C "$workspace" rev-parse --path-format=absolute --git-common-dir)")}"
+app="$workspace/web"
+main_app="$root/web"
+state="$workspace/.context/lerd.env"
+sites_file="${LERD_SITES_FILE:-$HOME/.local/share/lerd/sites.yaml}"
+
+command -v lerd >/dev/null 2>&1 || exit 0
+[[ "$main_app" != "$app" ]] || exit 0
+
+site="$(awk -v p="$app" '$1 == "-" && $2 == "name:" { n = $3 } $1 == "path:" && $2 == p { print n; exit }' "$sites_file" 2>/dev/null || true)"
+
+db_name() { [[ -f "$1/.env" ]] && sed -n 's/^DB_DATABASE=//p' "$1/.env" | tr -d '"' | head -1; }
+db="$(db_name "$app" || true)"
+main_db="$(db_name "$main_app" || true)"
+db_mode="$(sed -n 's/^DB_MODE=//p' "$state" 2>/dev/null || true)"
+
+if [[ -n "$site" ]]; then
+    echo "==> Unlinking $site"
+    (cd "$app" && lerd unlink "$site")
+fi
+
+# Only databases this workspace owns: the one lerd named after its site, and
+# the one its .env points at unless that is shared. Never the main checkout's,
+# and never one that is not named after a workspace site.
+candidates=()
+[[ -n "$site" ]] && candidates+=("${site//-/_}")
+[[ -n "$db" && "$db_mode" != share ]] && candidates+=("$db")
+
+sql=""
+for name in $(printf '%s\n' "${candidates[@]+"${candidates[@]}"}" | sort -u); do
+    [[ "$name" != "$main_db" && "$name" =~ ^sunnyhome_[a-z0-9_]+$ ]] || continue
+    echo "==> Dropping databases $name and ${name}_testing"
+    sql+="DROP DATABASE IF EXISTS \"$name\" WITH (FORCE);"$'\n'
+    sql+="DROP DATABASE IF EXISTS \"${name}_testing\" WITH (FORCE);"$'\n'
+done
+
+if [[ -n "$sql" ]]; then
+    (cd "$main_app" && printf '%s' "$sql" | lerd db:shell --service postgres --database postgres)
+fi

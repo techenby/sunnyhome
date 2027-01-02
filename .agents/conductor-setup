@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+#
+# Conductor setup script: gives a new workspace its own lerd site.
+#
+# The web app lives in web/ of a monorepo, and lerd only serves git worktrees
+# of sites linked at a repository root, so it cannot see a workspace as a branch
+# of the main site. This script does what its worktree pipeline would instead:
+# it links the workspace's web/ as a site of its own, groups it under the main
+# site as https://<workspace>.sunnyhome.test, installs dependencies, builds the
+# assets and picks the database the way lerd does for a worktree.
+#
+# Database, decided by comparing this checkout's migrations with the main
+# checkout's (override with SUNNY_LERD_DB=share|clone-main|empty):
+#   same set                  share the main checkout's database
+#   extra ones here           copy the main database, then run the new ones
+#   main has ones this lacks  empty database, migrated from scratch
+#
+# Files are kept on the local disk, inside the workspace, so seeders and
+# uploads never touch the main checkout's bucket or another workspace's files.
+#
+# Re-running it is safe. Undo it with .agents/conductor-archive.
+
+set -euo pipefail
+
+workspace="${CONDUCTOR_WORKSPACE_PATH:-$(git rev-parse --show-toplevel)}"
+root="${CONDUCTOR_ROOT_PATH:-}"
+main_site="${SUNNY_LERD_MAIN_SITE:-sunnyhome}"
+app="$workspace/web"
+state="$workspace/.context/lerd.env"
+
+say() { printf '\n==> %s\n' "$*"; }
+
+if ! command -v lerd >/dev/null 2>&1; then
+    echo "lerd is not installed, so this workspace gets no lerd site."
+    echo "See docs/local-development.md for setting the app up without it."
+    exit 0
+fi
+
+if [[ -z "$root" ]]; then
+    root="$(dirname "$(git -C "$workspace" rev-parse --path-format=absolute --git-common-dir)")"
+fi
+main_app="$root/web"
+
+if [[ "$main_app" == "$app" ]]; then
+    echo "This is the main checkout, not a workspace. Nothing to do."
+    exit 0
+fi
+
+sites_file="${LERD_SITES_FILE:-$HOME/.local/share/lerd/sites.yaml}"
+
+site_for_path() {
+    [[ -f "$sites_file" ]] || return 0
+    awk -v p="$1" '$1 == "-" && $2 == "name:" { n = $3 } $1 == "path:" && $2 == p { print n; exit }' "$sites_file"
+}
+
+if [[ -z "$(site_for_path "$main_app")" ]]; then
+    echo "The main checkout ($main_app) is not a lerd site yet."
+    echo "Link it first: cd \"$main_app\" && lerd link $main_site && lerd secure"
+    exit 1
+fi
+
+label="$(basename "$workspace" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/^-+//; s/-+$//')"
+site="$(site_for_path "$app")"
+site="${site:-$main_site-$label}"
+
+cd "$app"
+
+say "Copying local files from the main checkout"
+[[ -f .env ]] || cp "$main_app/.env" .env 2>/dev/null || cp .env.example .env
+for file in auth.json storage/oauth-private.key storage/oauth-public.key; do
+    if [[ -f "$main_app/$file" && ! -f "$file" ]]; then
+        mkdir -p "$(dirname "$file")"
+        cp -p "$main_app/$file" "$file"
+    fi
+done
+
+# Conductor copies every .env* file, and the main checkout's personal lerd
+# overrides (its database name, for one) must not follow it here.
+if [[ -f .env.lerd_override ]] && cmp -s .env.lerd_override "$main_app/.env.lerd_override"; then
+    rm .env.lerd_override
+fi
+
+# .lerd.yaml is gitignored. A workspace gets its own: no domains (the link
+# names it and the group puts it under the main site), no workers (queued jobs
+# run inline, and one scheduler is enough), and files on the local disk.
+if [[ ! -f .lerd.yaml ]]; then
+    cat > .lerd.yaml <<'YAML'
+framework: laravel
+secured: true
+services:
+  - mailpit
+  - postgres
+env_overrides:
+  FILESYSTEM_DISK: local
+  QUEUE_CONNECTION: sync
+YAML
+fi
+
+migrations() { (cd "$1/database/migrations" && ls -1 *.php 2>/dev/null) | sort; }
+only_main="$(comm -23 <(migrations "$main_app") <(migrations "$app") | wc -l | tr -d ' ')"
+only_here="$(comm -13 <(migrations "$main_app") <(migrations "$app") | wc -l | tr -d ' ')"
+
+db_mode="${SUNNY_LERD_DB:-}"
+if [[ -z "$db_mode" && -f "$state" ]]; then
+    db_mode="$(sed -n 's/^DB_MODE=//p' "$state")"
+fi
+if [[ -z "$db_mode" ]]; then
+    if (( only_main > 0 )); then
+        db_mode=empty
+        reason="the main checkout has $only_main migration(s) this branch lacks, so it is behind: merge main, or keep this empty database"
+    elif (( only_here > 0 )); then
+        db_mode=clone-main
+        reason="this branch adds $only_here migration(s), so it gets a copy of the main database to run them on"
+    else
+        db_mode=share
+        reason="the migrations match the main checkout's"
+    fi
+else
+    reason="chosen before (SUNNY_LERD_DB or an earlier run)"
+fi
+case "$db_mode" in share|clone-main|empty) ;; *) echo "Unknown SUNNY_LERD_DB: $db_mode"; exit 1 ;; esac
+echo "Database: $db_mode, $reason."
+
+say "Linking $site"
+if [[ -z "$(site_for_path "$app")" ]]; then
+    lerd link "$site"
+fi
+
+site_has_domain() {
+    awk -v n="$1" -v d="$2" '$1 == "-" && $2 == "name:" { cur = $3 } cur == n && $1 == "-" && $2 == d { found = 1 } END { exit !found }' "$sites_file"
+}
+
+if ! site_has_domain "$site" "$label.$main_site.test"; then
+    if [[ "$db_mode" == share ]]; then
+        lerd group add "$main_site" "$label" --share-db
+    else
+        lerd group add "$main_site" "$label"
+    fi
+fi
+
+say "Writing .env"
+lerd env
+
+if [[ ! -d vendor ]] && cmp -s composer.lock "$main_app/composer.lock" && [[ -f "$main_app/vendor/autoload.php" ]]; then
+    say "Cloning vendor/ from the main checkout"
+    cp -cR "$main_app/vendor" vendor 2>/dev/null || cp -R "$main_app/vendor" vendor
+fi
+say "Installing Composer dependencies"
+lerd composer install --no-interaction --no-progress
+
+if [[ ! -d node_modules ]] && cmp -s package-lock.json "$main_app/package-lock.json" && [[ -d "$main_app/node_modules" ]]; then
+    say "Cloning node_modules/ from the main checkout"
+    cp -cR "$main_app/node_modules" node_modules 2>/dev/null || cp -R "$main_app/node_modules" node_modules
+elif [[ ! -d node_modules ]] || [[ package-lock.json -nt node_modules ]]; then
+    say "Installing npm dependencies"
+    lerd npm ci --no-audit --no-fund
+fi
+
+say "Building assets"
+lerd npm run build
+
+db_name() { sed -n 's/^DB_DATABASE=//p' "$1/.env" | tr -d '"' | head -1; }
+
+if [[ ! -f "$state" ]]; then
+    case "$db_mode" in
+        clone-main)
+            say "Copying the main database into $(db_name .)"
+            dump_dir="$(mktemp -d -t sunnyhome-db)"
+            (cd "$main_app" && lerd db:export --database "$(db_name "$main_app")" --output "$dump_dir/main.sql")
+            lerd db:import "$dump_dir/main.sql" --database "$(db_name .)" --fresh
+            rm -rf "$dump_dir"
+            ;;
+    esac
+fi
+
+if [[ "$db_mode" != share ]]; then
+    say "Running migrations"
+    lerd php artisan migrate --force --no-interaction
+fi
+
+# A new empty database gets the Strawhat Pirates demo team, once, so there is
+# someone to sign in as. The seeder is not safe to run twice.
+if [[ "$db_mode" == empty && ! -f "$state" ]]; then
+    say "Seeding the demo team (luffy@strawhat.pirates / password)"
+    lerd php artisan db:seed --force --no-interaction
+fi
+
+mkdir -p "$(dirname "$state")"
+cat > "$state" <<STATE
+SITE=$site
+LABEL=$label
+DB_MODE=$db_mode
+DB_DATABASE=$(db_name .)
+STATE
+
+say "Ready: https://$label.$main_site.test (database $(db_name .), $db_mode)"
