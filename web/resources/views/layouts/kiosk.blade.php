@@ -104,7 +104,7 @@
         </style>
     </head>
     <body
-        class="min-h-screen bg-white dark:bg-zinc-800"
+        class="h-dvh overflow-hidden bg-white dark:bg-zinc-800"
         @if ($kioskTeam->rotation !== 0)
             data-rotation="{{ $kioskTeam->rotation }}"
         @endif
@@ -127,7 +127,7 @@
             </button>
         </x-kiosk.sidebar>
 
-        <flux:main class="!p-0">
+        <flux:main class="min-h-0 overflow-y-auto !p-0">
             {{ $slot }}
         </flux:main>
 

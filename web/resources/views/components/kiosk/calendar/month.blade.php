@@ -11,12 +11,12 @@
             @endforeach
         </div>
 
-        <div class="grid min-h-0 grid-cols-7 auto-rows-[minmax(7rem,1fr)] divide-x divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-700">
+        <div class="grid min-h-0 grid-cols-7 auto-rows-[minmax(max-content,1fr)] divide-x divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-700">
             @foreach ($this->monthDays as $day)
                 <div
                     wire:key="calendar-day-{{ $day['date']->toDateString() }}"
                     @class([
-                        'flex min-h-0 flex-col gap-1 overflow-hidden p-2',
+                        'flex min-h-28 flex-col gap-1 overflow-hidden p-2',
                         'bg-white dark:bg-zinc-950' => $day['is_current_month'] && ! $day['is_today'],
                         'bg-zinc-50 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-500' => ! $day['is_current_month'] && ! $day['is_today'],
                         'bg-blue-100 dark:bg-blue-900' => $day['is_today'],

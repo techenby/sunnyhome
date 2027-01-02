@@ -123,7 +123,11 @@ test('day view marks the current time and opens near it', function () {
                 const scroller = document.querySelector('[data-now-line]').closest('.overflow-y-auto');
                 const box = scroller.getBoundingClientRect();
 
-                return line.top >= box.top && line.bottom <= box.bottom;
+                return scroller.scrollTop > 0
+                    && scroller.scrollHeight > scroller.clientHeight
+                    && document.scrollingElement.scrollTop === 0
+                    && line.top >= box.top && line.bottom <= box.bottom
+                    && line.top >= 0 && line.bottom <= window.innerHeight;
             })()
             JS);
 });
