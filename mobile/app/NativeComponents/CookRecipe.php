@@ -2,6 +2,7 @@
 
 namespace App\NativeComponents;
 
+use App\Enums\CookTimerAlert;
 use App\Support\Amount;
 use App\Support\CookTimerAlerts;
 use App\Support\Toast;
@@ -13,6 +14,7 @@ use Native\Mobile\Attributes\Poll;
 use Native\Mobile\Facades\Haptics;
 use NativePHP\LocalNotifications\Events\PermissionGranted;
 use SRWieZ\NativePHP\Mobile\Screen\Facades\Screen;
+use Techenby\Ring\Events\PermissionChanged;
 
 class CookRecipe extends Component
 {
@@ -40,6 +42,8 @@ class CookRecipe extends Component
     public int $timerSeconds = 0;
 
     public bool $timerRings = false;
+
+    public bool $timerNotifies = false;
 
     /** @var array<int, int> */
     public array $timerPositions = [];
@@ -264,24 +268,53 @@ class CookRecipe extends Component
             return;
         }
 
+        if ($this->timerStep !== null) {
+            app(CookTimerAlerts::class)->cancel((int) $this->param('id'), $this->timerStep);
+        }
+
         $this->timerStep = $step;
         $this->timerSeconds = $seconds;
         $this->timerEndsAt = now()->timestamp + $seconds;
-        $this->timerRings = app(CookTimerAlerts::class)->start(
+        $this->useAlert(app(CookTimerAlerts::class)->start(
             (int) $this->param('id'),
             (string) ($this->recipe['name'] ?? 'Recipe'),
             $step,
             now()->addSeconds($seconds),
-        );
+        ));
         $this->remember();
     }
 
     public function stopTimer(): void
     {
+        $step = $this->timerStep;
+
         $this->clearTimer();
         $this->remember();
 
-        app(CookTimerAlerts::class)->clear((int) $this->param('id'));
+        if ($step !== null) {
+            app(CookTimerAlerts::class)->clear((int) $this->param('id'), $step);
+        }
+    }
+
+    /**
+     * The answer to the alarm permission prompt the first timer raised. The
+     * timer went ahead with a notification, so set up its alarm now, or fall
+     * back to asking for notifications.
+     */
+    #[On(PermissionChanged::class)]
+    public function alarmsAnswered(string $authorization): void
+    {
+        if ($this->timerStep === null || $this->timerEndsAt === null || now()->timestamp >= $this->timerEndsAt) {
+            return;
+        }
+
+        $this->useAlert(app(CookTimerAlerts::class)->schedule(
+            (int) $this->param('id'),
+            (string) ($this->recipe['name'] ?? 'Recipe'),
+            $this->timerStep,
+            now()->setTimestamp($this->timerEndsAt),
+        ));
+        $this->remember();
     }
 
     #[On(PermissionGranted::class)]
@@ -299,17 +332,24 @@ class CookRecipe extends Component
         }
 
         $step = $this->timerStep;
+        $endedAt = $this->timerEndsAt;
         $rings = $this->timerRings;
+        $notified = $this->timerNotifies && $this->notifies;
         $this->timerPositions[$step] = ($this->timerPositions[$step] ?? 0) + 1;
         $this->clearTimer();
         $this->remember();
 
-        app(CookTimerAlerts::class)->finish((int) $this->param('id'));
+        $alerts = app(CookTimerAlerts::class);
+        $alerts->finish((int) $this->param('id'));
 
-        if (! $rings && ! $this->notifies) {
-            Haptics::vibrate();
-            Toast::info("Step {$step} timer is done", long: true);
+        if ($notified || ($rings && $alerts->rings((int) $this->param('id'), $step, $endedAt))) {
+            return;
         }
+
+        $alerts->cancel((int) $this->param('id'), $step);
+
+        Haptics::vibrate();
+        Toast::info("Step {$step} timer is done", long: true);
     }
 
     public function isChecked(int $index): bool
@@ -375,12 +415,37 @@ class CookRecipe extends Component
         $this->back();
     }
 
+    /**
+     * Stopping an alarm that opens cook mode sends the app its address. Cook
+     * mode is already on screen, so stay on it rather than open it again on
+     * top of itself.
+     *
+     * @param  array<string, mixed>  $event
+     */
+    protected function dispatchNativeEvent(array $event): void
+    {
+        $uri = ($event['event'] ?? '') === '__deeplink' ? ($event['payload']['uri'] ?? null) : null;
+
+        if (is_string($uri) && parse_url($uri, PHP_URL_PATH) === '/recipes/'.$this->param('id').'/cook') {
+            return;
+        }
+
+        parent::dispatchNativeEvent($event);
+    }
+
+    private function useAlert(CookTimerAlert $alert): void
+    {
+        $this->timerRings = $alert === CookTimerAlert::Alarm;
+        $this->timerNotifies = $alert === CookTimerAlert::Notification;
+    }
+
     private function clearTimer(): void
     {
         $this->timerStep = null;
         $this->timerEndsAt = null;
         $this->timerSeconds = 0;
         $this->timerRings = false;
+        $this->timerNotifies = false;
     }
 
     private function remember(): void
@@ -396,6 +461,7 @@ class CookRecipe extends Component
             'timerEndsAt' => $this->timerEndsAt,
             'timerSeconds' => $this->timerSeconds,
             'timerRings' => $this->timerRings,
+            'timerNotifies' => $this->timerNotifies,
             'timerPositions' => $this->timerPositions,
             'notifies' => $this->notifies,
         ], now()->addHours(12));
