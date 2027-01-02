@@ -22,16 +22,16 @@ test('reads page data exactly as it reads the same page from its link', function
     ];
     Http::fake([$url => Http::response(fakeRecipeHtml(['@context' => 'https://schema.org', '@graph' => [$recipe]]))]);
 
-    $fromLink = app(ImportRecipeFromUrl::class)->handle($url);
+    $fromLink = resolve(ImportRecipeFromUrl::class)->handle($url);
     Http::fake(fn () => throw new RuntimeException('Page data must not be fetched.'));
 
-    expect(app(ImportRecipeFromPageData::class)->handle(json_encode([['@context' => 'https://schema.org', '@graph' => [$recipe]]]), $url))
+    expect(resolve(ImportRecipeFromPageData::class)->handle(json_encode([['@context' => 'https://schema.org', '@graph' => [$recipe]]]), $url))
         ->toBe($fromLink)
         ->and($fromLink['name'])->toBe('Chocolate Cake');
 });
 
 test('refuses page data without a recipe', function (string $pageData) {
-    app(ImportRecipeFromPageData::class)->handle($pageData, 'https://example.com/cake');
+    resolve(ImportRecipeFromPageData::class)->handle($pageData, 'https://example.com/cake');
 })->with([
     'not json' => 'nope',
     'a number' => '42',
