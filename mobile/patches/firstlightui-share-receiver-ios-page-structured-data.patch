@@ -49,10 +49,10 @@ index 0000000..71285c6
 +
 +var ExtensionPreprocessingJS = new ShareReceiverPage();
 diff --git a/resources/ios/Extension/ShareViewController.swift b/resources/ios/Extension/ShareViewController.swift
-index 31c8ca0..9dafb6d 100644
+index 31c8ca0..2a60b8a 100644
 --- a/resources/ios/Extension/ShareViewController.swift
 +++ b/resources/ios/Extension/ShareViewController.swift
-@@ -39,16 +39,22 @@ final class ShareViewController: UIViewController {
+@@ -39,16 +39,17 @@ final class ShareViewController: UIViewController {
  
      private enum Entry {
          case file(name: String, original: String, mimeType: String)
@@ -60,11 +60,6 @@ index 31c8ca0..9dafb6d 100644
 +        case url(String, title: String?, structuredData: [String])
          case text(String)
  
-+        var isURL: Bool {
-+            if case .url = self { return true }
-+            return false
-+        }
-+
          var json: [String: Any] {
              switch self {
              case let .file(name, original, mimeType):
@@ -77,49 +72,60 @@ index 31c8ca0..9dafb6d 100644
                  return entry
              case let .text(text):
                  return ["kind": "text", "text": text]
-@@ -165,20 +171,39 @@ final class ShareViewController: UIViewController {
+@@ -162,22 +163,48 @@ final class ShareViewController: UIViewController {
+         var skipped = 0
+         var fileIndex = 0
+ 
++        // Safari ran ShareReceiverPage.js on the page: its results come as a property list, in
++        // the same item as the link or in one of its own depending on the iOS version.
++        let page = options.urls ? await loadPage(items.flatMap { $0.attachments ?? [] }) : nil
++        var sharedURLs = Set<String>()
++
          // One attachment at a time, so items keep the order they were shared in.
          for item in items {
              let title = item.attributedTitle?.string ?? item.attributedContentText?.string
-+            let attachments = item.attachments ?? []
-+
-+            // Safari ran ShareReceiverPage.js on the page: its results come as a property list.
-+            let page = options.urls ? await loadPage(attachments) : nil
-+            var sharedPage = false
-+
-+            for provider in attachments {
-+                if page != nil, provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier) {
+ 
+             for provider in item.attachments ?? [] {
++                // The script's results, with no link of their own: added below if no link came.
++                if page != nil, provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier),
++                   !provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
 +                    continue
 +                }
- 
--            for provider in item.attachments ?? [] {
++
                  guard entries.count < options.maxItems else {
                      skipped += 1
                      continue
                  }
  
 -                if let entry = await receive(provider, title: title, index: fileIndex, into: partial, options) {
-+                if let entry = await receive(provider, title: title, page: page, index: fileIndex, into: partial, options) {
-                     if case .file = entry { fileIndex += 1 }
-+                    if entry.isURL { sharedPage = true }
-                     entries.append(entry)
-                 } else {
+-                    if case .file = entry { fileIndex += 1 }
+-                    entries.append(entry)
+-                } else {
++                guard let entry = await receive(provider, title: title, page: page, index: fileIndex, into: partial, options) else {
                      skipped += 1
-                 }
-             }
-+
-+            // A page shared with no separate link attachment: its address comes from the script.
-+            if let page, !sharedPage, let url = page.url {
-+                if entries.count < options.maxItems {
-+                    entries.append(.url(url, title: page.title ?? title, structuredData: page.structuredData))
-+                } else {
-+                    skipped += 1
++                    continue
 +                }
++
++                if case let .url(url, _, _) = entry {
++                    // The same page's link, handed over twice.
++                    guard sharedURLs.insert(url).inserted else { continue }
+                 }
++
++                if case .file = entry { fileIndex += 1 }
++                entries.append(entry)
 +            }
++        }
++
++        // A page shared with no link attachment at all: its address comes from the script.
++        if let page, sharedURLs.isEmpty, let url = page.url {
++            if entries.count < options.maxItems {
++                entries.append(.url(url, title: page.title, structuredData: page.structuredData))
++            } else {
++                skipped += 1
+             }
          }
  
-         guard !entries.isEmpty else {
-@@ -207,14 +232,14 @@ final class ShareViewController: UIViewController {
+@@ -207,14 +234,14 @@ final class ShareViewController: UIViewController {
          }
      }
  
@@ -136,7 +142,7 @@ index 31c8ca0..9dafb6d 100644
          }
  
          // Text, such as from Notes, or a link shared as text.
-@@ -223,7 +248,7 @@ final class ShareViewController: UIViewController {
+@@ -223,7 +250,7 @@ final class ShareViewController: UIViewController {
              let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
  
              if options.urls, let url = URL(string: trimmed), ["http", "https"].contains(url.scheme?.lowercased() ?? ""), !trimmed.contains(" ") {
@@ -145,15 +151,16 @@ index 31c8ca0..9dafb6d 100644
              }
  
              if options.text, !trimmed.isEmpty {
-@@ -284,6 +309,55 @@ final class ShareViewController: UIViewController {
+@@ -284,6 +311,56 @@ final class ShareViewController: UIViewController {
          }
      }
  
 +    /// What ShareReceiverPage.js read from the page Safari shared. Untrusted: it came from the page.
++    /// The script caps the text in UTF-16 units; these caps count UTF-8 bytes, up to three a unit.
 +    private struct Page {
 +        static let maxBlocks = 20
-+        static let maxBlockLength = 256 * 1024
-+        static let maxTotalLength = 512 * 1024
++        static let maxBlockLength = 3 * 256 * 1024
++        static let maxTotalLength = 3 * 512 * 1024
 +
 +        let url: String?
 +        let title: String?
