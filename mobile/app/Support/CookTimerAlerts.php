@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\CookTimerAlert;
+use App\Enums\CookTimerEnding;
 use Carbon\CarbonInterface;
 use NativePHP\LocalNotifications\Facades\LocalNotifications;
 use Techenby\Ring\Authorization;
@@ -23,11 +24,11 @@ use Vos\LiveActivities\LiveActivity;
 class CookTimerAlerts
 {
     /**
-     * How long after a timer ends cook mode still counts as having been open
-     * for it. Cook mode checks every second, so later than this the cook was
-     * away and any alarm has already rung.
+     * How long cook mode waits on an ended timer before deciding nothing
+     * rang. An alarm can take a second to start, and word that it was
+     * stopped a second to arrive.
      */
-    private const OPEN_AT_END_SECONDS = 5;
+    private const SETTLE_SECONDS = 5;
 
     /**
      * Sets up the alerts for a step's timer and shows it on the lock screen.
@@ -44,19 +45,20 @@ class CookTimerAlerts
     }
 
     /**
-     * Sets up what tells the cook the step's timer is done. Each step has its
-     * own alarm, so starting one step's timer leaves another step's snoozed
-     * "+1 min" ringing.
+     * Sets up what tells the cook the step's timer is done, replacing what
+     * was set up for it before. Each step has its own alarm, so starting one
+     * step's timer leaves another step's snoozed "+1 min" ringing. The
+     * alarm is scheduled before the notification is removed, so a timer is
+     * never left with neither.
      *
      * While iOS hasn't asked about alarms yet, scheduling one would wait on
      * the permission prompt and hold up the screen, so this asks without
-     * waiting and sends a notification for now. The answer arrives as a
-     * PermissionChanged event, and the caller schedules again.
+     * waiting and sends a notification for now. Cook mode schedules again
+     * once the answer arrives, or the next time it opens.
      */
     public function schedule(int $recipeId, string $recipeName, int $step, CarbonInterface $endsAt): CookTimerAlert
     {
-        $this->cancel($recipeId, $step);
-
+        $id = $this->alarmId($recipeId, $step);
         $status = Ring::status();
 
         if ($status->authorization === Authorization::NotDetermined && isIos()) {
@@ -67,7 +69,7 @@ class CookTimerAlerts
             return CookTimerAlert::Notification;
         }
 
-        $rings = Ring::at($this->key($recipeId, $step), $endsAt)
+        $rings = Ring::at($id, $endsAt)
             ->title("Step {$step} timer · {$recipeName}")
             ->repeatButton('+1 min', 60)
             ->opens("/recipes/{$recipeId}/cook")
@@ -75,9 +77,12 @@ class CookTimerAlerts
             ->schedule();
 
         if ($rings) {
+            LocalNotifications::cancel($id);
+
             return $status->exact ? CookTimerAlert::Alarm : CookTimerAlert::LateAlarm;
         }
 
+        Ring::cancel($id);
         LocalNotifications::requestPermission();
 
         $this->notify($recipeId, $recipeName, $step, $endsAt);
@@ -86,32 +91,62 @@ class CookTimerAlerts
     }
 
     /**
-     * Whether the step's alarm is ringing, or rang while the cook was away.
-     * Alarms can be switched off in Settings while a timer runs, which
-     * silences it, so this asks the phone again rather than trusting what
-     * it said when the timer started.
+     * Decides whether anything told the cook that a step's timer ended. Only
+     * call this while the app is in the foreground: a late alarm that hasn't
+     * rung yet is cancelled, since cook mode alerts the cook itself.
+     *
+     * @param  bool  $heard  The phone said the alarm was stopped or snoozed.
+     * @param  int  $awakeSince  When cook mode was last opened or brought back to the foreground.
+     * @param  bool  $notifies  The cook allowed notifications.
      */
-    public function rings(int $recipeId, int $step, int $endedAt): bool
+    public function settle(int $recipeId, int $step, int $endedAt, CookTimerAlert $alert, bool $heard, int $awakeSince, bool $notifies): CookTimerEnding
     {
+        if ($alert === CookTimerAlert::Notification) {
+            return $notifies ? CookTimerEnding::Alerted : CookTimerEnding::Missed;
+        }
+
+        if ($heard) {
+            return CookTimerEnding::Alerted;
+        }
+
+        $id = $this->alarmId($recipeId, $step);
+        $alarm = collect(Ring::scheduled())->first(fn (ScheduledAlarm $alarm): bool => $alarm->id === $id);
+
+        if ($alarm !== null && ($alarm->ringing || $alarm->firesAt->timestamp > $endedAt + self::SETTLE_SECONDS)) {
+            return CookTimerEnding::Alerted;
+        }
+
         $status = Ring::status();
+        $allowed = $status->authorization === Authorization::Authorized;
+        $now = now()->timestamp;
 
-        if ($status->authorization !== Authorization::Authorized || ! $status->exact) {
-            return false;
+        if ($alarm !== null) {
+            if ($alert === CookTimerAlert::Alarm && $allowed && $status->exact && $now - $endedAt <= self::SETTLE_SECONDS) {
+                return CookTimerEnding::Waiting;
+            }
+
+            Ring::cancel($id);
+
+            return CookTimerEnding::Missed;
         }
 
-        if (now()->timestamp - $endedAt > self::OPEN_AT_END_SECONDS) {
-            return true;
+        if (! $allowed) {
+            return CookTimerEnding::Missed;
         }
 
-        return collect(Ring::scheduled())->contains(fn (ScheduledAlarm $alarm): bool => $alarm->id === $this->key($recipeId, $step));
+        if ($now < max($endedAt, $awakeSince) + self::SETTLE_SECONDS) {
+            return CookTimerEnding::Waiting;
+        }
+
+        return $awakeSince <= $endedAt ? CookTimerEnding::Missed : CookTimerEnding::Unknown;
     }
 
     private function notify(int $recipeId, string $recipeName, int $step, CarbonInterface $endsAt): void
     {
-        LocalNotifications::send($this->key($recipeId, $step))
+        LocalNotifications::send($this->alarmId($recipeId, $step))
             ->title("Step {$step} timer is done")
             ->body($recipeName)
-            ->delay(max(1, (int) now()->diffInSeconds($endsAt)))
+            ->scheduledAt($endsAt)
             ->url("/recipes/{$recipeId}/cook");
     }
 
@@ -155,8 +190,18 @@ class CookTimerAlerts
      */
     public function cancel(int $recipeId, int $step): void
     {
-        Ring::cancel($this->key($recipeId, $step));
-        LocalNotifications::cancel($this->key($recipeId, $step));
+        Ring::cancel($this->alarmId($recipeId, $step));
+        LocalNotifications::cancel($this->alarmId($recipeId, $step));
+    }
+
+    /**
+     * Cancels the alarm and notification of a timer started before each step
+     * had its own, which used the recipe's id alone.
+     */
+    public function cancelOneForTheRecipe(int $recipeId): void
+    {
+        Ring::cancel("cook-timer-{$recipeId}");
+        LocalNotifications::cancel("cook-timer-{$recipeId}");
     }
 
     public function finish(int $recipeId): void
@@ -174,7 +219,7 @@ class CookTimerAlerts
         }, report: fn (Throwable $e): bool => false);
     }
 
-    private function key(int $recipeId, int $step): string
+    public function alarmId(int $recipeId, int $step): string
     {
         return "cook-timer-{$recipeId}-step-{$step}";
     }
