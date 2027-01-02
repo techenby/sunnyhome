@@ -60,7 +60,7 @@ class ImportRecipeFromUrl extends Tool
         $recipe = $create->handle($request->user()->currentTeam, [
             ...Arr::except($data, 'image'),
             'photo' => $downloadPhoto->handle($data['image']),
-        ]);
+        ], photoIsOptional: true);
 
         return Response::text(json_encode($recipe->only([
             'id', 'name', 'slug', 'description', 'ingredients', 'instructions',

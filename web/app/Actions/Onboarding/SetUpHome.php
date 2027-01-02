@@ -121,7 +121,7 @@ class SetUpHome
             $this->createRecipe->handle($team, [
                 ...array_filter(Arr::except($data, 'image'), fn (mixed $value): bool => filled($value)),
                 'photo' => $this->downloadRecipePhoto->handle($data['image']),
-            ]);
+            ], photoIsOptional: true);
         } catch (Throwable $e) {
             report($e);
         }

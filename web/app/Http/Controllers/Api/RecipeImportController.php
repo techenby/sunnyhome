@@ -39,7 +39,7 @@ class RecipeImportController extends Controller
                 ...array_filter(Arr::except($data, 'image'), fn (mixed $value): bool => $value !== null),
                 'photo' => $downloadPhoto->handle($data['image']),
                 'client_uuid' => $uuid,
-            ]),
+            ], photoIsOptional: true),
         );
 
         return RecipeResource::make($recipe)

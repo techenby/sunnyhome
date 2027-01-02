@@ -2,9 +2,15 @@
 
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use League\Flysystem\Config;
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
+use League\Flysystem\UnableToWriteFile;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -83,6 +89,30 @@ function fakeRecipeHtml(array $schema): string
 function fakePhotoResponse(string $contentType = 'image/jpeg'): PromiseInterface
 {
     return Http::response(UploadedFile::fake()->image('photo.jpg', 40, 30)->get(), 200, ['Content-Type' => $contentType]);
+}
+
+/**
+ * Fake the default disk so it can be read and cleaned up, but refuses to write anything.
+ */
+function failStorageWrites(): void
+{
+    Storage::fake();
+    $root = Storage::path('');
+
+    $adapter = new class($root) extends LocalFilesystemAdapter
+    {
+        public function write(string $path, string $contents, Config $config): void
+        {
+            throw UnableToWriteFile::atLocation($path, 'The disk is full.');
+        }
+
+        public function writeStream(string $path, $contents, Config $config): void
+        {
+            throw UnableToWriteFile::atLocation($path, 'The disk is full.');
+        }
+    };
+
+    Storage::set(config('filesystems.default'), new FilesystemAdapter(new Filesystem($adapter), $adapter, ['root' => $root]));
 }
 
 function fakeSampleRecipe(): void
