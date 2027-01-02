@@ -75,3 +75,54 @@ test('gives up when a page keeps redirecting', function () {
 
     Http::assertSentCount(PublicHttp::MAX_REDIRECTS + 1);
 });
+
+test('says where a redirect ended up', function () {
+    Http::fake([
+        'example.com/start' => Http::response('', 301, ['Location' => 'https://www.example.com/finish']),
+        'www.example.com/finish' => Http::response('done'),
+    ]);
+
+    expect(resolve(PublicHttp::class)->fetch('https://example.com/start'))
+        ->url->toBe('https://www.example.com/finish')
+        ->response->body()->toBe('done');
+});
+
+test('asks for compression it can read and decodes it', function (string $encoding, Closure $compress) {
+    Http::fake(['example.com/*' => Http::response($compress('hello'), 200, ['Content-Encoding' => $encoding])]);
+
+    $response = resolve(PublicHttp::class)->get('https://example.com/page');
+
+    expect($response->body())->toBe('hello')
+        ->and($response->header('Content-Encoding'))->toBe('');
+
+    Http::assertSent(fn (Request $request): bool => $request->header('Accept-Encoding') === ['gzip, deflate']);
+})->with([
+    'gzip' => ['gzip', fn (string $body): string => gzencode($body)],
+    'deflate' => ['deflate', fn (string $body): string => gzcompress($body)],
+]);
+
+test('refuses a body that is too large once decoded', function (Closure $response) {
+    Http::fake(['example.com/*' => $response()]);
+
+    expect(fn () => resolve(PublicHttp::class)->get('https://example.com/page'))->toThrow(ConnectionException::class);
+})->with([
+    'compressed' => fn () => fn () => Http::response(gzencode(str_repeat('a', PublicHttp::MAX_BYTES + 1)), 200, ['Content-Encoding' => 'gzip']),
+    'plain' => fn () => fn () => Http::response(str_repeat('a', PublicHttp::MAX_BYTES + 1)),
+    'damaged' => fn () => fn () => Http::response('not really gzip', 200, ['Content-Encoding' => 'gzip']),
+    'an encoding it cannot read' => fn () => fn () => Http::response('hello', 200, ['Content-Encoding' => 'br']),
+]);
+
+test('gives redirects one time limit between them', function () {
+    Http::fake([
+        'example.com/start' => function () {
+            $this->travel(11)->seconds();
+
+            return Http::response('', 302, ['Location' => '/finish']);
+        },
+        'example.com/finish' => Http::response('done'),
+    ]);
+
+    expect(fn () => resolve(PublicHttp::class)->get('https://example.com/start'))->toThrow(ConnectionException::class, 'took too long');
+
+    Http::assertSentCount(1);
+});

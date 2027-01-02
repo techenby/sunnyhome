@@ -5,6 +5,7 @@ use App\Mcp\Tools\Recipes\ImportRecipeFromUrl;
 use App\Models\Recipe;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 test('it imports a recipe from a url and saves it to the current team', function () {
     Http::fake([
@@ -99,3 +100,25 @@ test('it refuses imports after 30 in a minute', function () {
         ->tool(ImportRecipeFromUrl::class, ['url' => 'https://example.com/blog-post'])
         ->assertHasErrors(['No recipe data found on this page.']);
 });
+
+test('it saves the recipe’s photo, or the recipe alone when the photo fails', function (Closure $photo, bool $saved) {
+    Storage::fake();
+    Http::fake([
+        'https://example.com/*' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Chocolate Cake',
+            'image' => ['https://cdn.example.com/cake.jpg'],
+        ])),
+        'cdn.example.com/*' => $photo(),
+    ]);
+    $user = User::factory()->create();
+
+    SunnyServer::actingAs($user)
+        ->tool(ImportRecipeFromUrl::class, ['url' => 'https://example.com/chocolate-cake'])
+        ->assertOk();
+
+    expect(Recipe::sole()->photo_path)->toBe($saved ? "teams/{$user->current_team_id}/recipes/chocolate-cake.jpg" : null);
+})->with([
+    'a photo' => [fn () => fn () => fakePhotoResponse(), true],
+    'a missing photo' => [fn () => fn () => Http::response('', 404), false],
+]);

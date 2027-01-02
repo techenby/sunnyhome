@@ -10,6 +10,7 @@ use App\Enums\TimeOfDay;
 use App\Models\User;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 test('it creates the places that were picked', function () {
     $user = User::factory()->needsOnboarding()->create();
@@ -71,6 +72,26 @@ test('it imports the sample recipe and keeps its source', function () {
         ->and($recipe->servings)->toBe('12')
         ->and($recipe->ingredients)->toHaveCount(2)
         ->and($recipe->instructions)->toHaveCount(1);
+});
+
+test('it imports the sample recipe’s photo', function () {
+    Storage::fake();
+    Http::fake([
+        'safelydelish.com/apple-cider-donuts/' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Apple Cider Donuts',
+            'image' => 'https://safelydelish.com/wp-content/uploads/donuts.jpg',
+        ])),
+        'safelydelish.com/wp-content/uploads/donuts.jpg' => fakePhotoResponse(),
+    ]);
+    $user = User::factory()->needsOnboarding()->create();
+
+    resolve(SetUpHome::class)->handle($user, [], ['recipe']);
+
+    $recipe = $user->currentTeam->recipes()->sole();
+
+    expect($recipe->photo_path)->toBe("teams/{$user->current_team_id}/recipes/apple-cider-donuts.jpg")
+        ->and($recipe->thumb_path)->not->toBeNull();
 });
 
 test('it skips the sample recipe when the import fails, and still sets up the rest', function () {

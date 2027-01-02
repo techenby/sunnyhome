@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Mcp\Tools\Recipes;
 
 use App\Actions\Recipes\CreateRecipe as CreateRecipeAction;
+use App\Actions\Recipes\DownloadRecipePhoto;
 use App\Actions\Recipes\ImportRecipeFromUrl as ImportRecipeFromUrlAction;
 use App\Actions\Recipes\RecipePageUnavailable;
 use App\Models\Recipe;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Http\Request as HttpRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Mcp\Request;
@@ -21,10 +23,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Throwable;
 
 #[IsOpenWorld]
-#[Description("Import a recipe from a web page URL and save it to the current team. Fetches the page, extracts the recipe's structured data (name, ingredients, instructions, times, nutrition, tags), and creates the recipe. Fails if the page has no recipe data.")]
+#[Description("Import a recipe from a web page URL and save it to the current team. Fetches the page, extracts the recipe's structured data (name, ingredients, instructions, times, nutrition, tags, photo), and creates the recipe. Fails if the page has no recipe data.")]
 class ImportRecipeFromUrl extends Tool
 {
-    public function handle(Request $request, ImportRecipeFromUrlAction $import, CreateRecipeAction $create): Response
+    public function handle(Request $request, ImportRecipeFromUrlAction $import, CreateRecipeAction $create, DownloadRecipePhoto $downloadPhoto): Response
     {
         Gate::forUser($request->user())->authorize('create', Recipe::class);
 
@@ -55,7 +57,10 @@ class ImportRecipeFromUrl extends Tool
             return Response::error('No recipe name found on this page.');
         }
 
-        $recipe = $create->handle($request->user()->currentTeam, $data);
+        $recipe = $create->handle($request->user()->currentTeam, [
+            ...Arr::except($data, 'image'),
+            'photo' => $downloadPhoto->handle($data['image']),
+        ], photoIsOptional: true);
 
         return Response::text(json_encode($recipe->only([
             'id', 'name', 'slug', 'description', 'ingredients', 'instructions',

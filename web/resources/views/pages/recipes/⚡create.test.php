@@ -5,6 +5,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Livewire\Livewire;
 
 test('can view page', function () {
@@ -90,6 +91,161 @@ test('can import recipe from url', function () {
         ->assertSet('form.cook_time', '40m')
         ->assertSet('form.total_time', '1h')
         ->assertSet('form.tags', ['Dinner', 'Slow Cooker', 'Vegetarian']);
+});
+
+test('import shows the recipe’s photo and saves it with the recipe', function () {
+    Storage::fake();
+    Http::fake([
+        'https://example.com/*' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Chocolate Cake',
+            'image' => [['@type' => 'ImageObject', 'url' => 'https://cdn.example.com/photos/chocolate-cake.jpg']],
+        ])),
+        'cdn.example.com/*' => fakePhotoResponse(),
+    ]);
+    $user = User::factory()->create();
+
+    $page = Livewire::actingAs($user)
+        ->test('pages::recipes.create')
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import')
+        ->assertSee('chocolate-cake.jpg');
+
+    expect(Recipe::count())->toBe(0)
+        ->and($page->get('form.photo')->getClientOriginalName())->toBe('chocolate-cake.jpg');
+
+    $page->call('save')->assertHasNoErrors();
+
+    $recipe = Recipe::sole();
+
+    expect($recipe->photo_path)->toBe("teams/{$user->current_team_id}/recipes/chocolate-cake.jpg")
+        ->and($recipe->thumb_path)->not->toBeNull();
+
+    Storage::assertExists([$recipe->photo_path, $recipe->thumb_path]);
+});
+
+test('import fills the form without a photo when the photo fails', function () {
+    Http::fake([
+        'https://example.com/*' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Chocolate Cake',
+            'image' => 'https://cdn.example.com/chocolate-cake.jpg',
+        ])),
+        'cdn.example.com/*' => Http::response('<html>Forbidden</html>', 403, ['Content-Type' => 'text/html']),
+    ]);
+
+    Livewire::actingAs(User::factory()->create())
+        ->test('pages::recipes.create')
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import')
+        ->assertSet('form.name', 'Chocolate Cake')
+        ->assertSet('form.photo', null)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Recipe::sole()->photo_path)->toBeNull();
+});
+
+function fakeImportedPhotoPage(string $photoName = 'chocolate-cake.jpg'): void
+{
+    Http::fake([
+        'https://example.com/*' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Chocolate Cake',
+            'image' => "https://cdn.example.com/{$photoName}",
+        ])),
+        'cdn.example.com/*' => fakePhotoResponse(),
+    ]);
+}
+
+function pendingUploadExists(string $filename): bool
+{
+    return FileUploadConfiguration::storage()->exists(FileUploadConfiguration::path($filename));
+}
+
+test('import keeps a photo someone picked themselves', function () {
+    fakeImportedPhotoPage();
+
+    Livewire::actingAs(User::factory()->create())
+        ->test('pages::recipes.create')
+        ->set('form.photo', UploadedFile::fake()->image('my-cake.png'))
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import')
+        ->assertSet('form.name', 'Chocolate Cake')
+        ->assertSee('my-cake.png')
+        ->assertDontSee('chocolate-cake.jpg');
+});
+
+test('a second import replaces the photo from the first and removes its file', function () {
+    fakeImportedPhotoPage();
+
+    $page = Livewire::actingAs(User::factory()->create())
+        ->test('pages::recipes.create')
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import');
+
+    $first = $page->get('form.photo')->getFilename();
+
+    $page->call('import');
+
+    expect($page->get('form.photo')->getFilename())->not->toBe($first)
+        ->and(pendingUploadExists($first))->toBeFalse()
+        ->and(pendingUploadExists($page->get('form.photo')->getFilename()))->toBeTrue();
+});
+
+test('removing the imported photo saves the recipe without it', function () {
+    Storage::fake();
+    fakeImportedPhotoPage();
+
+    $page = Livewire::actingAs(User::factory()->create())
+        ->test('pages::recipes.create')
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import');
+
+    $pending = $page->get('form.photo')->getFilename();
+
+    $page->call('removePhoto')
+        ->assertSet('form.photo', null)
+        ->assertDontSee('chocolate-cake.jpg')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Recipe::sole()->photo_path)->toBeNull()
+        ->and(pendingUploadExists($pending))->toBeFalse()
+        ->and(Storage::allFiles())->toBe([]);
+});
+
+test('an imported photo that waited too long asks to be added again', function () {
+    Storage::fake();
+    fakeImportedPhotoPage();
+
+    $page = Livewire::actingAs(User::factory()->create())
+        ->test('pages::recipes.create')
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import');
+
+    FileUploadConfiguration::storage()->delete(FileUploadConfiguration::path($page->get('form.photo')->getFilename()));
+
+    $page->call('save')
+        ->assertHasErrors('form.photo')
+        ->assertSet('form.photo', null);
+
+    expect(Recipe::count())->toBe(0);
+});
+
+test('a photo that cannot be saved shows an error and keeps the form', function () {
+    failStorageWrites();
+    fakeImportedPhotoPage();
+
+    Livewire::actingAs(User::factory()->create())
+        ->test('pages::recipes.create')
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import')
+        ->call('save')
+        ->assertHasErrors('form.photo')
+        ->assertSet('form.name', 'Chocolate Cake');
+
+    expect(Recipe::count())->toBe(0);
 });
 
 test('import does not set tags when none match', function () {

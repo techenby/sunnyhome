@@ -115,12 +115,6 @@ parameters:
 			path: app/Actions/Photos/CreateThumbnail.php
 
 		-
-			message: '#^Parameter \#1 \$photoPath of method App\\Actions\\Photos\\CreateThumbnail\:\:handle\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Actions/Recipes/CreateRecipe.php
-
-		-
 			message: '#^Call to function array_is_list\(\) with array\<string, mixed\> will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 1
@@ -155,12 +149,6 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: app/Actions/Recipes/ImportRecipeFromUrl.php
-
-		-
-			message: '#^Parameter \#1 \$photoPath of method App\\Actions\\Photos\\CreateThumbnail\:\:handle\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Actions/Recipes/UpdateRecipe.php
 
 		-
 			message: '#^Unable to resolve the template type TKey in call to function collect$#'

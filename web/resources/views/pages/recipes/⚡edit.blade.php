@@ -36,7 +36,7 @@ new class extends Component {
         try {
             $data = (new ImportRecipeFromUrl)->handle($this->form->source);
 
-            $this->form->fill(array_filter($data));
+            $this->form->fillFromImport($data);
 
             Flux::toast(variant: 'success', heading: 'Recipe imported!', text: 'Review the fields below and click "Update Recipe" to save.');
         } catch (\RuntimeException $e) {

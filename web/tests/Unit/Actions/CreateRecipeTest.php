@@ -1,9 +1,12 @@
 <?php
 
 use App\Actions\Recipes\CreateRecipe;
+use App\Actions\Recipes\RecipePhotoNotSaved;
 use App\Models\Recipe;
 use App\Models\Team;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 
 test('it creates a recipe for the given team', function () {
@@ -124,4 +127,56 @@ test('a recipe created from a deleted parent still gets a copy of its photo', fu
     $recipe = (new CreateRecipe)->handle($team, ['name' => 'Stew (Remix)', 'parent_id' => $parent->id]);
 
     expect(Storage::get($recipe->photo_path))->toBe('stew photo');
+});
+
+test('a new photo never overwrites a file a renamed recipe still uses', function () {
+    Storage::fake();
+    $team = Team::factory()->create();
+    $renamed = Recipe::factory()->for($team)->create(['name' => 'Chocolate Cake', 'photo_path' => "teams/{$team->id}/recipes/chocolate-cake.jpg"]);
+    Storage::put($renamed->photo_path, 'first cake photo');
+    $renamed->update(['name' => 'Fudge Cake']);
+
+    $recipe = (new CreateRecipe)->handle($team, ['name' => 'Chocolate Cake', 'photo' => UploadedFile::fake()->image('cake.jpg')]);
+
+    expect($recipe->photo_path)->not->toBe($renamed->photo_path)->toStartWith("teams/{$team->id}/recipes/chocolate-cake-")
+        ->and(Storage::get($renamed->photo_path))->toBe('first cake photo');
+});
+
+test('a recipe is not created when its photo cannot be saved', function () {
+    failStorageWrites();
+    $team = Team::factory()->create();
+
+    expect(fn () => (new CreateRecipe)->handle($team, ['name' => 'Chocolate Cake', 'photo' => UploadedFile::fake()->image('cake.jpg')]))
+        ->toThrow(RecipePhotoNotSaved::class);
+
+    expect(Recipe::withTrashed()->count())->toBe(0)
+        ->and(Storage::allFiles())->toBe([]);
+});
+
+test('a recipe is created without an optional photo that cannot be saved', function () {
+    Exceptions::fake();
+    failStorageWrites();
+    $team = Team::factory()->create();
+
+    $recipe = (new CreateRecipe)->handle($team, ['name' => 'Chocolate Cake', 'photo' => UploadedFile::fake()->image('cake.jpg')], photoIsOptional: true);
+
+    expect($recipe->exists)->toBeTrue()
+        ->and($recipe->photo_path)->toBeNull()
+        ->and(Storage::allFiles())->toBe([]);
+
+    Exceptions::assertReported(RecipePhotoNotSaved::class);
+});
+
+test('a stored photo is removed when the recipe cannot be created', function () {
+    Storage::fake();
+    $team = Team::factory()->create();
+
+    $uuid = '9b2f6c1e-3d4a-4f5b-8c7d-1e2f3a4b5c6d';
+    Recipe::factory()->for($team)->create(['client_uuid' => $uuid]);
+
+    expect(fn () => (new CreateRecipe)->handle($team, ['name' => 'Chocolate Cake', 'client_uuid' => $uuid, 'photo' => UploadedFile::fake()->image('cake.jpg')]))
+        ->toThrow(UniqueConstraintViolationException::class);
+
+    expect(Recipe::withTrashed()->count())->toBe(1)
+        ->and(Storage::allFiles())->toBe([]);
 });

@@ -1,9 +1,12 @@
 <?php
 
+use App\Actions\Recipes\RecipePhotoNotSaved;
 use App\Models\Recipe;
 use App\Models\User;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Http::fake([
@@ -255,4 +258,91 @@ test('preview is only for members of the team', function () {
         ->assertForbidden();
 
     Http::assertNothingSent();
+});
+
+test('import saves the page’s photo and a thumbnail', function () {
+    Storage::fake();
+    Http::fake([
+        'example.com/donuts-with-photo' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Apple Cider Donuts',
+            'image' => ['@type' => 'ImageObject', 'url' => 'https://cdn.example.com/donuts.jpg'],
+        ])),
+        'cdn.example.com/donuts.jpg' => fakePhotoResponse(),
+    ]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import', $user->currentTeam), ['url' => 'https://example.com/donuts-with-photo'])
+        ->assertCreated();
+
+    $recipe = Recipe::sole();
+
+    expect($recipe->photo_path)->toBe("teams/{$user->current_team_id}/recipes/apple-cider-donuts.jpg")
+        ->and($recipe->thumb_path)->toStartWith("teams/{$user->current_team_id}/recipes/thumbs/apple-cider-donuts-");
+
+    Storage::assertExists([$recipe->photo_path, $recipe->thumb_path]);
+});
+
+test('import still saves the recipe when its photo can’t be downloaded', function () {
+    Storage::fake();
+    Http::fake([
+        'example.com/donuts-with-photo' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Apple Cider Donuts',
+            'image' => 'https://cdn.example.com/donuts.jpg',
+        ])),
+        'cdn.example.com/donuts.jpg' => Http::response('', 403),
+    ]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import', $user->currentTeam), ['url' => 'https://example.com/donuts-with-photo'])
+        ->assertCreated()
+        ->assertJsonPath('data.name', 'Apple Cider Donuts');
+
+    expect(Recipe::sole())->photo_path->toBeNull()->thumb_path->toBeNull()
+        ->and(Storage::allFiles())->toBe([]);
+});
+
+test('preview lists the page’s photo without downloading it', function () {
+    Http::fake([
+        'example.com/donuts-with-photo' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Apple Cider Donuts',
+            'image' => '/images/donuts.jpg',
+        ])),
+    ]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), ['url' => 'https://example.com/donuts-with-photo'])
+        ->assertOk()
+        ->assertJsonPath('data.image', ['https://example.com/images/donuts.jpg']);
+
+    Http::assertSentCount(1);
+});
+
+test('import saves the recipe without its photo when storage fails, and a retry returns that recipe', function () {
+    Exceptions::fake();
+    failStorageWrites();
+    Http::fake([
+        'example.com/donuts-with-photo' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Apple Cider Donuts',
+            'image' => 'https://cdn.example.com/donuts.jpg',
+        ])),
+        'cdn.example.com/donuts.jpg' => fakePhotoResponse(),
+    ]);
+    $user = User::factory()->create();
+    $request = ['url' => 'https://example.com/donuts-with-photo', 'client_uuid' => '9b2f6c1e-3d4a-4f5b-8c7d-1e2f3a4b5c6d'];
+
+    $first = $this->actingAs($user)->postJson(route('api.recipes.import', $user->currentTeam), $request)->assertCreated();
+    $retry = $this->actingAs($user)->postJson(route('api.recipes.import', $user->currentTeam), $request)->assertOk();
+
+    expect($retry->json('data.id'))->toBe($first->json('data.id'))
+        ->and(Recipe::sole()->photo_path)->toBeNull()
+        ->and(Storage::allFiles())->toBe([]);
+
+    Exceptions::assertReported(RecipePhotoNotSaved::class);
 });

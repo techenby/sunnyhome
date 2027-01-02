@@ -183,3 +183,18 @@ test('uses recipe url from schema when available', function () {
 
     expect($result['source'])->toBe('https://example.com/canonical-url');
 });
+
+test('reads photo addresses relative to the page a redirect ended on', function () {
+    Http::fake([
+        'example.com/old-cake' => Http::response('', 301, ['Location' => 'https://www.example.com/recipes/cake']),
+        'www.example.com/recipes/cake' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Cake',
+            'image' => ['images/cake.jpg', '/photos/cake.jpg'],
+        ])),
+    ]);
+
+    expect((new ImportRecipeFromUrl)->handle('https://example.com/old-cake'))
+        ->source->toBe('https://example.com/old-cake')
+        ->image->toBe(['https://www.example.com/recipes/images/cake.jpg', 'https://www.example.com/photos/cake.jpg']);
+});

@@ -4,50 +4,45 @@ declare(strict_types=1);
 
 namespace App\Actions\Recipes;
 
-use App\Actions\Photos\CreateThumbnail;
 use App\Models\Recipe;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
+use Throwable;
 
 class UpdateRecipe
 {
     /**
+     * Update a recipe. A new photo is stored first, and the old files are only deleted once the recipe points at the new ones.
+     *
      * @param  array<string, mixed>  $data
+     *
+     * @throws RecipePhotoNotSaved
      */
     public function handle(Recipe $recipe, array $data, bool $removePhoto = false): Recipe
     {
         $photo = Arr::pull($data, 'photo');
-
-        $recipe->update($data);
-
         $oldPaths = [$recipe->photo_path, $recipe->thumb_path];
 
-        if ($removePhoto && ! $photo instanceof UploadedFile) {
-            $recipe->update(['photo_path' => null, 'thumb_path' => null]);
+        $paths = match (true) {
+            $photo instanceof UploadedFile => (new StoreRecipePhoto)->handle($recipe->team_id, (string) ($data['name'] ?? $recipe->name), $photo),
+            $removePhoto => ['photo_path' => null, 'thumb_path' => null],
+            default => [],
+        };
 
-            (new DeleteUnusedRecipePhotos)->handle($oldPaths);
-        } elseif ($photo instanceof UploadedFile) {
-            $path = $photo->storeAs("teams/{$recipe->team_id}/recipes", $this->filename($recipe, $photo));
+        try {
+            $recipe->update([...$data, ...$paths]);
+        } catch (Throwable $exception) {
+            if ($photo instanceof UploadedFile) {
+                (new StoreRecipePhoto)->discard(array_values($paths));
+            }
 
-            $recipe->update(['photo_path' => $path, 'thumb_path' => (new CreateThumbnail)->handle($path)]);
+            throw $exception;
+        }
 
+        if ($paths !== []) {
             (new DeleteUnusedRecipePhotos)->handle($oldPaths);
         }
 
         return $recipe;
-    }
-
-    private function filename(Recipe $recipe, UploadedFile $photo): string
-    {
-        $extension = $photo->extension();
-        $filename = "{$recipe->slug}.{$extension}";
-
-        $takenByAnotherRecipe = Recipe::withTrashed()
-            ->whereKeyNot($recipe->id)
-            ->where('photo_path', "teams/{$recipe->team_id}/recipes/{$filename}")
-            ->exists();
-
-        return $takenByAnotherRecipe ? "{$recipe->slug}-" . Str::lower(Str::random(8)) . ".{$extension}" : $filename;
     }
 }

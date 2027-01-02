@@ -267,7 +267,7 @@ content:
             type: bold
       -
         type: text
-        text: ', then select the download button at the end of the field. SunnyHome fills in whatever it can read from the page.'
+        text: ', then select the download button at the end of the field. SunnyHome fills in whatever it can read from the page, including the photo when the site has one. The photo is saved with the recipe when you save it.'
   -
     type: set
     attrs:
