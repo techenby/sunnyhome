@@ -222,3 +222,248 @@ test('deleting a feed forgets its cached events', function () {
 
     expect(Cache::has(FetchCalendarEvents::cacheKey($feed)))->toBeFalse();
 });
+
+test('it reads the notes of an event', function () {
+    $ics = <<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:dentist@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T150000Z
+DTEND:20260505T160000Z
+SUMMARY:Dentist
+DESCRIPTION:<p>Bring the insurance card.<br>Ask about the sealant &amp; floss.</p>
+END:VEVENT
+BEGIN:VEVENT
+UID:scrub@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T170000Z
+DTEND:20260505T180000Z
+SUMMARY:Scrub the deck
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    $events = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
+
+    expect($events[0])
+        ->description->toBe("Bring the insurance card.\nAsk about the sealant & floss.")
+        ->and($events[1])
+        ->description->toBeNull();
+});
+
+test('it reads events cached before notes were kept', function () {
+    config(['cache.default' => 'database']);
+
+    $feed = CalendarFeed::factory()
+        ->withIcs(file_get_contents(base_path('tests/Fixtures/ics/events.ics')))
+        ->create();
+    $from = CarbonImmutable::parse('2026-05-05', 'America/Chicago');
+
+    Cache::put(FetchCalendarEvents::cacheKey($feed), [
+        'ics_fetched_at' => $feed->ics_fetched_at->getTimestamp(),
+        'ranges' => [$from->toIso8601String() . '/2' => [[
+            'title' => 'Crew Meeting',
+            'location' => 'The Galley',
+            'starts_at' => '2026-05-05T15:00:00+00:00',
+            'ends_at' => '2026-05-05T16:00:00+00:00',
+            'all_day' => false,
+            'response_status' => null,
+        ]]],
+    ]);
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, $from)->first())
+        ->title->toBe('Crew Meeting')
+        ->description->toBeNull();
+});
+
+test('it keeps angle brackets in plain-text notes', function () {
+    $ics = <<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:practice@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T150000Z
+DTEND:20260505T160000Z
+SUMMARY:Practice
+DESCRIPTION:Under-12s team <10 players needed. Organizer <bob@example.com> & co.
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
+        ->description->toBe('Under-12s team <10 players needed. Organizer <bob@example.com> & co.');
+});
+
+test('it replaces text that is not valid UTF-8', function () {
+    $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:cafe@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Caf\xE9 lunch\r\nLOCATION:Caf\xE9 Baratie\r\nDESCRIPTION:Order the cr\xEApes\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    $event = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first();
+
+    expect(mb_check_encoding($event['title'] . $event['location'] . $event['description'], 'UTF-8'))->toBeTrue()
+        ->and($event['title'])->toBe('Caf? lunch')
+        ->and(json_encode($event, JSON_THROW_ON_ERROR))->toBeString();
+});
+
+test('it reads the uid of an event', function () {
+    $feed = CalendarFeed::factory()
+        ->withIcs(file_get_contents(base_path('tests/Fixtures/ics/events.ics')))
+        ->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->pluck('uid')->all())
+        ->toBe(['crew-meeting@example.com', 'shore-leave@example.com']);
+});
+
+test('it keeps stray angle brackets in notes that also have HTML', function () {
+    $ics = <<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:dinner@example.com
+DTSTAMP:20260501T120000Z
+DTSTART:20260505T150000Z
+DTEND:20260505T160000Z
+SUMMARY:Dinner
+DESCRIPTION:Kids <10 eat free. Bring <b>snacks</b><br>Ask <bob@example.com>
+END:VEVENT
+END:VCALENDAR
+ICS;
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
+        ->description->toBe("Kids <10 eat free. Bring snacks\nAsk <bob@example.com>");
+});
+
+test('it reads rich-text notes with any tag name', function (string $notes, string $description) {
+    $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:dinner@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Dinner\r\nDESCRIPTION:{$notes}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
+        ->description->toBe($description);
+})->with([
+    'Google html-blob' => ['<html-blob>Bring <b>snacks</b></html-blob>', 'Bring snacks'],
+    'Outlook o:p' => ['<p>Bring snacks<o:p></o:p></p><p>Wear red</p>', "Bring snacks\nWear red"],
+    'a comment' => ['<!-- agenda -->Bring <i>snacks</i>', 'Bring snacks'],
+    'a lone bracket' => ['Kids <10 eat free. Bring <b>snacks</b>', 'Kids <10 eat free. Bring snacks'],
+    'a bracketed word' => ['Press <Enter> to <b>join</b>', 'Press <Enter> to join'],
+    'Outlook document' => ['<!DOCTYPE html><html><body><section>Agenda</section><dl><dt>Room</dt><dd>4</dd></dl></body></html>', "Agenda\nRoom\n4"],
+    'Word tags' => ['<w:Sdt><p>Bring <v:shape>snacks</v:shape></p></w:Sdt>', 'Bring snacks'],
+    'an XML prolog' => ['<?xml version="1.0"?><p>Bring snacks</p>', 'Bring snacks'],
+    'line breaks and a link' => ['Agenda:\\n- intros\\n- budget\\nSee <a href="https://x.test">doc</a>', "Agenda:\n- intros\n- budget\nSee doc"],
+]);
+
+test('it keeps a bracketed link in HTML notes', function () {
+    $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:call@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Call\r\nDESCRIPTION:Bring <b>snacks</b>. Join <https://zoom.us/j/123> now\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first())
+        ->description->toBe('Bring snacks. Join <https://zoom.us/j/123> now');
+});
+
+test('it reads notes as Google Calendar sends them', function () {
+    $feed = CalendarFeed::factory()->withIcs(file_get_contents(base_path('tests/Fixtures/ics/google-notes.ics')))->create();
+
+    $events = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
+
+    expect($events->pluck('description')->all())->toBe([
+        "Meeting will primarily be in Galley 270.\nZoom information: https://example.zoom.us/j/85012300000\nPassword: SUNNY",
+        "Galley 2nd Floor. Food and refreshments provided.\nLimited virtual participation from 4:30-5pm at: https://example.zoom.us/j/83735100000\nCome learn about our projects!\nMap Room Rebuild- Navigation Team\nGalley P&R- Kitchen Crew",
+        "Dear crew,\nOn behalf of the Kitchen Committee we invite you to an event on the evening of Tuesday April 17th.\nSummary of event:\nInvitees: everyone on deck\nPurpose: share what is working",
+        "Details: https://www.example.edu/events/speaker-series\nJoin Zoom Meeting\nexample.zoom.us/j/89046500000 (ID: 89046500000)\nJoin by phone\n(US) +1 555-010-0140\nJoining instructions",
+        "Site visit from the board.\nQuestions: nami@example.edu",
+    ]);
+});
+
+test('it reads notes as Outlook sends them', function () {
+    $feed = CalendarFeed::factory()->withIcs(file_get_contents(base_path('tests/Fixtures/ics/outlook-notes.ics')))->create();
+
+    $events = resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'));
+
+    expect($events->pluck('description')->all())->toBe([
+        "Microsoft Teams Need help? (https://aka.ms/JoinTeamsMeeting?omkt=en-US)\nJoin the meeting now (https://teams.microsoft.com/l/meetup-join/19%3ameeting_ABC123%40thread.v2/0?context=%7b%22Tid%22%3a%22abc%22%7d)\nMeeting ID: 262 533 515 116 74\nPasscode: kt62W4yJ\n\nFor organizers: Meeting options (https://teams.microsoft.com/meetingOptions/?organizerId=abc&tenantId=def)",
+        "Reminder - next week - Monday April 27 @ 12pm ET\n\nPlease join Robin, recruiter at Ohara, to explore careers.\nCheck out Our Vision (https://example.com/vision) and www.example.com/careers (http://www.example.com/careers)\nQuestions: robin@example.edu",
+        null,
+    ]);
+});
+
+test('every block tag also counts as a tag', function () {
+    $tags = explode('|', (new ReflectionClassConstant(FetchCalendarEvents::class, 'HTML_TAGS'))->getValue());
+
+    expect(explode('|', (new ReflectionClassConstant(FetchCalendarEvents::class, 'HTML_BLOCKS'))->getValue()))
+        ->each(fn ($block) => $block->toBeIn($tags));
+});
+
+test('it keeps which occurrence an event was, through the cache', function () {
+    config(['cache.default' => 'database']);
+
+    $feed = CalendarFeed::factory()->withIcs(<<<'ICS'
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sunny//Calendar Test//EN
+BEGIN:VEVENT
+UID:practice@example.com
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260501T170000
+DTEND;TZID=America/Chicago:20260501T180000
+RRULE:FREQ=WEEKLY
+SUMMARY:Practice
+END:VEVENT
+BEGIN:VEVENT
+UID:practice@example.com
+DTSTAMP:20260501T120000Z
+RECURRENCE-ID;TZID=America/Chicago:20260508T170000
+DTSTART;TZID=America/Chicago:20260515T170000
+DTEND;TZID=America/Chicago:20260515T180000
+SUMMARY:Practice (moved)
+END:VEVENT
+BEGIN:VEVENT
+UID:dentist@example.com
+DTSTAMP:20260501T120000Z
+DTSTART;TZID=America/Chicago:20260515T090000
+DTEND;TZID=America/Chicago:20260515T100000
+SUMMARY:Dentist
+END:VEVENT
+END:VCALENDAR
+ICS)->create();
+    $from = CarbonImmutable::parse('2026-05-15', 'America/Chicago');
+    $occurrences = fn () => resolve(FetchCalendarEvents::class)->handle($feed, 1, $from)
+        ->map(fn (array $event): array => [$event['title'], $event['starts_at']->format('H:i'), $event['recurrence_id']])
+        ->all();
+    $expected = [
+        ['Dentist', '09:00', null],
+        ['Practice', '17:00', CarbonImmutable::parse('2026-05-15 17:00', 'America/Chicago')->getTimestamp()],
+        ['Practice (moved)', '17:00', CarbonImmutable::parse('2026-05-08 17:00', 'America/Chicago')->getTimestamp()],
+    ];
+
+    expect($occurrences())->toEqualCanonicalizing($expected)
+        ->and(Cache::has(FetchCalendarEvents::cacheKey($feed)))->toBeTrue();
+
+    // Only the cache can answer now
+    Storage::put($feed->icsPath(), 'not a calendar');
+
+    expect($occurrences())->toEqualCanonicalizing($expected);
+});
+
+test('it cuts long notes short', function () {
+    $notes = str_repeat('a', FetchCalendarEvents::NOTES_LIMIT + 500);
+    $ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sunny//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:long@example.com\r\nDTSTAMP:20260501T120000Z\r\nDTSTART:20260505T150000Z\r\nDTEND:20260505T160000Z\r\nSUMMARY:Long\r\nDESCRIPTION:{$notes}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+    $feed = CalendarFeed::factory()->withIcs($ics)->create();
+
+    expect(resolve(FetchCalendarEvents::class)->handle($feed, 2, CarbonImmutable::parse('2026-05-05', 'America/Chicago'))->first()['description'])
+        ->toBe(str_repeat('a', FetchCalendarEvents::NOTES_LIMIT) . '…');
+});

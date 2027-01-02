@@ -1,4 +1,62 @@
-<div class="flex h-full flex-col overflow-hidden" x-on:kiosk-refresh.window="$wire.$refresh()">
+@php($calendarIndex = json_encode($this->calendarIndex, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR))
+
+<div
+    class="flex h-full flex-col overflow-hidden"
+    x-on:kiosk-refresh.window="$wire.$refresh()"
+    x-data="{
+        indexObserver: null,
+        init() {
+            const index = this.$el.querySelector('[data-calendar-index]');
+            let version = index.dataset.calendarVersion;
+
+            // Whatever changed the index (a refresh, a new day, a filter), open dialogs follow it
+            this.indexObserver = new MutationObserver(() => {
+                if (index.dataset.calendarVersion === version) return;
+
+                version = index.dataset.calendarVersion;
+                this.$dispatch('kiosk-calendar-refreshed');
+            });
+            this.indexObserver.observe(index, { attributes: true, attributeFilter: ['data-calendar-version'] });
+        },
+        destroy() {
+            this.indexObserver?.disconnect();
+        },
+        {{-- Parsed once per version and kept off Alpine's reactive state, however often it's read --}}
+        calendarIndex() {
+            const index = document.querySelector('[data-calendar-index]');
+
+            if (index._parsed?.version !== index.dataset.calendarVersion) {
+                index._parsed = { version: index.dataset.calendarVersion, value: JSON.parse(index.dataset.calendarIndex) };
+            }
+
+            return index._parsed.value;
+        },
+        calendarEvent(key) {
+            const index = this.calendarIndex();
+            const event = index.events[key];
+
+            if (! event) return null;
+
+            return { ...event, ...index.looks[event.look], ...index.feeds[event.feed], key, description: event.notes === null ? null : index.notes[event.notes] };
+        },
+        tap(event) {
+            const target = event.target.closest('[data-event-key], [data-day]');
+
+            if (! target) return;
+
+            event.preventDefault();
+
+            target.dataset.day
+                ? this.$dispatch('kiosk-calendar-day', target.dataset.day)
+                : this.$dispatch('kiosk-calendar-event', target.dataset.eventKey);
+        },
+    }"
+    x-on:click="tap($event)"
+    x-on:keydown.enter="tap($event)"
+    x-on:keydown.space="tap($event)"
+>
+    <div hidden data-calendar-index="{{ $calendarIndex }}" data-calendar-version="{{ md5($calendarIndex) }}"></div>
+
     <div class="flex shrink-0 flex-col gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-700 sm:flex-row sm:items-center sm:justify-between">
         <x-ui.clock :timezone="$this->team->timezone"/>
 
@@ -50,4 +108,7 @@
     @else
         <x-dynamic-component :component="'kiosk.calendar.' . $format" />
     @endif
+
+    <x-kiosk.calendar.day-sheet />
+    <x-kiosk.calendar.event-details />
 </div>

@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+PRODID:Microsoft Exchange Server 2010
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+DTSTART:20260505T150000Z
+DTEND:20260505T153000Z
+DTSTAMP:20260501T120000Z
+UID:teams@outlook.com
+SUMMARY:Crew sync
+DESCRIPTION:________________________________________________________________________________\nMicrosoft Teams Need help?<https://aka.ms/JoinTeamsMeeting?omkt=en-US>\nJoin the meeting now<https://teams.microsoft.com/l/meetup-join/19%3ameeting_ABC123%40thread.v2/0?context=%7b%22Tid%22%3a%22abc%22%7d>\nMeeting ID: 262 533 515 116 74\nPasscode: kt62W4yJ\n________________________________\nFor organizers: Meeting options<https://teams.microsoft.com/meetingOptions/?organizerId=abc&tenantId=def>\n________________________________________________________________________________\n
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260505T160000Z
+DTEND:20260505T163000Z
+DTSTAMP:20260501T120000Z
+UID:links@outlook.com
+SUMMARY:Careers talk
+DESCRIPTION:Reminder - next week - Monday April 27 @ 12pm ET\n\n\n\nPlease join Robin\, recruiter at Ohara\, to explore careers.\nCheck out Our Vision<https://example.com/vision> and www.example.com/careers<http://www.example.com/careers>\nQuestions: robin@example.edu<mailto:robin@example.edu>
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260505T170000Z
+DTEND:20260505T173000Z
+DTSTAMP:20260501T120000Z
+UID:empty@outlook.com
+SUMMARY:No notes
+DESCRIPTION:
+END:VEVENT
+END:VCALENDAR

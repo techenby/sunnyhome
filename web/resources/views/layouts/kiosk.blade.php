@@ -57,6 +57,29 @@
                 transform: rotate(-90deg) translateX(-100%);
             }
 
+            /* Dialogs open in the top layer, outside the rotated body. Give the kiosk's
+               full-screen dialogs the same box and rotation as the body. */
+            body[data-rotation="90"] dialog:is([data-modal="calendar-event"], [data-modal="calendar-day"]),
+            body[data-rotation="270"] dialog:is([data-modal="calendar-event"], [data-modal="calendar-day"]) {
+                width: 100vh;
+                height: 100vw;
+                transform-origin: top left;
+            }
+
+            body[data-rotation="90"] dialog:is([data-modal="calendar-event"], [data-modal="calendar-day"]) {
+                transform: rotate(90deg) translateY(-100%);
+            }
+
+            body[data-rotation="180"] dialog:is([data-modal="calendar-event"], [data-modal="calendar-day"]) {
+                width: 100vw;
+                height: 100vh;
+                transform: rotate(180deg);
+            }
+
+            body[data-rotation="270"] dialog:is([data-modal="calendar-event"], [data-modal="calendar-day"]) {
+                transform: rotate(-90deg) translateX(-100%);
+            }
+
             /* The polyfilled panels stay in the page, but Flux still positions them with
                unrotated viewport coordinates — anchor them to their trigger in page space
                instead. Right-aligned because the kiosk's dropdowns sit at the screen edge. */
@@ -81,7 +104,7 @@
         </style>
     </head>
     <body
-        class="min-h-screen bg-white dark:bg-zinc-800"
+        class="h-dvh overflow-hidden bg-white dark:bg-zinc-800"
         @if ($kioskTeam->rotation !== 0)
             data-rotation="{{ $kioskTeam->rotation }}"
         @endif
@@ -104,7 +127,7 @@
             </button>
         </x-kiosk.sidebar>
 
-        <flux:main class="!p-0">
+        <flux:main class="min-h-0 overflow-y-auto !p-0">
             {{ $slot }}
         </flux:main>
 

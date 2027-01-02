@@ -14,7 +14,7 @@
 
             <div class="flex flex-1 flex-col gap-2 p-3">
                 @foreach ($day['events'] as $event)
-                    <x-kiosk.calendar.event :$event :date="$day['date']" />
+                    <x-kiosk.calendar.event-summary :$event :date="$day['date']" />
                 @endforeach
             </div>
         </div>

@@ -9,6 +9,10 @@ use App\Models\CalendarFeed;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Dom\Element;
+use Dom\HTMLDocument;
+use Dom\Node;
+use Dom\Text;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Sabre\VObject\Component\VEvent;
@@ -20,13 +24,22 @@ class FetchCalendarEvents
 {
     public const int CACHED_RANGES = 6;
 
+    /** Notes longer than this are cut short, so one long note can't swell every view that shows it */
+    public const int NOTES_LIMIT = 2000;
+
+    /** @var array<string, string|null> */
+    private array $descriptions = [];
+
     /**
      * @return Collection<int, array{
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -72,8 +85,11 @@ class FetchCalendarEvents
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -100,8 +116,11 @@ class FetchCalendarEvents
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -116,13 +135,98 @@ class FetchCalendarEvents
             'feed_id' => $feed->id,
             'feed_name' => $feed->name,
             'feed_color' => $feed->color,
-            'title' => blank((string) ($event->SUMMARY ?? '')) ? __('Untitled event') : (string) $event->SUMMARY,
-            'location' => blank((string) ($event->LOCATION ?? '')) ? null : (string) $event->LOCATION,
+            'uid' => blank($uid = $this->text($event->UID ?? '')) ? null : $uid,
+            'recurrence_id' => isset($event->{'RECURRENCE-ID'}) ? $event->{'RECURRENCE-ID'}->getDateTime($timezone)->getTimestamp() : null,
+            'title' => blank($title = $this->text($event->SUMMARY ?? '')) ? __('Untitled event') : $title,
+            'location' => blank($location = $this->text($event->LOCATION ?? '')) ? null : $location,
+            'description' => $this->description($this->text($event->DESCRIPTION ?? '')),
             'starts_at' => $this->carbon($event->DTSTART->getDateTime($timezone), $timezone),
             'ends_at' => $this->endDate($event, $timezone),
             'all_day' => ! $event->DTSTART->hasTime(),
             'response_status' => $responseStatus,
         ];
+    }
+
+    private function text(mixed $value): string
+    {
+        return mb_scrub(trim((string) $value), 'UTF-8');
+    }
+
+    /** Every occurrence of a recurring event shares its notes, so each distinct note is only read once */
+    private function description(string $notes): ?string
+    {
+        return $this->descriptions[$notes] ??= $this->readDescription($notes);
+    }
+
+    private function readDescription(string $notes): ?string
+    {
+        $text = $this->isHtml($notes) ? $this->htmlText($this->htmlBody($notes)) : $this->plainText($notes);
+        $text = preg_replace(['~[^\S\n]+~u', '~ ?\n ?~', '~\n{3,}~'], [' ', "\n", "\n\n"], $text);
+        $text = trim($text);
+
+        if (mb_strlen($text) > self::NOTES_LIMIT) {
+            $text = rtrim(mb_substr($text, 0, self::NOTES_LIMIT)) . '…';
+        }
+
+        return $text === '' ? null : $text;
+    }
+
+    private function plainText(string $notes): string
+    {
+        return preg_replace([
+            '~^[ \t]*[_=-]{5,}[ \t]*$~m',
+            '~(\S+)<mailto:\1>~i',
+            '~(?<=\S)<((?:https?|mailto):[^\s<>]+)>~i',
+        ], [
+            '',
+            '$1',
+            ' ($1)',
+        ], str_replace("\r\n", "\n", $notes));
+    }
+
+    private const HTML_TAGS = 'a|abbr|address|article|aside|b|bdi|bdo|big|blockquote|body|br|caption|center|cite|code|col|colgroup|dd|del|details|dfn|div|dl|dt|em|figcaption|figure|font|footer|h[1-6]|head|header|hr|html|i|img|ins|kbd|label|li|link|main|mark|meta|nav|nobr|ol|p|picture|pre|q|s|samp|section|small|source|span|strike|strong|style|sub|summary|sup|table|tbody|td|tfoot|th|thead|time|title|tr|tt|u|ul|var|wbr|html-blob|script|[a-z][a-z0-9]*:[a-z][a-z0-9-]*';
+
+    private const HTML_BLOCKS = 'address|article|aside|blockquote|br|dd|details|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tr|ul';
+
+    private function isHtml(string $notes): bool
+    {
+        return preg_match('~<!--|<!doctype|<\?xml|</?(?:' . self::HTML_TAGS . ')(?=[\s/>])[^<>]*>~i', $notes) === 1;
+    }
+
+    private function htmlBody(string $notes): Element
+    {
+        $notes = preg_replace('~<(?!!--|!doctype|\?xml|/?(?:' . self::HTML_TAGS . ')(?=[\s/>]))~i', '&lt;', $notes);
+
+        if (! preg_match('~<(?:' . self::HTML_BLOCKS . ')(?=[\s/>])~i', $notes)) {
+            $notes = str_replace(["\r\n", "\n"], '<br>', $notes);
+        }
+
+        $document = HTMLDocument::createFromString('<!DOCTYPE html><body>' . $notes, LIBXML_NOERROR, 'UTF-8');
+
+        return $document->body ?? $document->createElement('body');
+    }
+
+    private function htmlText(Node $node): string
+    {
+        $text = '';
+
+        foreach ($node->childNodes as $child) {
+            if ($child instanceof Text) {
+                $text .= preg_replace('~[\s\x{a0}]+~u', ' ', $child->data);
+            } elseif ($child instanceof Element) {
+                $name = strtolower($child->localName);
+
+                $text .= match (true) {
+                    in_array($name, ['script', 'style', 'head', 'title'], true) => '',
+                    $name === 'br' => "\n",
+                    in_array($name, ['td', 'th'], true) => $this->htmlText($child) . ' ',
+                    preg_match('~^(?:' . self::HTML_BLOCKS . ')$~', $name) === 1 => "\n" . $this->htmlText($child) . "\n",
+                    default => $this->htmlText($child),
+                };
+            }
+        }
+
+        return preg_replace("~\n{2,}~", "\n", $text);
     }
 
     private function endDate(VEvent $event, DateTimeZone $timezone): ?CarbonImmutable
@@ -193,8 +297,11 @@ class FetchCalendarEvents
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -217,20 +324,23 @@ class FetchCalendarEvents
         ));
     }
 
-    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{title: string, location: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
+    /** @return array{ics_fetched_at: int|null, ranges: array<string, list<array{uid?: string|null, recurrence_id?: int|null, title: string, location: string|null, description?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}>>} */
     private function cached(CalendarFeed $feed): array
     {
         return Cache::get(self::cacheKey($feed), fn (): array => ['ics_fetched_at' => null, 'ranges' => []]);
     }
 
     /**
-     * @param  array{title: string, location: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
+     * @param  array{uid?: string|null, recurrence_id?: int|null, title: string, location: string|null, description?: string|null, starts_at: string, ends_at: string|null, all_day: bool, response_status: string|null}  $event
      * @return array{
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -243,8 +353,11 @@ class FetchCalendarEvents
             'feed_id' => $feed->id,
             'feed_name' => $feed->name,
             'feed_color' => $feed->color,
+            'uid' => $event['uid'] ?? null,
+            'recurrence_id' => $event['recurrence_id'] ?? null,
             'title' => $event['title'],
             'location' => $event['location'],
+            'description' => $event['description'] ?? null,
             'starts_at' => CarbonImmutable::parse($event['starts_at'])->setTimezone($timezone),
             'ends_at' => $event['ends_at'] === null ? null : CarbonImmutable::parse($event['ends_at'])->setTimezone($timezone),
             'all_day' => $event['all_day'],
@@ -257,8 +370,11 @@ class FetchCalendarEvents
      *     feed_id: int,
      *     feed_name: string,
      *     feed_color: CalendarColor|string,
+     *     uid: string|null,
+     *     recurrence_id: int|null,
      *     title: string,
      *     location: string|null,
+     *     description: string|null,
      *     starts_at: CarbonImmutable,
      *     ends_at: CarbonImmutable|null,
      *     all_day: bool,
@@ -279,8 +395,11 @@ class FetchCalendarEvents
         unset($ranges[$range]);
 
         $ranges[$range] = $events->map(fn (array $event): array => [
+            'uid' => $event['uid'],
+            'recurrence_id' => $event['recurrence_id'],
             'title' => $event['title'],
             'location' => $event['location'],
+            'description' => $event['description'],
             'starts_at' => $event['starts_at']->toIso8601String(),
             'ends_at' => $event['ends_at']?->toIso8601String(),
             'all_day' => $event['all_day'],

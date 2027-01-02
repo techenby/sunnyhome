@@ -44,10 +44,10 @@
                         </div>
 
                         @foreach ([[App\Enums\CalendarColor::Blue, '9:00 AM', __('Soccer practice')], [App\Enums\CalendarColor::Orange, '5:30 PM', __('Dinner at Grandma’s')]] as [$color, $time, $title])
-                            <x-kiosk.calendar.event-surface :event="['feed_color' => $color]" :$eventStyle class="rounded-md p-2 text-sm">
+                            <x-kiosk.calendar.event-block :event="['feed_color' => $color]" :$eventStyle class="rounded-md p-2 text-sm">
                                 <div class="mb-1 text-xs font-medium text-(--event-muted)">{{ $time }}</div>
                                 <div class="font-medium leading-snug">{{ $title }}</div>
-                            </x-kiosk.calendar.event-surface>
+                            </x-kiosk.calendar.event-block>
                         @endforeach
                     </div>
                 </flux:radio>
