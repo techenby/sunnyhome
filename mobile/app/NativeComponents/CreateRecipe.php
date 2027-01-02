@@ -11,6 +11,7 @@ use App\Http\Integrations\Sunny\SunnyTeam;
 use App\Http\Integrations\Sunny\SunnyTokenStore;
 use App\Models\Recipe;
 use App\Support\Offline;
+use App\Support\RecipePageData;
 use FirstlightUI\ShareReceiver\Events\ShareReceived;
 use FirstlightUI\ShareReceiver\Facades\ShareReceiver;
 use Illuminate\Support\Arr;
@@ -44,6 +45,13 @@ class CreateRecipe extends Component
     public ?array $imported = null;
 
     public ?string $importedUrl = null;
+
+    /**
+     * The recipe structured data Safari read from the page that was shared, for that link only.
+     *
+     * @var array{url: string, data: string}|null
+     */
+    protected ?array $sharedPage = null;
 
     public function mount(): void
     {
@@ -83,16 +91,20 @@ class CreateRecipe extends Component
             return;
         }
 
-        $url = null;
+        $link = null;
 
         foreach (ShareReceiver::pending() as $share) {
-            $url = $share->urls()[0]->url ?? $url;
+            $link = $share->urls()[0] ?? $link;
             ShareReceiver::delete($share->id);
         }
 
-        if ($url === null) {
+        if ($link?->url === null) {
             return;
         }
+
+        $url = $link->url;
+        $pageData = RecipePageData::from($link->structuredData);
+        $this->sharedPage = $pageData === null ? null : ['url' => trim($url), 'data' => $pageData];
 
         $this->source = $url;
         $this->updatedSource($url);
@@ -176,8 +188,9 @@ class CreateRecipe extends Component
 
         $this->importing = true;
         [$teamSlug, $url] = [$team->slug, $link['url']];
+        $pageData = ($this->sharedPage['url'] ?? null) === $url ? $this->sharedPage['data'] : null;
 
-        AsyncTask::dispatch(static fn (): array => app(ImportRecipe::class)->handle($teamSlug, $url, $token))
+        AsyncTask::dispatch(static fn (): array => app(ImportRecipe::class)->handle($teamSlug, $url, $token, $pageData))
             ->finished(fn (array $result) => $this->importFinished($result))
             ->failed(fn () => $this->importFinished(['status' => 'error', 'message' => 'The import couldn’t start. Try again.']));
     }

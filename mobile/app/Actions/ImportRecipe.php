@@ -21,11 +21,11 @@ class ImportRecipe
     /**
      * @return array{status: 'imported', recipe: array<string, mixed>}|array{status: 'no-recipe'|'unreachable'|'error', message: string}|array{status: 'offline'}
      */
-    public function handle(string $teamSlug, string $url, #[\SensitiveParameter] ?string $token = null): array
+    public function handle(string $teamSlug, string $url, #[\SensitiveParameter] ?string $token = null, ?string $pageData = null): array
     {
         try {
             $record = $this->auth->authenticatedConnector($token)
-                ->send(new PreviewRecipeImportRequest($teamSlug, $url))
+                ->send(new PreviewRecipeImportRequest($teamSlug, $url, $pageData))
                 ->json('data');
         } catch (FatalRequestException) {
             return ['status' => 'offline'];

@@ -183,3 +183,26 @@ test('uses recipe url from schema when available', function () {
 
     expect($result['source'])->toBe('https://example.com/canonical-url');
 });
+
+test('reads the first recipe with a name when a nameless one comes first', function () {
+    Http::fake(['example.com/*' => Http::response(fakeRecipeHtml(['@graph' => [
+        ['@type' => 'Recipe', 'recipeYield' => '2'],
+        ['@type' => 'Recipe', 'name' => 'Second Cake'],
+    ]]))]);
+
+    expect(resolve(ImportRecipeFromUrl::class)->handle('https://example.com/cakes')['name'])->toBe('Second Cake');
+});
+
+test('trims text past what a recipe can be saved with', function () {
+    Http::fake(['example.com/*' => Http::response(fakeRecipeHtml([
+        '@type' => 'Recipe',
+        'name' => 'Long Cake',
+        'description' => str_repeat('a', 25_000),
+        'nutrition' => ['calories' => str_repeat('1', 6_000)],
+    ]))]);
+
+    $data = resolve(ImportRecipeFromUrl::class)->handle('https://example.com/long-cake');
+
+    expect(mb_strlen($data['description']))->toBe(20_000)
+        ->and(mb_strlen($data['nutrition']))->toBe(5_000);
+});

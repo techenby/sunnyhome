@@ -121,6 +121,10 @@
                 {
                     "description": "iOS: find the app targets whatever order the Xcode project lists their keys in, since the Live Activities plugin sorts them and every local build after the first failed",
                     "url": "patches/firstlightui-share-receiver-ios-any-key-order.patch"
+                },
+                {
+                    "description": "iOS: have Safari read the shared page's application/ld+json structured data and hand it to the app with the link of the same address as structuredData, offering the extension by Apple's web page and web URL activation keys, so the app can import from the page itself when a site blocks its server",
+                    "url": "patches/firstlightui-share-receiver-ios-page-structured-data.patch"
                 }
             ],
             "nativephp/mobile-camera": [

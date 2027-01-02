@@ -16,6 +16,7 @@ class PreviewRecipeImportRequest extends Request implements HasBody
     public function __construct(
         private readonly string $teamSlug,
         private readonly string $url,
+        private readonly ?string $pageData = null,
     ) {}
 
     public function resolveEndpoint(): string
@@ -24,10 +25,15 @@ class PreviewRecipeImportRequest extends Request implements HasBody
     }
 
     /**
-     * @return array{url: string}
+     * The page's recipe structured data rides along when the phone has it, so the server can
+     * read sites that refuse its own request.
+     *
+     * @return array{url: string, page_data?: string}
      */
     protected function defaultBody(): array
     {
-        return ['url' => $this->url];
+        return $this->pageData === null
+            ? ['url' => $this->url]
+            : ['url' => $this->url, 'page_data' => $this->pageData];
     }
 }

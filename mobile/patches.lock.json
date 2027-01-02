@@ -1,5 +1,5 @@
 {
-    "_hash": "27ec11bca1deb76d578504954d466da372738d50bc3aabcbd603272caf3ee69b",
+    "_hash": "b1312e8aaf700cb862606ea5545981c643700bb3885b867cdfee1e92b706c9de",
     "patches": {
         "firstlightui/share-receiver": [
             {
@@ -7,6 +7,16 @@
                 "description": "iOS: find the app targets whatever order the Xcode project lists their keys in, since the Live Activities plugin sorts them and every local build after the first failed",
                 "url": "patches/firstlightui-share-receiver-ios-any-key-order.patch",
                 "sha256": "2486c1a266fd1a14581159cfe0499215a2e7aa93b580c299f2119a572e06310d",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "firstlightui/share-receiver",
+                "description": "iOS: have Safari read the shared page's application/ld+json structured data and hand it to the app with the link of the same address as structuredData, offering the extension by Apple's web page and web URL activation keys, so the app can import from the page itself when a site blocks its server",
+                "url": "patches/firstlightui-share-receiver-ios-page-structured-data.patch",
+                "sha256": "927668580ea7550278d6ad336c0e43b490bba61fa55d584c1fa365e0c65e4dcf",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"
