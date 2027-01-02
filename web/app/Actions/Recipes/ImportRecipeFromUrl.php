@@ -93,6 +93,7 @@ class ImportRecipeFromUrl
             'ingredients' => isset($recipe['recipeIngredient']) ? $this->formatIngredients($recipe['recipeIngredient']) : null,
             'instructions' => isset($recipe['recipeInstructions']) ? $this->formatInstructions($recipe['recipeInstructions']) : null,
             'nutrition' => isset($recipe['nutrition']) ? $this->formatNutrition($recipe['nutrition']) : null,
+            'image' => (new DownloadRecipePhoto)->urls($recipe['image'] ?? null, $url) ?: null,
         ];
     }
 

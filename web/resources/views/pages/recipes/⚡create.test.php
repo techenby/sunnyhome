@@ -92,6 +92,60 @@ test('can import recipe from url', function () {
         ->assertSet('form.tags', ['Dinner', 'Slow Cooker', 'Vegetarian']);
 });
 
+test('import shows the recipe’s photo and saves it with the recipe', function () {
+    Storage::fake();
+    Storage::fake('tmp-for-tests');
+    Http::fake([
+        'https://example.com/*' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Chocolate Cake',
+            'image' => [['@type' => 'ImageObject', 'url' => 'https://cdn.example.com/photos/chocolate-cake.jpg']],
+        ])),
+        'cdn.example.com/*' => fakePhotoResponse(),
+    ]);
+    $user = User::factory()->create();
+
+    $page = Livewire::actingAs($user)
+        ->test('pages::recipes.create')
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import')
+        ->assertSee('chocolate-cake.jpg');
+
+    expect(Recipe::count())->toBe(0)
+        ->and($page->get('form.photo')->getClientOriginalName())->toBe('chocolate-cake.jpg');
+
+    $page->call('save')->assertHasNoErrors();
+
+    $recipe = Recipe::sole();
+
+    expect($recipe->photo_path)->toBe("teams/{$user->current_team_id}/recipes/chocolate-cake.jpg")
+        ->and($recipe->thumb_path)->not->toBeNull();
+
+    Storage::assertExists([$recipe->photo_path, $recipe->thumb_path]);
+});
+
+test('import fills the form without a photo when the photo fails', function () {
+    Http::fake([
+        'https://example.com/*' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Chocolate Cake',
+            'image' => 'https://cdn.example.com/chocolate-cake.jpg',
+        ])),
+        'cdn.example.com/*' => Http::response('<html>Forbidden</html>', 403, ['Content-Type' => 'text/html']),
+    ]);
+
+    Livewire::actingAs(User::factory()->create())
+        ->test('pages::recipes.create')
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import')
+        ->assertSet('form.name', 'Chocolate Cake')
+        ->assertSet('form.photo', null)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Recipe::sole()->photo_path)->toBeNull();
+});
+
 test('import does not set tags when none match', function () {
     Http::fake([
         'example.com/*' => Http::response(

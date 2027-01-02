@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Actions\Recipes\CreateRecipe;
+use App\Actions\Recipes\DownloadRecipePhoto;
 use App\Actions\Recipes\ImportRecipeFromUrl;
 use App\Actions\Recipes\RecipePageUnavailable;
 use App\Http\Controllers\Controller;
@@ -14,12 +15,13 @@ use App\Models\Recipe;
 use App\Models\Team;
 use App\Support\ClientUuid;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class RecipeImportController extends Controller
 {
-    public function __invoke(ImportRecipeRequest $request, Team $team, ImportRecipeFromUrl $import, CreateRecipe $create): JsonResponse
+    public function __invoke(ImportRecipeRequest $request, Team $team, ImportRecipeFromUrl $import, CreateRecipe $create, DownloadRecipePhoto $downloadPhoto): JsonResponse
     {
         $uuid = $request->validated('client_uuid');
         $existing = $uuid === null ? null : $team->recipes()->withTrashed()->firstWhere('client_uuid', $uuid);
@@ -33,7 +35,11 @@ class RecipeImportController extends Controller
         $recipe = ClientUuid::firstOrCreate(
             $team->recipes()->withTrashed(),
             $uuid,
-            fn (): Recipe => $create->handle($team, [...array_filter($data, fn (mixed $value): bool => $value !== null), 'client_uuid' => $uuid]),
+            fn (): Recipe => $create->handle($team, [
+                ...array_filter(Arr::except($data, 'image'), fn (mixed $value): bool => $value !== null),
+                'photo' => $downloadPhoto->handle($data['image']),
+                'client_uuid' => $uuid,
+            ]),
         );
 
         return RecipeResource::make($recipe)

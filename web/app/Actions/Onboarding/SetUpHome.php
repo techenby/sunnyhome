@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Onboarding;
 
 use App\Actions\Recipes\CreateRecipe;
+use App\Actions\Recipes\DownloadRecipePhoto;
 use App\Actions\Recipes\ImportRecipeFromUrl;
 use App\Enums\ChecklistType;
 use App\Enums\ItemType;
@@ -13,6 +14,7 @@ use App\Enums\TimeOfDay;
 use App\Models\Team;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Arr;
 use Throwable;
 
 class SetUpHome
@@ -33,6 +35,7 @@ class SetUpHome
         private CompleteOnboarding $completeOnboarding,
         private ImportRecipeFromUrl $importRecipe,
         private CreateRecipe $createRecipe,
+        private DownloadRecipePhoto $downloadRecipePhoto,
     ) {}
 
     /**
@@ -115,7 +118,10 @@ class SetUpHome
         try {
             $data = $this->importRecipe->handle(self::SAMPLE_RECIPE_URL);
 
-            $this->createRecipe->handle($team, array_filter($data, fn (mixed $value): bool => filled($value)));
+            $this->createRecipe->handle($team, [
+                ...array_filter(Arr::except($data, 'image'), fn (mixed $value): bool => filled($value)),
+                'photo' => $this->downloadRecipePhoto->handle($data['image']),
+            ]);
         } catch (Throwable $e) {
             report($e);
         }

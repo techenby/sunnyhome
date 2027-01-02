@@ -1,6 +1,8 @@
 <?php
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Vite;
@@ -76,6 +78,11 @@ function fakeRecipeHtml(array $schema): string
     <script type="application/ld+json">{$json}</script>
     </head><body></body></html>
     HTML;
+}
+
+function fakePhotoResponse(string $contentType = 'image/jpeg'): PromiseInterface
+{
+    return Http::response(UploadedFile::fake()->image('photo.jpg', 40, 30)->get(), 200, ['Content-Type' => $contentType]);
 }
 
 function fakeSampleRecipe(): void

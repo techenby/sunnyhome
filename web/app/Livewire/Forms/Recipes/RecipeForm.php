@@ -6,12 +6,16 @@ namespace App\Livewire\Forms\Recipes;
 
 use App\Actions\Photos\CreateThumbnail;
 use App\Actions\Recipes\CreateRecipe;
+use App\Actions\Recipes\DownloadRecipePhoto;
 use App\Actions\Recipes\UpdateRecipe;
 use App\Models\Recipe;
 use App\Rules\RecipeLines as RecipeLinesRule;
 use App\Support\Recipes\RecipeLines;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Form;
 
@@ -73,6 +77,23 @@ class RecipeForm extends Form
         ]);
     }
 
+    /**
+     * Fill the form from an imported recipe. Its photo becomes a pending upload, so it shows as a preview and is saved with the form.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function fillFromImport(array $data): void
+    {
+        $photo = resolve(DownloadRecipePhoto::class)->handle(Arr::pull($data, 'image'));
+
+        $this->fill(array_filter($data));
+
+        if ($photo instanceof UploadedFile) {
+            $this->photo?->delete();
+            $this->photo = $this->temporaryUpload($photo);
+        }
+    }
+
     public function save(): void
     {
         $this->validate();
@@ -86,6 +107,13 @@ class RecipeForm extends Form
         }
 
         $this->reset();
+    }
+
+    private function temporaryUpload(UploadedFile $file): TemporaryUploadedFile
+    {
+        $path = FileUploadConfiguration::storeTemporaryFile($file, FileUploadConfiguration::disk());
+
+        return TemporaryUploadedFile::createFromLivewire(basename((string) $path));
     }
 
     /** @return array<string, mixed> */

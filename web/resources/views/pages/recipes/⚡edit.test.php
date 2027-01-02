@@ -4,6 +4,7 @@ use App\Models\Recipe;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -55,6 +56,39 @@ test('can upload a photo to a recipe', function () {
         ->photo_path->toBe("teams/{$user->current_team_id}/recipes/chocolate-cake.png");
 
     Storage::assertExists("teams/{$user->current_team_id}/recipes/chocolate-cake.png");
+});
+
+test('import replaces the photo once the recipe is saved', function () {
+    Storage::fake();
+    Storage::fake('tmp-for-tests');
+    Http::fake([
+        'https://example.com/*' => Http::response(fakeRecipeHtml([
+            '@type' => 'Recipe',
+            'name' => 'Chocolate Cake',
+            'image' => 'https://cdn.example.com/new-cake.jpg',
+        ])),
+        'cdn.example.com/*' => fakePhotoResponse(),
+    ]);
+    $user = User::factory()->create();
+    $recipe = Recipe::factory()->for($user->currentTeam)->create([
+        'name' => 'Chocolate Cake',
+        'photo_path' => "teams/{$user->current_team_id}/recipes/chocolate-cake.png",
+    ]);
+    Storage::put($recipe->photo_path, 'old photo contents');
+
+    $page = Livewire::actingAs($user)
+        ->test('pages::recipes.edit', ['recipe' => $recipe])
+        ->set('form.source', 'https://example.com/recipe')
+        ->call('import')
+        ->assertSee('new-cake.jpg');
+
+    expect($recipe->fresh()->photo_path)->toBe("teams/{$user->current_team_id}/recipes/chocolate-cake.png");
+
+    $page->call('save')->assertHasNoErrors();
+
+    expect($recipe->fresh()->photo_path)->toBe("teams/{$user->current_team_id}/recipes/chocolate-cake.jpg");
+
+    Storage::assertMissing("teams/{$user->current_team_id}/recipes/chocolate-cake.png");
 });
 
 test('can replace a photo on a recipe', function () {
