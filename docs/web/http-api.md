@@ -410,9 +410,13 @@ Some sites refuse SunnyHome's request but show the page to a browser. A client
 that has the page open can send the page's structured data as `page_data`
 alongside `url`: a string of JSON holding one `application/ld+json` document or
 a list of them, up to 200,000 characters. SunnyHome then reads the recipe from
-that data without fetching the page, and keeps `url` as the source. If
-`page_data` has no recipe with a name, SunnyHome reads `url` as if it hadn't
-been sent.
+that data without fetching the page, and always keeps `url` as the source,
+whatever address the data names. If `page_data` has no recipe with a name,
+SunnyHome reads `url` as if it hadn't been sent.
+
+Either way, SunnyHome reads the first recipe on the page that has a name, and
+trims `description`, `ingredients`, `instructions` and `nutrition` to what a
+recipe can be saved with.
 
 To fill in a form before saving, send the same `url` to
 `POST /api/teams/{team}/recipes/import/preview`. It saves nothing and returns
