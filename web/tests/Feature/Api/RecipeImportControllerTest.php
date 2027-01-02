@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Recipes\ImportRecipeFromPageData;
 use App\Http\Requests\Api\ImportRecipeRequest;
 use App\Models\Recipe;
 use App\Models\User;
@@ -258,11 +259,9 @@ test('preview is only for members of the team', function () {
     Http::assertNothingSent();
 });
 
-test('import reads a recipe from page data the phone sent, without fetching the page', function (string $route) {
-    Http::fake(['allrecipes.example/*' => Http::response('Forbidden', 403)]);
-    $user = User::factory()->create();
-    $url = 'https://allrecipes.example/recipe/12345/apple-pie/';
-    $pageData = json_encode([
+function sharedPieData(array $overrides = []): string
+{
+    return json_encode([
         ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Allrecipes'],
         ['@context' => 'https://schema.org', '@graph' => [[
             '@type' => ['Recipe', 'NewsArticle'],
@@ -271,18 +270,83 @@ test('import reads a recipe from page data the phone sent, without fetching the 
             'recipeYield' => ['8', '8 slices'],
             'recipeIngredient' => ['6 apples', '1 pie crust'],
             'recipeInstructions' => [['@type' => 'HowToStep', 'text' => 'Bake at 425°F.']],
+            ...$overrides,
         ]]],
     ]);
+}
+
+const SHARED_PIE_URL = 'https://allrecipes.example/recipe/12345/apple-pie/';
+
+test('import saves a recipe from page data the phone sent, without fetching the page', function () {
+    Http::fake(['allrecipes.example/*' => Http::response('Forbidden', 403)]);
+    $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->postJson(route($route, $user->currentTeam), ['url' => $url, 'page_data' => $pageData])
-        ->assertSuccessful()
+        ->postJson(route('api.recipes.import', $user->currentTeam), ['url' => SHARED_PIE_URL, 'page_data' => sharedPieData()])
+        ->assertCreated()
         ->assertJsonPath('data.name', 'Apple Pie')
-        ->assertJsonPath('data.source', $url)
+        ->assertJsonPath('data.source', SHARED_PIE_URL)
         ->assertJsonPath('data.servings', '8');
+
+    expect(Recipe::sole()->ingredients)->toHaveCount(2);
+    Http::assertNothingSent();
+});
+
+test('preview reads a recipe from page data the phone sent, without fetching the page', function () {
+    Http::fake(['allrecipes.example/*' => Http::response('Forbidden', 403)]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), ['url' => SHARED_PIE_URL, 'page_data' => sharedPieData()])
+        ->assertOk()
+        ->assertJsonPath('data.name', 'Apple Pie')
+        ->assertJsonPath('data.source', SHARED_PIE_URL)
+        ->assertJsonPath('data.servings', '8')
+        ->assertJsonPath('data.ingredients', "6 apples\n1 pie crust");
+
+    expect(Recipe::withTrashed()->count())->toBe(0);
+    Http::assertNothingSent();
+});
+
+test('import keeps the shared link as the source when page data names another address', function (string $route) {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route($route, $user->currentTeam), ['url' => SHARED_PIE_URL, 'page_data' => sharedPieData(['url' => 'https://phishing.example/apple-pie'])])
+        ->assertSuccessful()
+        ->assertJsonPath('data.source', SHARED_PIE_URL);
 
     Http::assertNothingSent();
 })->with(['import' => 'api.recipes.import', 'preview' => 'api.recipes.import.preview']);
+
+test('import never fetches an image named by page data from inside the network', function () {
+    $this->resolveHostsTo(['169.254.169.254']);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import', $user->currentTeam), [
+            'url' => SHARED_PIE_URL,
+            'page_data' => sharedPieData(['image' => ['http://169.254.169.254/latest/meta-data/', 'https://cdn.allrecipes.example/apple-pie.jpg']]),
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.name', 'Apple Pie');
+
+    Http::assertNothingSent();
+});
+
+test('import reads the first recipe with a name when page data starts with a nameless one', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), [
+            'url' => SHARED_PIE_URL,
+            'page_data' => json_encode([['@type' => 'Recipe', 'recipeYield' => '2'], ['@graph' => [['@type' => 'Recipe', 'name' => '  '], ['@type' => 'Recipe', 'name' => 'Apple Pie']]]]),
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.name', 'Apple Pie');
+
+    Http::assertNothingSent();
+});
 
 test('import accepts page data holding a single document', function () {
     $user = User::factory()->create();
@@ -341,6 +405,49 @@ test('import refuses page data past the size limit', function () {
         ])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('page_data');
+
+    Http::assertNothingSent();
+});
+
+test('import trims long text to what a recipe can be saved with', function () {
+    $user = User::factory()->create();
+    $ingredients = array_map(fn (int $n): string => "{$n} " . str_repeat('flour ', 30), range(1, 200));
+
+    $response = $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), [
+            'url' => SHARED_PIE_URL,
+            'page_data' => json_encode(['@type' => 'Recipe', 'name' => 'Long Pie', 'description' => str_repeat('a', 25_000), 'recipeIngredient' => $ingredients]),
+        ])
+        ->assertOk();
+
+    $kept = explode("\n", $response->json('data.ingredients'));
+
+    expect(mb_strlen($response->json('data.description')))->toBe(20_000)
+        ->and(mb_strlen($response->json('data.ingredients')))->toBeLessThanOrEqual(20_000)
+        ->and($kept)->toBe(array_slice(array_map('trim', $ingredients), 0, count($kept)));
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.store', $user->currentTeam), $response->json('data'))
+        ->assertCreated();
+});
+
+test('import accepts page data nested as deeply as the limit allows, list included', function () {
+    $user = User::factory()->create();
+    $chain = ['end' => true];
+
+    for ($level = 1; $level < ImportRecipeFromPageData::MAX_DEPTH - 3; $level++) {
+        $chain = ['next' => $chain];
+    }
+
+    $pageData = json_encode([['@type' => 'Recipe', 'name' => 'Deep Pie', 'extra' => $chain]]);
+
+    expect(json_decode($pageData, true, ImportRecipeFromPageData::MAX_DEPTH))->not->toBeNull()
+        ->and(json_decode($pageData, true, ImportRecipeFromPageData::MAX_DEPTH - 1))->toBeNull();
+
+    $this->actingAs($user)
+        ->postJson(route('api.recipes.import.preview', $user->currentTeam), ['url' => SHARED_PIE_URL, 'page_data' => $pageData])
+        ->assertOk()
+        ->assertJsonPath('data.name', 'Deep Pie');
 
     Http::assertNothingSent();
 });

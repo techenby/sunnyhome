@@ -145,18 +145,6 @@ parameters:
 			path: app/Actions/Recipes/ImportRecipeFromUrl.php
 
 		-
-			message: '#^Unable to resolve the template type TKey in call to function collect$#'
-			identifier: argument.templateType
-			count: 1
-			path: app/Actions/Recipes/ImportRecipeFromUrl.php
-
-		-
-			message: '#^Unable to resolve the template type TValue in call to function collect$#'
-			identifier: argument.templateType
-			count: 1
-			path: app/Actions/Recipes/ImportRecipeFromUrl.php
-
-		-
 			message: '#^Parameter \#1 \$photoPath of method App\\Actions\\Photos\\CreateThumbnail\:\:handle\(\) expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1

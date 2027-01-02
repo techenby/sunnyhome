@@ -12,6 +12,9 @@ use Throwable;
 
 class ImportRecipeFromUrl
 {
+    /** The longest text a recipe can be saved with, matching StoreRecipeRequest and the mobile form. */
+    private const array SAVE_LIMITS = ['description' => 20_000, 'ingredients' => 20_000, 'instructions' => 20_000, 'nutrition' => 5_000];
+
     public function handle(string $url): array
     {
         try {
@@ -35,14 +38,55 @@ class ImportRecipeFromUrl
      */
     public function fromStructuredData(array $documents, string $url): array
     {
-        $recipe = collect($documents)
+        $recipes = collect($documents)
             ->filter(fn ($item) => is_array($item)) // filters out null
-            ->map(fn (array $data) => $this->findRecipeInData($data))
-            ->first(fn ($recipe) => $recipe !== null);
+            ->flatMap(fn (array $data): array => $this->findRecipesInData($data));
+
+        // The first recipe with a name, so a nameless one doesn't hide the recipe after it.
+        $recipe = $recipes->first(fn (array $recipe): bool => filled($this->limit($recipe['name'] ?? null, 255))) ?? $recipes->first();
 
         throw_unless($recipe, RuntimeException::class, 'No recipe data found on this page.');
 
-        return $this->mapToFormFields($recipe, $url);
+        return $this->withinSaveLimits($this->mapToFormFields($recipe, $url));
+    }
+
+    /**
+     * Trim text fields to what a recipe can be saved with, keeping whole lines of lists.
+     *
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     */
+    private function withinSaveLimits(array $fields): array
+    {
+        foreach (self::SAVE_LIMITS as $field => $max) {
+            $value = $fields[$field] ?? null;
+
+            if (! is_string($value) || mb_strlen($value) <= $max) {
+                continue;
+            }
+
+            if ($field === 'description') {
+                $fields[$field] = trim(mb_substr($value, 0, $max));
+
+                continue;
+            }
+
+            $kept = [];
+            $length = -1;
+
+            foreach (explode("\n", $value) as $line) {
+                if ($length + 1 + mb_strlen($line) > $max) {
+                    break;
+                }
+
+                $kept[] = $line;
+                $length += 1 + mb_strlen($line);
+            }
+
+            $fields[$field] = $kept === [] ? trim(mb_substr($value, 0, $max)) : implode("\n", $kept);
+        }
+
+        return $fields;
     }
 
     /**
@@ -66,23 +110,29 @@ class ImportRecipeFromUrl
     }
 
     /**
+     * Every Recipe in a JSON-LD document, in page order.
+     *
      * @param  array<string, mixed>  $data
-     * @return array<string, mixed>|null
+     * @return list<array<string, mixed>>
      */
-    private function findRecipeInData(array $data): ?array
+    private function findRecipesInData(array $data): array
     {
         $type = $data['@type'] ?? null;
 
         if ($type === 'Recipe' || (is_array($type) && in_array('Recipe', $type))) {
-            return $data;
+            return [$data];
         }
 
         $children = $data['@graph'] ?? (array_is_list($data) ? $data : []);
+        $recipes = [];
 
-        return collect($children)
-            ->filter(fn ($item) => is_array($item)) // guards againts type error
-            ->map(fn (array $item) => $this->findRecipeInData($item))
-            ->first(fn ($recipe) => $recipe !== null);
+        foreach (is_array($children) ? $children : [] as $child) {
+            if (is_array($child)) { // guards against a type error
+                array_push($recipes, ...$this->findRecipesInData($child));
+            }
+        }
+
+        return $recipes;
     }
 
     /**
