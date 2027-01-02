@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\File;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
 
@@ -24,7 +25,7 @@ class DownloadedFile extends UploadedFile
     public function __destruct()
     {
         if (is_file($this->getPathname())) {
-            unlink($this->getPathname());
+            File::delete($this->getPathname());
         }
     }
 }
