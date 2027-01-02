@@ -43,11 +43,23 @@ it('leaves nothing behind when the share extension is taken out of a reordered p
     expect(IosShareExtension::strip(movesIsaLast(shareExtensionProject($this->project))))->toBe(movesIsaLast($this->project));
 });
 
-it('has Safari read the shared page’s structured data for the extension', function (): void {
+it('has Safari read the shared page for the extension, offered by Apple’s web page and link keys', function (): void {
     $plist = IosShareExtension::infoPlist(ShareTargets::fromConfig(config('share-receiver')), 'group.com.techenby.sunnyhome', 'Sunny', null);
+    $attributes = $plist['NSExtension']['NSExtensionAttributes'];
     $script = base_path('vendor/firstlightui/share-receiver/resources/ios/Extension/'.IosShareExtension::PAGE_SCRIPT.'.js');
 
-    expect($plist['NSExtension']['NSExtensionAttributes']['NSExtensionJavaScriptPreprocessingFile'])->toBe('ShareReceiverPage')
-        ->and($plist['NSExtension']['NSExtensionAttributes']['NSExtensionActivationRule'])->toContain('"public.url"', '"com.apple.property-list"')
+    expect($attributes['NSExtensionJavaScriptPreprocessingFile'])->toBe('ShareReceiverPage')
+        ->and($attributes['NSExtensionActivationRule'])->toBe([
+            'NSExtensionActivationSupportsWebURLWithMaxCount' => 1,
+            'NSExtensionActivationSupportsWebPageWithMaxCount' => 1,
+        ])
         ->and(File::get($script))->toContain('var ExtensionPreprocessingJS', 'application/ld+json');
+});
+
+it('keeps the type predicate, and links alone, for a share target that accepts files', function (): void {
+    $plist = IosShareExtension::infoPlist(ShareTargets::fromConfig([...config('share-receiver'), 'accept' => ['files' => ['image/*'], 'urls' => true, 'text' => false]]), 'group.com.techenby.sunnyhome', 'Sunny', null);
+    $attributes = $plist['NSExtension']['NSExtensionAttributes'];
+
+    expect($attributes['NSExtensionActivationRule'])->toBeString()->toContain('"public.image"', '"public.url"')->not->toContain('property-list')
+        ->and($attributes)->not->toHaveKey('NSExtensionJavaScriptPreprocessingFile');
 });

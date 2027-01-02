@@ -1,5 +1,5 @@
 {
-    "_hash": "a5d9a684329c1db496105cafb1e0b2c81aecf7677bfe2ae9b30f4961a4804989",
+    "_hash": "b1312e8aaf700cb862606ea5545981c643700bb3885b867cdfee1e92b706c9de",
     "patches": {
         "firstlightui/share-receiver": [
             {
@@ -14,9 +14,9 @@
             },
             {
                 "package": "firstlightui/share-receiver",
-                "description": "iOS: have Safari read the shared page's application/ld+json structured data and pass it along with the link as structuredData, so the app can import from the page itself when a site blocks its server",
+                "description": "iOS: have Safari read the shared page's application/ld+json structured data and hand it to the app with the link of the same address as structuredData, offering the extension by Apple's web page and web URL activation keys, so the app can import from the page itself when a site blocks its server",
                 "url": "patches/firstlightui-share-receiver-ios-page-structured-data.patch",
-                "sha256": "6a545d0b97b4236c0cb30ff33af199cd13be41d7a743b51ddeeac6b8b1ecba99",
+                "sha256": "927668580ea7550278d6ad336c0e43b490bba61fa55d584c1fa365e0c65e4dcf",
                 "depth": 1,
                 "extra": {
                     "provenance": "root"

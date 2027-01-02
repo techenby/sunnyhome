@@ -123,7 +123,7 @@
                     "url": "patches/firstlightui-share-receiver-ios-any-key-order.patch"
                 },
                 {
-                    "description": "iOS: have Safari read the shared page's application/ld+json structured data and pass it along with the link as structuredData, so the app can import from the page itself when a site blocks its server",
+                    "description": "iOS: have Safari read the shared page's application/ld+json structured data and hand it to the app with the link of the same address as structuredData, offering the extension by Apple's web page and web URL activation keys, so the app can import from the page itself when a site blocks its server",
                     "url": "patches/firstlightui-share-receiver-ios-page-structured-data.patch"
                 }
             ],

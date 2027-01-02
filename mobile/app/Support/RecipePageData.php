@@ -11,10 +11,11 @@ use JsonException;
  */
 class RecipePageData
 {
-    /** Matches ImportRecipeRequest::MAX_PAGE_DATA on the server. */
+    /** Matches ImportRecipeRequest::MAX_PAGE_DATA on the server: characters of the whole payload. */
     public const MAX_LENGTH = 200_000;
 
-    private const MAX_DEPTH = 32;
+    /** Matches ImportRecipeFromPageData::MAX_DEPTH on the server, the list around the documents included. */
+    public const MAX_DEPTH = 32;
 
     /**
      * @param  list<string>|null  $structuredData  the page's application/ld+json texts
@@ -22,30 +23,44 @@ class RecipePageData
     public static function from(?array $structuredData): ?string
     {
         $documents = [];
+        $payload = null;
 
         foreach ($structuredData ?? [] as $text) {
-            if (! is_string($text) || strlen($text) > self::MAX_LENGTH) {
+            if (! is_string($text) || mb_strlen($text) > self::MAX_LENGTH) {
                 continue;
             }
 
             try {
-                $document = json_decode($text, true, self::MAX_DEPTH, JSON_THROW_ON_ERROR);
+                // One level less than the server allows, for the list the documents go in.
+                $document = json_decode($text, true, self::MAX_DEPTH - 1, JSON_THROW_ON_ERROR);
             } catch (JsonException) {
                 continue;
             }
 
-            if (is_array($document) && self::holdsRecipe($document)) {
+            if (! is_array($document) || ! self::holdsRecipe($document)) {
+                continue;
+            }
+
+            // Keep the recipe documents that fit, in page order.
+            $json = self::encode([...$documents, $document]);
+
+            if ($json !== null && mb_strlen($json) <= self::MAX_LENGTH) {
                 $documents[] = $document;
+                $payload = $json;
             }
         }
 
-        if ($documents === []) {
-            return null;
-        }
+        return $payload;
+    }
 
+    /**
+     * @param  list<array<mixed>>  $documents
+     */
+    private static function encode(array $documents): ?string
+    {
         $json = json_encode($documents, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 
-        return $json === false || mb_strlen($json) > self::MAX_LENGTH ? null : $json;
+        return $json === false ? null : $json;
     }
 
     /**

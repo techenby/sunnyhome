@@ -1,18 +1,22 @@
 diff --git a/resources/ios/Extension/ShareReceiverPage.js b/resources/ios/Extension/ShareReceiverPage.js
 new file mode 100644
-index 0000000..71285c6
+index 0000000..40a603c
 --- /dev/null
 +++ b/resources/ios/Extension/ShareReceiverPage.js
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,50 @@
 +// Safari runs this on the page being shared, before the share extension starts, because the
 +// extension's Info.plist names it in NSExtensionJavaScriptPreprocessingFile. What run() hands to
 +// completionFunction reaches the extension as NSExtensionJavaScriptPreprocessingResultsKey.
 +//
 +// It only reads: the page's address and title, and the text of its application/ld+json scripts
-+// (schema.org structured data such as a Recipe), capped so a huge page can't stall the share.
++// (schema.org structured data such as a Recipe). Everything is capped, lengths in UTF-16 units,
++// so a huge page can't stall the share.
 +var ShareReceiverPage = function () {};
 +
 +ShareReceiverPage.prototype = {
++    maxUrlLength: 2048,
++    maxTitleLength: 500,
++    maxScriptsScanned: 50,
 +    maxBlocks: 20,
 +    maxBlockLength: 256 * 1024,
 +    maxTotalLength: 512 * 1024,
@@ -21,13 +25,15 @@ index 0000000..71285c6
 +        var results = { url: '', title: '', structuredData: [] };
 +
 +        try {
-+            results.url = String(document.URL || '');
-+            results.title = String(document.title || '');
++            var url = String(document.URL || '');
++            results.url = url.length <= this.maxUrlLength ? url : '';
++            results.title = String(document.title || '').slice(0, this.maxTitleLength);
 +
 +            var scripts = document.querySelectorAll('script[type="application/ld+json"]');
++            var scanned = Math.min(scripts.length, this.maxScriptsScanned);
 +            var total = 0;
 +
-+            for (var i = 0; i < scripts.length && results.structuredData.length < this.maxBlocks; i++) {
++            for (var i = 0; i < scanned && results.structuredData.length < this.maxBlocks; i++) {
 +                var text = String(scripts[i].textContent || '').trim();
 +
 +                if (text === '' || text.length > this.maxBlockLength || total + text.length > this.maxTotalLength) {
@@ -49,45 +55,38 @@ index 0000000..71285c6
 +
 +var ExtensionPreprocessingJS = new ShareReceiverPage();
 diff --git a/resources/ios/Extension/ShareViewController.swift b/resources/ios/Extension/ShareViewController.swift
-index 31c8ca0..2a60b8a 100644
+index 31c8ca0..b6b01db 100644
 --- a/resources/ios/Extension/ShareViewController.swift
 +++ b/resources/ios/Extension/ShareViewController.swift
-@@ -39,16 +39,17 @@ final class ShareViewController: UIViewController {
+@@ -11,6 +11,10 @@ final class ShareViewController: UIViewController {
+     private static let arrivedNotification = "dev.firstlightui.share-receiver.arrived"
+     private static let staleAfter: TimeInterval = 24 * 60 * 60
  
-     private enum Entry {
-         case file(name: String, original: String, mimeType: String)
--        case url(String, title: String?)
-+        case url(String, title: String?, structuredData: [String])
-         case text(String)
- 
-         var json: [String: Any] {
-             switch self {
-             case let .file(name, original, mimeType):
-                 return ["kind": "file", "file": name, "name": original, "mimeType": mimeType]
--            case let .url(url, title):
-+            case let .url(url, title, structuredData):
-                 var entry: [String: Any] = ["kind": "url", "url": url]
-                 if let title { entry["title"] = title }
-+                if !structuredData.isEmpty { entry["structuredData"] = structuredData }
-                 return entry
-             case let .text(text):
-                 return ["kind": "text", "text": text]
-@@ -162,22 +163,48 @@ final class ShareViewController: UIViewController {
++    /// The longest shared link and link title kept, in characters.
++    private static let maxURLLength = 2048
++    private static let maxTitleLength = 500
++
+     private struct Options {
+         let appGroup: String?
+         let files: [String]
+@@ -162,19 +166,48 @@ final class ShareViewController: UIViewController {
          var skipped = 0
          var fileIndex = 0
  
-+        // Safari ran ShareReceiverPage.js on the page: its results come as a property list, in
-+        // the same item as the link or in one of its own depending on the iOS version.
-+        let page = options.urls ? await loadPage(items.flatMap { $0.attachments ?? [] }) : nil
++        // Safari ran ShareReceiverPage.js on the page. Its results come as a property list, in the
++        // link's item or an item of their own, in either order, so they are all read first. The app
++        // pairs each page with the link of the same address; a page never changes the links.
++        let pages = options.urls ? await loadPages(items.flatMap { $0.attachments ?? [] }) : []
 +        var sharedURLs = Set<String>()
 +
          // One attachment at a time, so items keep the order they were shared in.
          for item in items {
-             let title = item.attributedTitle?.string ?? item.attributedContentText?.string
+-            let title = item.attributedTitle?.string ?? item.attributedContentText?.string
++            let title = (item.attributedTitle?.string ?? item.attributedContentText?.string).map { String($0.prefix(maxTitleLength)) }
  
              for provider in item.attachments ?? [] {
-+                // The script's results, with no link of their own: added below if no link came.
-+                if page != nil, provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier),
++                // Script results with no link of their own were read above.
++                if !pages.isEmpty, provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier),
 +                   !provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
 +                    continue
 +                }
@@ -100,81 +99,98 @@ index 31c8ca0..2a60b8a 100644
 -                if let entry = await receive(provider, title: title, index: fileIndex, into: partial, options) {
 -                    if case .file = entry { fileIndex += 1 }
 -                    entries.append(entry)
--                } else {
-+                guard let entry = await receive(provider, title: title, page: page, index: fileIndex, into: partial, options) else {
-                     skipped += 1
++                guard let entry = await receive(provider, title: title, index: fileIndex, into: partial, options) else {
++                    skipped += 1
 +                    continue
 +                }
 +
-+                if case let .url(url, _, _) = entry {
-+                    // The same page's link, handed over twice.
++                if case let .url(url, _) = entry {
++                    // The same link, handed over twice.
 +                    guard sharedURLs.insert(url).inserted else { continue }
-                 }
++                }
 +
 +                if case .file = entry { fileIndex += 1 }
 +                entries.append(entry)
 +            }
 +        }
 +
-+        // A page shared with no link attachment at all: its address comes from the script.
-+        if let page, sharedURLs.isEmpty, let url = page.url {
-+            if entries.count < options.maxItems {
-+                entries.append(.url(url, title: page.title, structuredData: page.structuredData))
-+            } else {
-+                skipped += 1
-             }
++        // Pages shared with no link attachment at all: their addresses come from the script.
++        if sharedURLs.isEmpty {
++            for page in pages where sharedURLs.insert(page.url).inserted {
++                if entries.count < options.maxItems {
++                    entries.append(.url(page.url, title: page.title))
+                 } else {
+                     skipped += 1
+                 }
+@@ -186,7 +219,7 @@ final class ShareViewController: UIViewController {
+             return false
          }
  
-@@ -207,14 +234,14 @@ final class ShareViewController: UIViewController {
-         }
-     }
+-        let manifest: [String: Any] = [
++        var manifest: [String: Any] = [
+             "version": 1,
+             "id": id,
+             "receivedAt": receivedAt,
+@@ -195,6 +228,10 @@ final class ShareViewController: UIViewController {
+             "items": entries.map(\.json),
+         ]
  
--    private static func receive(_ provider: NSItemProvider, title: String?, index: Int, into directory: URL, _ options: Options) async -> Entry? {
-+    private static func receive(_ provider: NSItemProvider, title: String?, page: Page?, index: Int, into directory: URL, _ options: Options) async -> Entry? {
-         let types = provider.registeredTypeIdentifiers.compactMap(UTType.init)
-         let isFile = types.contains { $0.conforms(to: .fileURL) } || provider.suggestedName.map { !($0 as NSString).pathExtension.isEmpty } == true
++        if !pages.isEmpty {
++            manifest["pages"] = pages.map(\.json)
++        }
++
+         do {
+             let data = try JSONSerialization.data(withJSONObject: manifest)
+             try data.write(to: partial.appendingPathComponent("share.json"), options: .atomic)
+@@ -213,7 +250,7 @@ final class ShareViewController: UIViewController {
  
          // A web link, such as from Safari.
          if options.urls, !isFile, types.contains(where: { $0.conforms(to: .url) }),
-            let url = await loadURL(provider), !url.isFileURL {
--            return .url(url.absoluteString, title: title)
-+            return .url(url.absoluteString, title: title, structuredData: page?.structuredData ?? [])
+-           let url = await loadURL(provider), !url.isFileURL {
++           let url = await loadURL(provider), !url.isFileURL, url.absoluteString.count <= maxURLLength {
+             return .url(url.absoluteString, title: title)
          }
  
-         // Text, such as from Notes, or a link shared as text.
-@@ -223,7 +250,7 @@ final class ShareViewController: UIViewController {
+@@ -222,7 +259,7 @@ final class ShareViewController: UIViewController {
+            options.text || options.urls, let text = await loadText(provider) {
              let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
  
-             if options.urls, let url = URL(string: trimmed), ["http", "https"].contains(url.scheme?.lowercased() ?? ""), !trimmed.contains(" ") {
--                return .url(trimmed, title: title)
-+                return .url(trimmed, title: title, structuredData: page?.structuredData ?? [])
+-            if options.urls, let url = URL(string: trimmed), ["http", "https"].contains(url.scheme?.lowercased() ?? ""), !trimmed.contains(" ") {
++            if options.urls, trimmed.count <= maxURLLength, let url = URL(string: trimmed), ["http", "https"].contains(url.scheme?.lowercased() ?? ""), !trimmed.contains(" ") {
+                 return .url(trimmed, title: title)
              }
  
-             if options.text, !trimmed.isEmpty {
-@@ -284,6 +311,56 @@ final class ShareViewController: UIViewController {
+@@ -284,6 +321,71 @@ final class ShareViewController: UIViewController {
          }
      }
  
-+    /// What ShareReceiverPage.js read from the page Safari shared. Untrusted: it came from the page.
-+    /// The script caps the text in UTF-16 units; these caps count UTF-8 bytes, up to three a unit.
++    /// What ShareReceiverPage.js read from a page Safari shared. Untrusted: it came from the page.
++    /// The script caps text in UTF-16 units; the block caps here count UTF-8 bytes, up to three a unit.
 +    private struct Page {
++        static let maxPages = 10
++        static let maxBlocksScanned = 50
 +        static let maxBlocks = 20
 +        static let maxBlockLength = 3 * 256 * 1024
 +        static let maxTotalLength = 3 * 512 * 1024
 +
-+        let url: String?
++        let url: String
 +        let title: String?
 +        let structuredData: [String]
 +
++        /// Nil without a web address to pair the page with.
 +        init?(_ results: [String: Any]) {
-+            let url = (results["url"] as? String).flatMap(URL.init(string:))
-+            self.url = url.flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0.absoluteString : nil }
-+            title = (results["title"] as? String).flatMap { $0.isEmpty ? nil : $0 }
++            guard let address = results["url"] as? String, address.count <= ShareViewController.maxURLLength,
++                  let url = URL(string: address), ["http", "https"].contains(url.scheme?.lowercased() ?? ""), url.host != nil else {
++                return nil
++            }
++
++            self.url = url.absoluteString
++            title = (results["title"] as? String).flatMap { $0.isEmpty ? nil : String($0.prefix(ShareViewController.maxTitleLength)) }
 +
 +            var blocks: [String] = []
 +            var total = 0
 +
-+            for block in (results["structuredData"] as? [Any] ?? []).compactMap({ $0 as? String }) {
++            for case let block as String in (results["structuredData"] as? [Any] ?? []).prefix(Self.maxBlocksScanned) {
 +                guard blocks.count < Self.maxBlocks else { break }
 +                let length = block.utf8.count
 +                guard length > 0, length <= Self.maxBlockLength, total + length <= Self.maxTotalLength else { continue }
@@ -183,13 +199,21 @@ index 31c8ca0..2a60b8a 100644
 +            }
 +
 +            structuredData = blocks
++        }
 +
-+            if self.url == nil, structuredData.isEmpty { return nil }
++        var json: [String: Any] {
++            var page: [String: Any] = ["url": url, "structuredData": structuredData]
++            if let title { page["title"] = title }
++            return page
 +        }
 +    }
 +
-+    private static func loadPage(_ providers: [NSItemProvider]) async -> Page? {
++    private static func loadPages(_ providers: [NSItemProvider]) async -> [Page] {
++        var pages: [Page] = []
++
 +        for provider in providers where provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier) {
++            guard pages.count < Page.maxPages else { break }
++
 +            let results: [String: Any]? = await withCheckedContinuation { continuation in
 +                provider.loadItem(forTypeIdentifier: UTType.propertyList.identifier, options: nil) { item, _ in
 +                    let dictionary = item as? NSDictionary
@@ -198,18 +222,18 @@ index 31c8ca0..2a60b8a 100644
 +            }
 +
 +            if let results, let page = Page(results) {
-+                return page
++                pages.append(page)
 +            }
 +        }
 +
-+        return nil
++        return pages
 +    }
 +
      private static func loadText(_ provider: NSItemProvider) async -> String? {
          await withCheckedContinuation { continuation in
              provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { item, _ in
 diff --git a/src/Build/IosShareExtension.php b/src/Build/IosShareExtension.php
-index ad08309..3096ae5 100644
+index ad08309..fa2b370 100644
 --- a/src/Build/IosShareExtension.php
 +++ b/src/Build/IosShareExtension.php
 @@ -26,6 +26,12 @@ final class IosShareExtension
@@ -225,20 +249,50 @@ index ad08309..3096ae5 100644
      /** Darwin notification the extension posts after writing a share. Matches the Swift sides. */
      public const string ARRIVED_NOTIFICATION = 'dev.firstlightui.share-receiver.arrived';
  
-@@ -81,6 +87,8 @@ final class IosShareExtension
+@@ -101,6 +107,36 @@ final class IosShareExtension
+             .$conditions.').@count >= 1).@count >= 1';
+     }
  
-         if ($targets->urls) {
-             $types[] = 'public.url';
-+            // What Safari hands over once it has run PAGE_SCRIPT on the page.
-+            $types[] = 'com.apple.property-list';
-         }
- 
-         if ($targets->text) {
-@@ -125,6 +133,7 @@ final class IosShareExtension
++    /**
++     * Whether Safari hands the extension the shared page as well as its link. That takes Apple's
++     * web page activation key, which only the dictionary form of the rule has, and the dictionary
++     * can't name MIME types, so a share target that accepts files gets links alone.
++     */
++    public static function readsWebPages(ShareTargets $targets): bool
++    {
++        return $targets->urls && $targets->fileTypes === [];
++    }
++
++    /**
++     * The activation rule: Apple's dictionary of supported types when web pages are read, so the
++     * extension is offered for web pages and links (and text) and nothing else; a predicate over
++     * Uniform Type Identifiers otherwise.
++     *
++     * @return string|array<string, int|bool>
++     */
++    public static function activation(ShareTargets $targets): string|array
++    {
++        if (! self::readsWebPages($targets)) {
++            return self::activationRule($targets);
++        }
++
++        return [
++            'NSExtensionActivationSupportsWebURLWithMaxCount' => $targets->maxItems,
++            'NSExtensionActivationSupportsWebPageWithMaxCount' => 1,
++            ...($targets->text ? ['NSExtensionActivationSupportsText' => true] : []),
++        ];
++    }
++
+     /**
+      * @return array<string, mixed>
+      */
+@@ -124,7 +160,8 @@ final class IosShareExtension
+             'FirstlightShareReceiverOpenURL' => $openUrl ?? '',
              'NSExtension' => [
                  'NSExtensionAttributes' => [
-                     'NSExtensionActivationRule' => self::activationRule($targets),
-+                    ...($targets->urls ? ['NSExtensionJavaScriptPreprocessingFile' => self::PAGE_SCRIPT] : []),
+-                    'NSExtensionActivationRule' => self::activationRule($targets),
++                    'NSExtensionActivationRule' => self::activation($targets),
++                    ...(self::readsWebPages($targets) ? ['NSExtensionJavaScriptPreprocessingFile' => self::PAGE_SCRIPT] : []),
                  ],
                  'NSExtensionPointIdentifier' => 'com.apple.share-services',
                  'NSExtensionPrincipalClass' => '$(PRODUCT_MODULE_NAME).ShareViewController',
@@ -259,54 +313,178 @@ index 9c2f02e..bb6cd8b 100644
          }
  
 diff --git a/src/ShareReceiver.php b/src/ShareReceiver.php
-index 9ae8b89..b45362a 100644
+index 9ae8b89..ce03d0b 100644
 --- a/src/ShareReceiver.php
 +++ b/src/ShareReceiver.php
-@@ -280,6 +280,7 @@ final class ShareReceiver
+@@ -32,6 +32,21 @@ final class ShareReceiver
+     /** Present while a share is claimed. */
+     public const string CLAIM_MARKER = '.claimed';
+ 
++    /** Caps on what the extension read from shared web pages, matching ShareViewController. */
++    private const int MAX_PAGES = 10;
++
++    private const int MAX_URL_LENGTH = 2048;
++
++    private const int MAX_TITLE_LENGTH = 500;
++
++    private const int MAX_BLOCKS_SCANNED = 50;
++
++    private const int MAX_BLOCKS = 20;
++
++    private const int MAX_BLOCK_BYTES = 3 * 256 * 1024;
++
++    private const int MAX_TOTAL_BYTES = 3 * 512 * 1024;
++
+     private ?string $inboxPath;
+ 
+     /** @var array<string, true> Shares already announced by this PHP process. */
+@@ -242,9 +257,10 @@ final class ShareReceiver
+         }
+ 
+         $items = [];
++        $pages = $this->pages($data['pages'] ?? null);
+ 
+         foreach (array_values($data['items']) as $index => $item) {
+-            $parsed = is_array($item) ? $this->item($directory, $index, $item) : null;
++            $parsed = is_array($item) ? $this->item($directory, $index, $item, $pages) : null;
+ 
+             if ($parsed !== null) {
+                 $items[] = $parsed;
+@@ -267,8 +283,9 @@ final class ShareReceiver
+ 
+     /**
+      * @param  array<mixed>  $item
++     * @param  array<string, list<list<string>>>  $pages  each page's structured data, by address
+      */
+-    private function item(string $directory, int $index, array $item): ?SharedItem
++    private function item(string $directory, int $index, array $item, array $pages = []): ?SharedItem
+     {
+         $kind = SharedItemKind::tryFrom(is_string($item['kind'] ?? null) ? $item['kind'] : '');
+         $string = fn (string $key): ?string => is_string($item[$key] ?? null) ? $item[$key] : null;
+@@ -279,7 +296,8 @@ final class ShareReceiver
+                 kind: $kind,
                  index: $index,
                  url: $string('url'),
-                 title: $string('title'),
-+                structuredData: $this->structuredData($item['structuredData'] ?? null),
+-                title: $string('title'),
++                title: $string('title') === null ? null : mb_substr($string('title'), 0, self::MAX_TITLE_LENGTH),
++                structuredData: $this->structuredDataFor((string) $string('url'), $pages),
              ),
              SharedItemKind::Text => $string('text') === null ? null : new SharedItem(
                  kind: $kind,
-@@ -318,4 +319,20 @@ final class ShareReceiver
+@@ -318,4 +336,96 @@ final class ShareReceiver
              size: $this->files->size($path),
          );
      }
 +
 +    /**
-+     * The page's application/ld+json texts, when the extension read any.
++     * The structured data of the pages the extension read, by address. A page without a web
++     * address is left out: it can't be matched to a link.
 +     *
++     * @return array<string, list<list<string>>>
++     */
++    private function pages(mixed $pages): array
++    {
++        $byAddress = [];
++
++        foreach (array_slice(is_array($pages) ? array_values($pages) : [], 0, self::MAX_PAGES) as $page) {
++            $key = is_array($page) && is_string($page['url'] ?? null) ? $this->pageKey($page['url']) : null;
++
++            if ($key !== null) {
++                $byAddress[$key][] = $this->structuredData($page['structuredData'] ?? null);
++            }
++        }
++
++        return $byAddress;
++    }
++
++    /**
++     * The structured data of the one page at the link's address. None when no page matches, or
++     * pages at that address disagree.
++     *
++     * @param  array<string, list<list<string>>>  $pages
 +     * @return list<string>|null
 +     */
-+    private function structuredData(mixed $blocks): ?array
++    private function structuredDataFor(string $url, array $pages): ?array
 +    {
-+        if (! is_array($blocks)) {
++        $key = $this->pageKey($url);
++        $candidates = $key === null ? [] : $pages[$key] ?? [];
++
++        foreach ($candidates as $blocks) {
++            if ($blocks !== $candidates[0]) {
++                return null;
++            }
++        }
++
++        return ($candidates[0] ?? []) === [] ? null : $candidates[0];
++    }
++
++    /**
++     * An address to compare a page and a link by: web addresses only, the scheme and host in
++     * lower case and the fragment dropped.
++     */
++    private function pageKey(string $url): ?string
++    {
++        if (strlen($url) > self::MAX_URL_LENGTH) {
 +            return null;
 +        }
 +
-+        $strings = array_values(array_filter($blocks, fn (mixed $block): bool => is_string($block) && $block !== ''));
++        $parts = parse_url($url);
++        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
++        $host = strtolower((string) ($parts['host'] ?? ''));
 +
-+        return $strings === [] ? null : $strings;
++        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
++            return null;
++        }
++
++        return $scheme.'://'.$host
++            .(isset($parts['port']) ? ':'.$parts['port'] : '')
++            .(($parts['path'] ?? '') === '' ? '/' : $parts['path'])
++            .(isset($parts['query']) ? '?'.$parts['query'] : '');
++    }
++
++    /**
++     * A page's application/ld+json texts, within the extension's caps.
++     *
++     * @return list<string>
++     */
++    private function structuredData(mixed $blocks): array
++    {
++        $kept = [];
++        $total = 0;
++
++        foreach (array_slice(is_array($blocks) ? array_values($blocks) : [], 0, self::MAX_BLOCKS_SCANNED) as $block) {
++            if (count($kept) === self::MAX_BLOCKS) {
++                break;
++            }
++
++            if (! is_string($block) || $block === '' || strlen($block) > self::MAX_BLOCK_BYTES || $total + strlen($block) > self::MAX_TOTAL_BYTES) {
++                continue;
++            }
++
++            $total += strlen($block);
++            $kept[] = $block;
++        }
++
++        return $kept;
 +    }
  }
 diff --git a/src/SharedItem.php b/src/SharedItem.php
-index 557ef68..de51b8c 100644
+index 557ef68..6987c6a 100644
 --- a/src/SharedItem.php
 +++ b/src/SharedItem.php
-@@ -8,6 +8,10 @@ namespace FirstlightUI\ShareReceiver;
+@@ -8,6 +8,11 @@ namespace FirstlightUI\ShareReceiver;
   * One item of a share: a file, a link or some text, in the position it had in the share sheet.
   *
   * A file's `path` points into the inbox and stays there until the app deletes the share.
 + *
 + * A link shared from a web page the browser read for the extension (Safari on iOS) carries the
 + * text of that page's application/ld+json scripts in `structuredData`, exactly as the page had
-+ * them: treat it as untrusted input. Other browsers and Android share the link alone.
++ * them: treat it as untrusted input. It is set only when the page's address matches the link's.
++ * Other browsers and Android share the link alone.
   */
  final readonly class SharedItem
  {
-@@ -21,6 +25,8 @@ final readonly class SharedItem
+@@ -21,6 +26,8 @@ final readonly class SharedItem
          public ?string $url = null,
          public ?string $text = null,
          public ?string $title = null,
@@ -315,7 +493,7 @@ index 557ef68..de51b8c 100644
      ) {}
  
      public function isFile(): bool
-@@ -44,7 +50,7 @@ final readonly class SharedItem
+@@ -44,7 +51,7 @@ final readonly class SharedItem
      }
  
      /**
@@ -324,7 +502,7 @@ index 557ef68..de51b8c 100644
       */
      public function toArray(): array
      {
-@@ -58,6 +64,7 @@ final readonly class SharedItem
+@@ -58,6 +65,7 @@ final readonly class SharedItem
              'url' => $this->url,
              'text' => $this->text,
              'title' => $this->title,
