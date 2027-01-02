@@ -207,6 +207,59 @@ test('the screensaver closes the day sheet and the details on top of it', functi
         ->assertNoJavaScriptErrors();
 });
 
+test('event details stack on the day sheet and close back to it', function () use ($openDialogs) {
+    $sheetList = "document.querySelector('[data-day-sheet] .overflow-y-auto')";
+    $peeksOut = <<<'JS'
+        (() => {
+            const sheet = document.querySelector('[data-day-sheet]').getBoundingClientRect();
+            const details = document.querySelector('[data-event-details]').getBoundingClientRect();
+
+            return sheet.left >= 0 && details.left - sheet.left >= 24;
+        })()
+        JS;
+
+    $page = visit(route('kiosk.calendar', ['format' => 'month'], absolute: false))
+        ->resize(1280, 480)
+        ->waitForText('School drop-off')
+        ->click('[data-day]')
+        ->waitForText('Open in Day view');
+
+    $page->script("{$sheetList}.scrollTop = 40");
+
+    $page->click('Family movie night')
+        ->waitForText('7:00 - 8:30 PM');
+
+    // Clicking scrolls the tapped row into view first; remember where the sheet sits under the details
+    $page->script("window.sheetScroll = {$sheetList}.scrollTop");
+
+    $page->assertScript('window.sheetScroll > 0')
+        ->assertScript($openDialogs, 2)
+        ->assertPresent('[data-day-sheet][data-stacked]')
+        ->assertScript($peeksOut)
+        ->keys('[data-event-details]', 'Escape')
+        ->assertMissing('[data-event-details]')
+        ->assertScript($openDialogs, 1)
+        ->assertPresent('[data-day-sheet]')
+        ->assertMissing('[data-day-sheet][data-stacked]')
+        ->assertScript("{$sheetList}.scrollTop === window.sheetScroll")
+        ->click('Family movie night')
+        ->waitForText('7:00 - 8:30 PM');
+
+    // Tapping the sheet's edge showing beside the details lands on the details' backdrop
+    $page->script(<<<'JS'
+        const details = document.querySelector('[data-event-details]').getBoundingClientRect();
+        document.elementFromPoint(details.left - 12, details.top + details.height / 2).click();
+        JS);
+
+    $page->assertMissing('[data-event-details]')
+        ->assertScript($openDialogs, 1)
+        ->assertPresent('[data-day-sheet]')
+        ->assertScript("{$sheetList}.scrollTop === window.sheetScroll")
+        ->click('[data-day-sheet] [aria-label="Close"]')
+        ->assertScript($openDialogs, 0)
+        ->assertNoJavaScriptErrors();
+});
+
 test('dialogs turn with a rotated kiosk', function (int $rotation) use ($openDialogs) {
     $this->team->update(['rotation' => $rotation]);
 

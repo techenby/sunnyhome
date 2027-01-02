@@ -3,6 +3,7 @@
     x-data="{
         day: null,
         events: {},
+        stacked: false,
         index() {
             return JSON.parse(document.querySelector('[data-calendar-index]').dataset.calendarIndex);
         },
@@ -21,6 +22,7 @@
         reset() {
             this.day = null;
             this.events = {};
+            this.stacked = false;
         },
         reconcile() {
             if (this.day === null) return;
@@ -34,14 +36,22 @@
         },
     }"
     x-on:kiosk-calendar-day.window="open($event.detail)"
+    x-on:kiosk-calendar-details-shown.window="stacked = day !== null"
+    x-on:kiosk-calendar-details-hidden.window="stacked = false"
     x-on:kiosk-calendar-refreshed.window="reconcile()"
     x-on:kiosk-screensaver-shown.window="close()"
     x-on:close.capture="if ($event.target.matches('dialog')) reset()"
 >
     <flux:modal name="calendar-day" :closable="false" variant="bare" class="inset-0 m-0 h-dvh max-h-none w-dvw max-w-none p-0">
-        <div class="flex size-full p-2" x-on:click.self="close()">
+        <div class="flex size-full justify-end p-2" x-on:click.self="close()">
         <template x-if="day">
-            <div data-day-sheet class="flex w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white shadow-lg ring ring-black/5 dark:bg-zinc-800 dark:ring-zinc-700">
+            {{-- Recedes to the left while event details stack on top, so its edge stays in view --}}
+            <div
+                data-day-sheet
+                class="flex w-full max-w-xl origin-left flex-col overflow-hidden rounded-xl bg-white shadow-lg ring ring-black/5 transition duration-200 ease-out motion-reduce:transition-none dark:bg-zinc-800 dark:ring-zinc-700"
+                x-bind:class="stacked && '-translate-x-10 scale-[0.96] brightness-75'"
+                x-bind:data-stacked="stacked"
+            >
                 <div
                     class="flex shrink-0 items-start justify-between gap-4 px-7 py-6"
                     x-bind:class="day.today ? 'bg-blue-100 dark:bg-blue-900' : 'bg-zinc-50 dark:bg-zinc-900'"
